@@ -333,6 +333,7 @@
                 <div class="split-fill-b" id="stadionBarB" style="width: 0%;"></div>
               </div>
             </div>
+            <div class="sub-col-label" style="margin-top: 2px;">Trybuny / sektory na stadionie:</div>
             <div class="breakdown-list" id="stadionSectors"></div>
           </article>
 
@@ -344,7 +345,7 @@
             </div>
             <div class="bpm-hero-row">
               <div class="bpm-big tabular" id="kanapaAvgBpm">0<small>BPM</small></div>
-              <div class="bpm-meta tabular" id="kanapaPlaceSplit">Dom: 0 • Bar: 0 BPM</div>
+              <div class="bpm-meta tabular" id="kanapaPlaceSplit">Dom: 0 • Pub: 0 • Strefa: 0 BPM</div>
             </div>
             <div class="split-bar-wrap">
               <div class="split-labels tabular">
@@ -356,6 +357,9 @@
                 <div class="split-fill-b" id="kanapaBarB" style="width: 0%;"></div>
               </div>
             </div>
+            <div class="sub-col-label" style="margin-top: 2px;">Miejsca kibicowania (kanapa):</div>
+            <div class="breakdown-list" id="kanapaPlaces"></div>
+            <div class="sub-col-label" style="margin-top: 2px;">Miasta kibiców (gospodarze i goście):</div>
             <div class="breakdown-list" id="kanapaCities"></div>
           </article>
         </div>
@@ -451,6 +455,135 @@
             <button type="button" class="btn" id="qrApplyBtn">Aktualizuj QR</button>
           </div>
         </article>
+      </div>
+    </section>
+
+    <!-- Admin Extended Match & Fan Engagement Statistics Section -->
+    <section class="card admin-stats-section" id="adminMatchStatsSection" aria-label="Statystyki meczu i zaangażowania kibiców">
+      <div class="teams-admin-top" style="margin-bottom: 12px;">
+        <div class="demo-group">
+          <span class="teams-admin-badge">📊 STATYSTYKI MECZU I ZAANGAŻOWANIA KIBICÓW</span>
+          <span class="mode-hint" id="adminStatsModeHint">LIVE_MATCH: ręczna korekta admina • DEMO: automatyczna symulacja</span>
+        </div>
+        <span class="support-summary-meta tabular" id="adminStatsStatus"></span>
+      </div>
+
+      <!-- Engagement KPI Strip -->
+      <div class="admin-kpi-grid" id="adminEngagementKpis">
+        <div class="admin-kpi-box">
+          <div class="admin-kpi-label">Aktywni kibice / sygnały</div>
+          <div class="admin-kpi-val tabular" id="statTotalFans">0</div>
+          <div class="admin-kpi-sub tabular" id="statChannelSplit">Trybuny: 0 • Kanapa: 0</div>
+        </div>
+        <div class="admin-kpi-box">
+          <div class="admin-kpi-label">Wspierane drużyny</div>
+          <div class="admin-kpi-val tabular" id="statTeamSupport">0 vs 0</div>
+          <div class="admin-kpi-sub tabular" id="statTeamSupportPct">0% vs 0%</div>
+        </div>
+        <div class="admin-kpi-box">
+          <div class="admin-kpi-label">Rozkład impulsów taktycznych</div>
+          <div class="admin-kpi-val tabular" id="statTacticalSplit">0% / 0%</div>
+          <div class="admin-kpi-sub tabular" id="statTacticalNames">PEŁNA NA PRZÓD vs AUTOBUS</div>
+        </div>
+        <div class="admin-kpi-box">
+          <div class="admin-kpi-label">Tętno (średnie / szczyt)</div>
+          <div class="admin-kpi-val tabular" id="statAvgPeakBpm">0 / 0 BPM</div>
+          <div class="admin-kpi-sub tabular" id="statTopLocations">Trybuna: — • Miasto: —</div>
+        </div>
+      </div>
+
+      <div class="admin-stats-columns">
+        <!-- Left: Live Match Stats Bars + Admin Quick Correction -->
+        <div class="admin-stats-panel">
+          <div class="section-label" style="margin-bottom: 8px;">
+            <span>Statystyki boiskowe meczu (na żywo)</span>
+            <span id="liveMatchStatsBadge">Tryb DEMO</span>
+          </div>
+          <div class="fan-stat-bars" id="liveMatchStatsBars"></div>
+
+          <div class="admin-stats-editor" id="adminStatsEditor">
+            <div class="section-label" style="margin-bottom: 8px;">
+              <span>Szybka korekta statystyk przez admina</span>
+              <button type="button" class="btn btn-white" id="btnSaveMatchStats">✓ Zapisz statystyki</button>
+            </div>
+            <div class="admin-stat-edit-grid">
+              <div class="admin-stat-edit-head">
+                <span id="lblStatHomeTeam">🇵🇱 Polska</span>
+                <span>Statystyka</span>
+                <span id="lblStatAwayTeam">🇳🇱 Holandia</span>
+              </div>
+              <div class="admin-stat-edit-row">
+                <input type="number" id="statHomePossession" class="admin-score-input tabular" min="0" max="100" value="53" aria-label="Posiadanie piłki gospodarzy %" />
+                <span>Posiadanie (%)</span>
+                <input type="number" id="statAwayPossession" class="admin-score-input tabular" min="0" max="100" value="47" aria-label="Posiadanie piłki gości %" />
+              </div>
+              <div class="admin-stat-edit-row">
+                <input type="number" id="statHomeShots" class="admin-score-input tabular" min="0" max="99" value="7" aria-label="Strzały gospodarzy" />
+                <span>Strzały ogółem</span>
+                <input type="number" id="statAwayShots" class="admin-score-input tabular" min="0" max="99" value="6" aria-label="Strzały gości" />
+              </div>
+              <div class="admin-stat-edit-row">
+                <input type="number" id="statHomeShotsOnTarget" class="admin-score-input tabular" min="0" max="99" value="3" aria-label="Strzały celne gospodarzy" />
+                <span>Strzały celne</span>
+                <input type="number" id="statAwayShotsOnTarget" class="admin-score-input tabular" min="0" max="99" value="2" aria-label="Strzały celne gości" />
+              </div>
+              <div class="admin-stat-edit-row">
+                <input type="number" id="statHomeCorners" class="admin-score-input tabular" min="0" max="99" value="4" aria-label="Rzuty rożne gospodarzy" />
+                <span>Rzuty rożne</span>
+                <input type="number" id="statAwayCorners" class="admin-score-input tabular" min="0" max="99" value="3" aria-label="Rzuty rożne gości" />
+              </div>
+              <div class="admin-stat-edit-row">
+                <input type="number" id="statHomeYellow" class="admin-score-input tabular" min="0" max="15" value="1" aria-label="Żółte kartki gospodarzy" />
+                <span>🟨 Żółte kartki</span>
+                <input type="number" id="statAwayYellow" class="admin-score-input tabular" min="0" max="15" value="1" aria-label="Żółte kartki gości" />
+              </div>
+              <div class="admin-stat-edit-row">
+                <input type="number" id="statHomeRed" class="admin-score-input tabular" min="0" max="15" value="0" aria-label="Czerwone kartki gospodarzy" />
+                <span>🟥 Czerwone kartki</span>
+                <input type="number" id="statAwayRed" class="admin-score-input tabular" min="0" max="15" value="0" aria-label="Czerwone kartki gości" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Peak Emotions + Key Moments / Replays Feed & Quick Logger -->
+        <div class="admin-stats-panel">
+          <div class="section-label" style="margin-bottom: 8px;">
+            <span>🔥 Momenty szczytowych emocji (BPM)</span>
+            <span class="tabular" id="livePeakEmotionsCount">0 szczytów</span>
+          </div>
+          <div class="breakdown-list" id="livePeakEmotions" style="margin-bottom: 14px;"></div>
+
+          <div class="section-label" style="margin-bottom: 8px;">
+            <span>🎬 Oś kluczowych momentów i powtórek (widoczna dla kibiców)</span>
+            <span class="tabular" id="liveKeyMomentsCount">0 momentów</span>
+          </div>
+          <div class="moments-timeline admin-moments-list" id="liveKeyMomentsList" style="margin-bottom: 12px;"></div>
+
+          <div class="admin-quick-moment-box" id="adminQuickMomentForm">
+            <div class="section-label" style="margin-bottom: 6px;">
+              <span>Dodaj kluczowy moment / powtórkę na oś czasu</span>
+            </div>
+            <div class="admin-moment-inputs">
+              <select id="kmType" class="admin-select" aria-label="Typ momentu">
+                <option value="goal">⚽ Gol</option>
+                <option value="shot">🎯 Groźny strzał</option>
+                <option value="card">🟨 Żółta kartka</option>
+                <option value="red_card">🟥 Czerwona kartka</option>
+                <option value="bpm_spike">🔥 Skok emocji</option>
+                <option value="free_kick">⚡ Rzut wolny</option>
+              </select>
+              <select id="kmTeam" class="admin-select" aria-label="Drużyna momentu">
+                <option value="home">Gospodarze</option>
+                <option value="away">Goście</option>
+                <option value="both">Obie drużyny</option>
+              </select>
+              <input type="text" id="kmTitle" class="text-input" placeholder="Tytuł akcji (np. Strzał w słupek!)" aria-label="Tytuł momentu" />
+              <input type="text" id="kmDesc" class="text-input" placeholder="Krótki opis sytuacji (opcjonalnie)" aria-label="Opis momentu" />
+              <button type="button" class="btn btn-red" id="btnAddKeyMoment">➕ Dodaj moment</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

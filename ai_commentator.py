@@ -77,6 +77,7 @@ class AICommentator:
         places = snapshot.get("breakdowns", {}).get("places", {})
         bar_bpm = places.get("bar", {}).get("avg_bpm", 0)
         dom_bpm = places.get("dom", {}).get("avg_bpm", 0)
+        strefa_bpm = places.get("strefa", {}).get("avg_bpm", 0)
         sup = snapshot.get("support_stats", {}).get("overall", {})
         sup_home = sup.get("home", {})
         sup_away = sup.get("away", {})
@@ -95,7 +96,7 @@ class AICommentator:
             f"- Impuls A: {m['option_a']['title']} | Impuls B: {m['option_b']['title']}\n"
             f"- Trybuny mówią zespołowi: {s['pct_a']}% za A, {s['pct_b']}% za B, średnie tętno {s['avg_bpm']} BPM ({s['votes']} sygnałów)\n"
             f"- Kanapa mówi zespołowi: {k['pct_a']}% za A, {k['pct_b']}% za B, średnie tętno {k['avg_bpm']} BPM "
-            f"(dom {dom_bpm} BPM vs bar {bar_bpm} BPM, {k['votes']} sygnałów)\n"
+            f"(dom {dom_bpm} BPM vs pub/bar {bar_bpm} BPM vs strefa kibica {strefa_bpm} BPM, {k['votes']} sygnałów)\n"
             f"- Wsparcie drużyn: {home_team} {sup_home.get('votes', 0)} kibiców ({sup_home.get('avg_bpm', 0)} BPM) vs "
             f"{away_team} {sup_away.get('votes', 0)} kibiców ({sup_away.get('avg_bpm', 0)} BPM)\n"
             f"- Różnica tętna: {t['bpm_delta']} BPM, rozbieżność sygnałów: {t['vote_divergence']} pp.\n"

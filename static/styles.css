@@ -430,6 +430,27 @@ select {
   margin-bottom: 12px;
 }
 
+.segmented-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 480px) {
+  .segmented-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.step-subbox {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .select-input,
 .text-input {
   width: 100%;
@@ -1805,9 +1826,478 @@ select {
   border-color: var(--red-500);
 }
 
+/* ========================================================
+   TV HERO CLOCK & STEPPERS (/kanapa)
+   ======================================================== */
+.tv-hero-clock-box {
+  margin: 8px 0 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.25), transparent 55%),
+    radial-gradient(circle at 85% 80%, rgba(239, 35, 60, 0.28), transparent 55%),
+    linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(9, 13, 24, 0.98));
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow: 0 8px 28px rgba(14, 165, 233, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.tv-hero-clock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tv-hero-clock-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.tv-hero-clock-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(239, 35, 60, 0.2);
+  border: 1px solid rgba(239, 35, 60, 0.45);
+  color: #fecdd3;
+}
+
+.tv-hero-clock-time {
+  font-size: 3.1rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, #34d399 0%, #38bdf8 50%, #fb7185 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+}
+
+.tv-hero-clock-sub {
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+.tv-clock-steppers {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tv-stepper-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tv-stepper-caption {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.tv-stepper-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tv-step-btn {
+  width: 32px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white-100);
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+}
+
+.tv-step-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--white-80);
+}
+
+.tv-step-btn:active {
+  transform: scale(0.94);
+}
+
+.tv-clock-steppers .tv-time-num {
+  width: 64px;
+  text-align: center;
+  padding: 9px 6px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+/* ========================================================
+   FAN MATCH HUB: STATS & VISUAL REPLAYS (/stadion & /kanapa)
+   ======================================================== */
+.fan-hub-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.fan-stats-score-row {
+  text-align: center;
+  font-size: 1.04rem;
+  font-weight: 900;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 10px;
+}
+
+.fan-stat-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.fan-stat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fan-stat-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--white-80);
+}
+
+.fan-stat-row-head strong {
+  color: var(--white-100);
+  font-weight: 800;
+}
+
+.fan-stat-row-head span.stat-mid-lbl {
+  color: var(--text-muted);
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fan-stat-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+}
+
+.fan-stat-fill-home {
+  height: 100%;
+  background: linear-gradient(90deg, #ef233c, #fb7185);
+  border-radius: 999px 0 0 999px;
+  transition: width 0.3s ease;
+}
+
+.fan-stat-fill-away {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #93c5fd);
+  border-radius: 0 999px 999px 0;
+  transition: width 0.3s ease;
+}
+
+.fan-stats-mood-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.moments-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.moment-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.moment-item.moment-goal {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), var(--bg-surface));
+}
+
+.moment-item.moment-bpm_spike {
+  border-color: rgba(239, 35, 60, 0.45);
+}
+
+.moment-item-left {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+
+.moment-item-min {
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--white-100);
+  flex-shrink: 0;
+}
+
+.moment-item-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--white-100);
+  line-height: 1.25;
+}
+
+.moment-item-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.moment-item-meta {
+  font-size: 0.7rem;
+  color: #fb7185;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.replay-play-btn {
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  flex-shrink: 0;
+}
+
+.replay-stage {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(150deg, rgba(15, 23, 42, 0.96), rgba(6, 12, 22, 0.98));
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+
+.replay-stage-head,
+.replay-stage-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.replay-stage-head {
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+}
+
+.replay-stage-foot {
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.replay-pitch-wrap {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: #0a2e1d;
+}
+
+.replay-pitch-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.replay-steps-box {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.replay-step-line {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  transition: all 0.25s ease;
+}
+
+.replay-step-line.active-step {
+  color: var(--white-100);
+  background: rgba(56, 189, 248, 0.16);
+  border-left: 3px solid #38bdf8;
+  font-weight: 700;
+}
+
+@keyframes replayPulseRing {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+.replay-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: replayPulseRing 1.3s ease-out infinite;
+}
+
+/* ========================================================
+   ADMIN EXTENDED MATCH & ENGAGEMENT STATS (/live)
+   ======================================================== */
+.admin-stats-section {
+  border-color: var(--border-strong);
+}
+
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.admin-kpi-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.admin-kpi-label {
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.admin-kpi-val {
+  font-size: 1.32rem;
+  font-weight: 900;
+  color: var(--white-100);
+}
+
+.admin-kpi-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.admin-stats-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.admin-stats-panel {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(8, 12, 20, 0.58);
+  border: 1px solid var(--border-subtle);
+}
+
+.admin-stats-editor {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.admin-stat-edit-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-stat-edit-head,
+.admin-stat-edit-row {
+  display: grid;
+  grid-template-columns: 76px 1fr 76px;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.admin-stat-edit-head {
+  font-weight: 800;
+  color: var(--white-80);
+  margin-bottom: 2px;
+}
+
+.admin-stat-edit-row span {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.admin-quick-moment-box {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.admin-moment-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.admin-moment-inputs #kmTitle,
+.admin-moment-inputs #kmDesc,
+.admin-moment-inputs #btnAddKeyMoment {
+  grid-column: 1 / -1;
+}
+
+.admin-moments-list {
+  max-height: 220px;
+}
+
 @media (max-width: 980px) {
-  .live-grid {
+  .live-grid,
+  .admin-stats-columns {
     grid-template-columns: 1fr;
+  }
+  .admin-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -1818,6 +2308,9 @@ select {
   .qr-grid {
     grid-template-columns: 1fr 1fr;
   }
+  .admin-kpi-grid {
+    grid-template-columns: 1fr;
+  }
   .hero-minute {
     font-size: 1.55rem;
     padding: 8px 14px;
@@ -1827,5 +2320,8 @@ select {
   }
   .bpm-big {
     font-size: 2.15rem;
+  }
+  .tv-hero-clock-time {
+    font-size: 2.5rem;
   }
 }

@@ -14,13 +14,39 @@ from typing import Any, Callable
 import uuid
 
 
-SECTORS: tuple[str, ...] = (
-    "Sektor D (Kocioł)",
+STADIUM_STANDS: tuple[str, ...] = (
+    "Trybuna Północna",
+    "Trybuna Południowa",
     "Trybuna Wschodnia",
     "Trybuna Zachodnia",
+    "Sektor D (Kocioł)",
+    "Sektor Gości",
     "Sektor Rodzinny",
     "Strefa VIP",
 )
+
+SECTORS: tuple[str, ...] = STADIUM_STANDS
+
+TEAM_STANDS: dict[str, tuple[str, ...]] = {
+    "Legia Warszawa": (
+        "Trybuna Północna (Żyleta)",
+        "Trybuna Południowa",
+        "Trybuna Wschodnia",
+        "Trybuna Zachodnia",
+        "Sektor Gości",
+        "Sektor Rodzinny",
+        "Strefa VIP",
+    ),
+    "Lech Poznań": (
+        "Trybuna Północna",
+        "Trybuna Południowa (Kocioł)",
+        "Trybuna Wschodnia",
+        "Trybuna Zachodnia",
+        "Sektor Gości",
+        "Sektor Rodzinny",
+        "Strefa VIP",
+    ),
+}
 
 CITIES: tuple[str, ...] = (
     "Warszawa",
@@ -30,13 +56,117 @@ CITIES: tuple[str, ...] = (
     "Poznań",
     "Katowice",
     "Łódź",
+    "Szczecin",
     "Inne miasto",
 )
 
-COUCH_PLACES: dict[str, str] = {
-    "dom": "W domu przed ekranem",
-    "bar": "Strefa Kibica / Bar",
+TEAM_CITIES: dict[str, tuple[str, ...]] = {
+    "Polska": ("Warszawa", "Kraków", "Gdańsk", "Wrocław", "Poznań", "Katowice", "Łódź", "Szczecin", "Lublin", "Białystok"),
+    "Szwecja": ("Sztokholm", "Göteborg", "Malmö", "Uppsala", "Västerås", "Örebro", "Linköping"),
+    "Holandia": ("Amsterdam", "Rotterdam", "Haga", "Utrecht", "Eindhoven", "Groningen"),
+    "Niemcy": ("Berlin", "Monachium", "Hamburg", "Kolonia", "Frankfurt", "Stuttgart", "Dortmund", "Lipsk"),
+    "Francja": ("Paryż", "Marsylia", "Lyon", "Tuluza", "Nicea", "Lille", "Bordeaux"),
+    "Hiszpania": ("Madryt", "Barcelona", "Walencja", "Sewilla", "Bilbao", "Malaga", "Saragossa"),
+    "Anglia": ("Londyn", "Manchester", "Liverpool", "Birmingham", "Leeds", "Newcastle", "Bristol"),
+    "Włochy": ("Rzym", "Mediolan", "Neapol", "Turyn", "Florencja", "Bolonia", "Wenecja"),
+    "Portugalia": ("Lizbona", "Porto", "Braga", "Coimbra", "Faro"),
+    "Dania": ("Kopenhaga", "Aarhus", "Odense", "Aalborg"),
+    "Chorwacja": ("Zagrzeb", "Split", "Rijeka", "Osijek"),
+    "Brazylia": ("São Paulo", "Rio de Janeiro", "Brasília", "Belo Horizonte"),
+    "Argentyna": ("Buenos Aires", "Córdoba", "Rosario", "Mendoza"),
+    "Belgia": ("Bruksela", "Antwerpia", "Gandawa", "Brugia"),
+    "Ukraina": ("Kijów", "Lwów", "Charków", "Odessa", "Dnipro"),
+    "Czechy": ("Praga", "Brno", "Ostrawa", "Pilzno"),
+    "Austria": ("Wiedeń", "Graz", "Linz", "Salzburg"),
+    "Szwajcaria": ("Zurych", "Genewa", "Bazylea", "Berno"),
+    "Legia Warszawa": ("Warszawa", "Piaseczno", "Pruszków", "Radom", "Płock", "Siedlce", "Ostrołęka"),
+    "Lech Poznań": ("Poznań", "Gniezno", "Leszno", "Piła", "Konin", "Kalisz", "Ostrów Wielkopolski"),
+    "Raków Częstochowa": ("Częstochowa", "Katowice", "Kłobuck", "Myszków", "Zawiercie", "Sosnowiec"),
+    "Jagiellonia Białystok": ("Białystok", "Suwałki", "Łomża", "Augustów", "Bielsk Podlaski", "Ełk"),
+    "Wisła Kraków": ("Kraków", "Tarnów", "Nowy Sącz", "Wieliczka", "Oświęcim", "Zakopane"),
+    "Śląsk Wrocław": ("Wrocław", "Legnica", "Wałbrzych", "Jelenia Góra", "Lubin", "Opole"),
 }
+
+COUCH_PLACES: dict[str, str] = {
+    "dom": "Dom / kanapa",
+    "bar": "Pub / sport bar",
+    "strefa": "Strefa kibica / znajomi",
+}
+
+PLACE_ALIASES: dict[str, str] = {
+    "dom": "dom",
+    "home": "dom",
+    "kanapa": "dom",
+    "couch": "dom",
+    "bar": "bar",
+    "pub": "bar",
+    "sport_bar": "bar",
+    "sport bar": "bar",
+    "strefa": "strefa",
+    "strefa_kibica": "strefa",
+    "znajomi": "strefa",
+    "friends": "strefa",
+    "fanzone": "strefa",
+    "fan_zone": "strefa",
+}
+
+
+def get_match_stands(home_team: str) -> list[str]:
+    clean = home_team.strip()
+    if clean in TEAM_STANDS:
+        return list(TEAM_STANDS[clean])
+    low = clean.lower()
+    for name, stands in TEAM_STANDS.items():
+        if name.lower() == low:
+            return list(stands)
+    return list(STADIUM_STANDS)
+
+
+def get_team_cities(team_name: str) -> list[str]:
+    clean = team_name.strip()
+    if clean in TEAM_CITIES:
+        return list(TEAM_CITIES[clean])
+    low = clean.lower()
+    for name, cities in TEAM_CITIES.items():
+        if name.lower() == low:
+            return list(cities)
+    return [c for c in CITIES if c != "Inne miasto"]
+
+
+def normalize_stand(raw: Any, match_stands: list[str] | None = None) -> str | None:
+    text = str(raw or "").strip()
+    if not text:
+        return None
+    pool = list(match_stands or ()) + list(STADIUM_STANDS)
+    low = text.lower()
+    for candidate in pool:
+        if candidate.lower() == low:
+            return candidate
+    return text[:60]
+
+
+def normalize_city(raw: Any) -> str | None:
+    text = str(raw or "").strip()
+    if not text:
+        return None
+    low = text.lower()
+    for c in CITIES:
+        if c.lower() == low:
+            return c
+    for cities in TEAM_CITIES.values():
+        for c in cities:
+            if c.lower() == low:
+                return c
+    return text[:60]
+
+
+def normalize_place(raw: Any) -> str | None:
+    text = str(raw or "").strip().lower()
+    if not text:
+        return None
+    if text in COUCH_PLACES:
+        return text
+    return PLACE_ALIASES.get(text)
 
 TEAMS: tuple[str, ...] = (
     "Polska",
@@ -453,6 +583,114 @@ class ParticipantRecord:
     updated_at: float = field(default_factory=time.time)
 
 
+DEMO_MATCH_STATS: dict[str, dict[str, dict[str, int]]] = {
+    "28": {
+        "home": {"possession": 53, "shots": 7, "shots_on_target": 3, "corners": 4, "yellow_cards": 1, "red_cards": 0},
+        "away": {"possession": 47, "shots": 6, "shots_on_target": 2, "corners": 3, "yellow_cards": 1, "red_cards": 0},
+    },
+    "45": {
+        "home": {"possession": 51, "shots": 10, "shots_on_target": 4, "corners": 5, "yellow_cards": 1, "red_cards": 0},
+        "away": {"possession": 49, "shots": 9, "shots_on_target": 4, "corners": 4, "yellow_cards": 2, "red_cards": 0},
+    },
+    "84": {
+        "home": {"possession": 55, "shots": 16, "shots_on_target": 7, "corners": 8, "yellow_cards": 2, "red_cards": 0},
+        "away": {"possession": 45, "shots": 12, "shots_on_target": 5, "corners": 5, "yellow_cards": 3, "red_cards": 0},
+    },
+}
+
+KEY_MOMENT_ICONS: dict[str, str] = {
+    "goal": "⚽",
+    "shot": "🎯",
+    "card": "🟨",
+    "red_card": "🟥",
+    "substitution": "🔁",
+    "bpm_spike": "🔥",
+    "free_kick": "⚡",
+    "tactical": "📣",
+}
+
+
+def _zero_match_stats() -> dict[str, dict[str, int]]:
+    return {
+        "home": {"possession": 50, "shots": 0, "shots_on_target": 0, "corners": 0, "yellow_cards": 0, "red_cards": 0},
+        "away": {"possession": 50, "shots": 0, "shots_on_target": 0, "corners": 0, "yellow_cards": 0, "red_cards": 0},
+    }
+
+
+def _build_replay_data(event_type: str, team_side: str, title: str, description: str) -> dict[str, Any]:
+    attack_right = team_side != "away"
+    if event_type == "goal":
+        pts = (
+            {"start_x": 58, "start_y": 54, "mid_x": 79, "mid_y": 36, "end_x": 96, "end_y": 50}
+            if attack_right
+            else {"start_x": 42, "start_y": 46, "mid_x": 21, "mid_y": 64, "end_x": 4, "end_y": 50}
+        )
+        steps = [
+            "Szybkie otwarcie akcji ze środka pola",
+            "Dynamiczne dogranie w pole karne przeciwnika",
+            f"GOL! {title} — eksplozja radości na trybunach!",
+        ]
+        zone = "pole karne — bramka"
+    elif event_type == "shot":
+        pts = (
+            {"start_x": 66, "start_y": 62, "mid_x": 81, "mid_y": 48, "end_x": 94, "end_y": 44}
+            if attack_right
+            else {"start_x": 34, "start_y": 38, "mid_x": 19, "mid_y": 52, "end_x": 6, "end_y": 56}
+        )
+        steps = [
+            "Wypracowanie przestrzeni przed szesnastką",
+            "Mocne uderzenie w światło bramki",
+            description or "Groźny strzał — puls kibiców gwałtownie rośnie!",
+        ]
+        zone = "strefa strzału"
+    elif event_type in ("card", "red_card"):
+        pts = {"start_x": 48, "start_y": 60, "mid_x": 54, "mid_y": 54, "end_x": 56, "end_y": 50}
+        steps = [
+            "Ostre starcie w walce o piłkę",
+            "Gwizdek sędziego i przerwanie gry",
+            description or f"Upomnienie kartkowe — {title}",
+        ]
+        zone = "środek boiska"
+    elif event_type == "substitution":
+        pts = {"start_x": 50, "start_y": 92, "mid_x": 50, "mid_y": 66, "end_x": 56, "end_y": 48}
+        steps = [
+            "Decyzja sztabu szkoleniowego przy linii bocznej",
+            "Zmiana taktyczna i świeże siły na murawie",
+            description or title,
+        ]
+        zone = "linia boczna — zmiana"
+    elif event_type == "free_kick":
+        pts = (
+            {"start_x": 74, "start_y": 34, "mid_x": 86, "mid_y": 40, "end_x": 95, "end_y": 49}
+            if attack_right
+            else {"start_x": 26, "start_y": 66, "mid_x": 14, "mid_y": 60, "end_x": 5, "end_y": 51}
+        )
+        steps = [
+            "Ustawienie piłki na 22. metrze i mur obrońców",
+            "Cisza na stadionie przed rozbiegiem",
+            description or "Mocne dośrodkowanie / uderzenie ze stałego fragmentu!",
+        ]
+        zone = "22. metr — rzut wolny"
+    else:
+        pts = (
+            {"start_x": 38, "start_y": 52, "mid_x": 64, "mid_y": 40, "end_x": 86, "end_y": 50}
+            if attack_right
+            else {"start_x": 62, "start_y": 48, "mid_x": 36, "mid_y": 60, "end_x": 14, "end_y": 50}
+        )
+        steps = [
+            "Wysoki pressing i narastająca presja trybun",
+            "Gwałtowny skok tętna kibiców na stadionie",
+            description or title,
+        ]
+        zone = "całe boisko — skok emocji"
+
+    return {
+        "zone": zone,
+        **pts,
+        "steps": steps,
+    }
+
+
 class MatchEngine:
     """Thread-safe in-memory match state, aggregation, simulation and realtime publisher."""
 
@@ -503,11 +741,263 @@ class MatchEngine:
             "model": "tryb-lokalny",
             "updated_at": "",
         }
+        self._match_stats: dict[str, dict[str, int]] = (
+            self._demo_stats_for_moment(self._active_moment_id)
+            if seed_on_init
+            else _zero_match_stats()
+        )
+        self._key_moments: list[dict[str, Any]] = []
+        self._peak_emotions: list[dict[str, Any]] = []
         if seed_on_init:
             for mid in MOMENT_ORDER:
                 self._seed_moment(mid, count=180)
             self._append_timeline_point(self._active_moment_id, label="Start")
+            self._key_moments = self._build_demo_key_moments_locked(self._active_moment_id)
+            self._seed_peak_emotions_locked()
         self._commit_snapshot_locked(reset_history=True)
+
+    @staticmethod
+    def _demo_stats_for_moment(moment_id: str) -> dict[str, dict[str, int]]:
+        preset = DEMO_MATCH_STATS.get(moment_id, DEMO_MATCH_STATS["28"])
+        return {
+            "home": dict(preset["home"]),
+            "away": dict(preset["away"]),
+        }
+
+    def _build_demo_key_moments_locked(self, moment_id: str) -> list[dict[str, Any]]:
+        ht = self._match_feed["home_team"]
+        at = self._match_feed["away_team"]
+        hf = get_team_flag(ht)
+        af = get_team_flag(at)
+        base_ts = float(self._time_fn()) - 180.0
+        h_star = self._rosters["home"]["starting"][-2]["name"] if len(self._rosters["home"]["starting"]) >= 2 else ht
+        a_star = self._rosters["away"]["starting"][-2]["name"] if len(self._rosters["away"]["starting"]) >= 2 else at
+        h_bench = self._rosters["home"]["bench"][-1]["name"] if self._rosters["home"]["bench"] else "Rezerwowy"
+
+        all_demo = [
+            (
+                12,
+                "goal",
+                "home",
+                f"Gol dla {ht}! {h_star} otwiera wynik",
+                f"Dynamiczna akcja prawym skrzydłem i precyzyjne wykończenie {h_star} — eksplozja radości na trybunach!",
+                "1 : 0",
+                148.0,
+                114.0,
+                166,
+            ),
+            (
+                21,
+                "goal",
+                "away",
+                f"Wyrównanie {at} — {a_star} trafia z 14. metra",
+                f"Szybka kontra {at} i mocny strzał przy słupku — napięcie na stadionie sięga zenitu.",
+                "1 : 1",
+                139.0,
+                108.0,
+                158,
+            ),
+            (
+                25,
+                "card",
+                "away",
+                f"Żółta kartka dla {at} za przerwanie kontry",
+                "Taktyczny faul tuż przed polem karnym po rajdzie skrzydłem — gwizdy trybun.",
+                "1 : 1",
+                126.0,
+                96.0,
+                142,
+            ),
+            (
+                28,
+                "free_kick",
+                "home",
+                "Rzut wolny na 22. metrze — szczyt napięcia!",
+                f"Piłka ustawiona naprzeciwko bramki {at} — trybuny (132 BPM) domagają się bezpośredniego strzału!",
+                "1 : 1",
+                134.0,
+                99.0,
+                154,
+            ),
+            (
+                39,
+                "shot",
+                "home",
+                f"Groźny strzał w poprzeczkę ({ht})",
+                f"Potężne uderzenie z dystansu wstrząsnęło poprzeczką bramki {at} — stadion na nogach!",
+                "1 : 1",
+                141.0,
+                104.0,
+                162,
+            ),
+            (
+                62,
+                "substitution",
+                "home",
+                f"Zmiana taktyczna {ht}: wchodzi {h_bench}",
+                "Świeże siły w ofensywie — kibice na trybunach i kanapie nagradzają decyzję brawami.",
+                f"{self._match_feed['home_score']} : {self._match_feed['away_score']}",
+                128.0,
+                97.0,
+                146,
+            ),
+            (
+                76,
+                "shot",
+                "away",
+                f"Świetna interwencja bramkarza po strzale {at}",
+                "Obrona na linii bramkowej ratuje remis — gwałtowny skok tętna w obu obozach!",
+                f"{self._match_feed['home_score']} : {self._match_feed['away_score']}",
+                146.0,
+                112.0,
+                169,
+            ),
+            (
+                83,
+                "bpm_spike",
+                "both",
+                "Wrzenie na trybunach — końcówka meczu!",
+                "Ponad 144 BPM na stadionie i szturm na bramkę w ostatnich minutach spotkania.",
+                f"{self._match_feed['home_score']} : {self._match_feed['away_score']}",
+                147.0,
+                110.0,
+                172,
+            ),
+        ]
+
+        max_min = 28 if moment_id == "28" else (45 if moment_id == "45" else 90)
+        out: list[dict[str, Any]] = []
+        for idx, (m_min, ev_type, side, title, desc, score_str, s_bpm, k_bpm, peak) in enumerate(all_demo):
+            if m_min > max_min:
+                continue
+            t_name = ht if side == "home" else (at if side == "away" else f"{ht} vs {at}")
+            t_flag = hf if side == "home" else (af if side == "away" else "🔥")
+            out.append(
+                {
+                    "id": f"km-demo-{moment_id}-{idx + 1}",
+                    "type": ev_type,
+                    "icon": KEY_MOMENT_ICONS.get(ev_type, "⚡"),
+                    "minute": f"{m_min}'",
+                    "clock": f"{m_min:02d}:00",
+                    "team": side,
+                    "team_name": t_name,
+                    "team_flag": t_flag,
+                    "title": title,
+                    "description": desc,
+                    "score": score_str,
+                    "stadion_bpm": s_bpm,
+                    "kanapa_bpm": k_bpm,
+                    "peak_bpm": peak,
+                    "created_ts": base_ts + idx,
+                    "replay": _build_replay_data(ev_type, side, title, desc),
+                }
+            )
+        return out
+
+    def _seed_peak_emotions_locked(self) -> None:
+        self._peak_emotions = [
+            {
+                "minute": km["minute"],
+                "clock": km["clock"],
+                "label": km["title"],
+                "stadion_bpm": km["stadion_bpm"],
+                "kanapa_bpm": km["kanapa_bpm"],
+                "peak_bpm": km["peak_bpm"],
+                "tension_index": min(99, max(45, int(round((km["peak_bpm"] - 65) * 0.85)))),
+                "votes": len(self._participants[self._active_moment_id]),
+            }
+            for km in sorted(self._key_moments, key=lambda x: x["peak_bpm"], reverse=True)[:4]
+        ]
+
+    def _record_peak_emotion_locked(
+        self,
+        label: str,
+        stadion_stats: dict[str, Any],
+        kanapa_stats: dict[str, Any],
+        tension: dict[str, Any],
+        total_votes: int,
+    ) -> None:
+        peak_bpm = max(int(stadion_stats.get("peak_bpm") or 0), int(kanapa_stats.get("peak_bpm") or 0))
+        if peak_bpm <= 0 and total_votes <= 0:
+            return
+        clock = self._build_clock_snapshot_locked()
+        entry = {
+            "minute": clock["minute_display"],
+            "clock": clock["formatted"],
+            "label": label,
+            "stadion_bpm": float(stadion_stats.get("avg_bpm") or 0.0),
+            "kanapa_bpm": float(kanapa_stats.get("avg_bpm") or 0.0),
+            "peak_bpm": peak_bpm,
+            "tension_index": int(tension.get("index") or 0),
+            "votes": int(total_votes),
+        }
+        # Avoid spamming duplicates at the exact same minute+label
+        self._peak_emotions = [
+            e for e in self._peak_emotions if not (e["minute"] == entry["minute"] and e["label"] == entry["label"])
+        ]
+        self._peak_emotions.append(entry)
+        self._peak_emotions.sort(
+            key=lambda e: (e["peak_bpm"], e["tension_index"], e["stadion_bpm"]),
+            reverse=True,
+        )
+        self._peak_emotions = self._peak_emotions[:6]
+
+    def _append_key_moment_locked(
+        self,
+        *,
+        event_type: str,
+        title: str,
+        description: str = "",
+        team: str = "home",
+        minute: str | None = None,
+        peak_bpm: int | None = None,
+    ) -> dict[str, Any]:
+        clean_type = str(event_type or "tactical").strip().lower()
+        if clean_type not in KEY_MOMENT_ICONS:
+            clean_type = "tactical"
+        clean_side = str(team or "home").strip().lower()
+        if clean_side not in ("home", "away", "both"):
+            clean_side = "home"
+
+        ht = self._match_feed["home_team"]
+        at = self._match_feed["away_team"]
+        t_name = ht if clean_side == "home" else (at if clean_side == "away" else f"{ht} vs {at}")
+        t_flag = get_team_flag(ht) if clean_side == "home" else (get_team_flag(at) if clean_side == "away" else "🔥")
+        clock = self._build_clock_snapshot_locked()
+        mid = self._active_moment_id
+        records = list(self._participants[mid].values())
+        stad = self._compute_group_stats([r for r in records if r.channel == "stadion"])
+        kan = self._compute_group_stats([r for r in records if r.channel == "kanapa"])
+        tension = self._compute_tension(stad, kan)
+
+        computed_peak = (
+            int(peak_bpm)
+            if peak_bpm is not None
+            else max(int(stad["peak_bpm"]), int(kan["peak_bpm"]), int(round(stad["avg_bpm"] or 118)))
+        )
+        km = {
+            "id": f"km-{uuid.uuid4().hex[:10]}",
+            "type": clean_type,
+            "icon": KEY_MOMENT_ICONS[clean_type],
+            "minute": str(minute).strip() if minute else clock["minute_display"],
+            "clock": clock["formatted"],
+            "team": clean_side,
+            "team_name": t_name,
+            "team_flag": t_flag,
+            "title": str(title).strip() or "Kluczowy moment meczu",
+            "description": str(description).strip() or f"{t_name} — {clock['formatted']}",
+            "score": f"{self._match_feed['home_score']} : {self._match_feed['away_score']}",
+            "stadion_bpm": stad["avg_bpm"],
+            "kanapa_bpm": kan["avg_bpm"],
+            "peak_bpm": computed_peak,
+            "created_ts": float(self._time_fn()),
+            "replay": _build_replay_data(clean_type, clean_side, title, description),
+        }
+        self._key_moments.append(km)
+        if len(self._key_moments) > 30:
+            del self._key_moments[0 : len(self._key_moments) - 30]
+        self._record_peak_emotion_locked(km["title"], stad, kan, tension, len(records))
+        return km
 
     def stop(self) -> None:
         """Stop background match clock thread cleanly."""
@@ -597,6 +1087,33 @@ class MatchEngine:
             "player_in": {"number": p_in["number"], "name": p_in["name"], "label": self._format_player(p_in)},
         }
 
+    def _pick_seeded_stand_locked(self, supported: str) -> str:
+        stands = get_match_stands(self._match_feed["home_team"])
+        weights: list[float] = []
+        for s in stands:
+            low = s.lower()
+            if supported == "away" and "gości" in low:
+                weights.append(0.42)
+            elif supported == "home" and ("kocioł" in low or "żyleta" in low or "północna" in low):
+                weights.append(0.26)
+            elif "wschodnia" in low or "zachodnia" in low or "południowa" in low:
+                weights.append(0.18)
+            elif "vip" in low:
+                weights.append(0.06)
+            elif "gości" in low:
+                weights.append(0.03)
+            else:
+                weights.append(0.10)
+        return self._rng.choices(stands, weights=weights, k=1)[0]
+
+    def _pick_seeded_city_locked(self, supported: str) -> str:
+        team_name = self._match_feed["home_team"] if supported == "home" else self._match_feed["away_team"]
+        team_cities = get_team_cities(team_name)
+        if not team_cities:
+            return CITIES[0]
+        weights = [max(1.0, len(team_cities) - i * 0.7) for i in range(len(team_cities))]
+        return self._rng.choices(team_cities, weights=weights, k=1)[0]
+
     def _seed_moment(self, moment_id: str, count: int = 180) -> None:
         cfg = MOMENTS[moment_id]
         p_stad_a, p_kan_a, mu_stad, mu_kan = cfg.surge_profile
@@ -605,12 +1122,14 @@ class MatchEngine:
 
         for _ in range(stad_count):
             vid = f"seed-s-{uuid.uuid4().hex[:10]}"
-            sector = self._rng.choices(
-                SECTORS, weights=(0.34, 0.24, 0.22, 0.12, 0.08), k=1
-            )[0]
-            sector_boost = 9.0 if "Kocioł" in sector else (-6.0 if "Rodzinny" in sector else 0.0)
-            choice = "A" if self._rng.random() < p_stad_a else "B"
             supported = self._rng.choices(SUPPORTED_TEAMS, weights=(0.70, 0.30), k=1)[0]
+            sector = self._pick_seeded_stand_locked(supported)
+            sector_boost = (
+                9.0
+                if ("Kocioł" in sector or "Żyleta" in sector or "Północna" in sector)
+                else (-6.0 if "Rodzinny" in sector else 0.0)
+            )
+            choice = "A" if self._rng.random() < p_stad_a else "B"
             support_boost = 3.5 if supported == "home" else 1.5
             bpm = self._clamp_bpm(self._rng.gauss(mu_stad + sector_boost + support_boost, 10.5))
             self._participants[moment_id][vid] = ParticipantRecord(
@@ -626,14 +1145,12 @@ class MatchEngine:
 
         for _ in range(kan_count):
             vid = f"seed-k-{uuid.uuid4().hex[:10]}"
-            city = self._rng.choices(
-                CITIES, weights=(0.24, 0.16, 0.12, 0.12, 0.11, 0.10, 0.08, 0.07), k=1
-            )[0]
-            place = "bar" if self._rng.random() < 0.36 else "dom"
-            place_boost = 13.0 if place == "bar" else -3.0
-            prob_a = min(0.95, p_kan_a + (0.10 if place == "bar" else -0.02))
-            choice = "A" if self._rng.random() < prob_a else "B"
             supported = self._rng.choices(SUPPORTED_TEAMS, weights=(0.64, 0.36), k=1)[0]
+            city = self._pick_seeded_city_locked(supported)
+            place = self._rng.choices(("dom", "bar", "strefa"), weights=(0.54, 0.28, 0.18), k=1)[0]
+            place_boost = 13.0 if place == "bar" else (8.0 if place == "strefa" else -3.0)
+            prob_a = min(0.95, p_kan_a + (0.10 if place == "bar" else (0.06 if place == "strefa" else -0.02)))
+            choice = "A" if self._rng.random() < prob_a else "B"
             support_boost = 2.0 if supported == "home" else 0.5
             bpm = self._clamp_bpm(self._rng.gauss(mu_kan + place_boost + support_boost, 9.0))
             self._participants[moment_id][vid] = ParticipantRecord(
@@ -696,7 +1213,7 @@ class MatchEngine:
     def _compute_breakdowns(self, records: list[ParticipantRecord]) -> dict[str, Any]:
         sector_map: dict[str, list[ParticipantRecord]] = {}
         city_map: dict[str, list[ParticipantRecord]] = {}
-        place_map: dict[str, list[ParticipantRecord]] = {"dom": [], "bar": []}
+        place_map: dict[str, list[ParticipantRecord]] = {k: [] for k in COUCH_PLACES}
 
         for r in records:
             if r.channel == "stadion" and r.sector:
@@ -707,23 +1224,42 @@ class MatchEngine:
                 if r.place in place_map:
                     place_map[r.place].append(r)
 
-        sectors_out = []
+        match_stands = get_match_stands(self._match_feed["home_team"])
+        ordered_stands: list[str] = list(match_stands)
         for s in SECTORS:
+            if s not in ordered_stands:
+                ordered_stands.append(s)
+        for s in sector_map:
+            if s not in ordered_stands:
+                ordered_stands.append(s)
+
+        sectors_out: list[dict[str, Any]] = []
+        for idx, s in enumerate(ordered_stands):
             recs = sector_map.get(s, [])
+            if not recs and s not in match_stands:
+                continue
             st = self._compute_group_stats(recs)
             st["name"] = s
+            st["stand"] = s
+            st["home_votes"] = sum(1 for r in recs if r.supported_team == "home")
+            st["away_votes"] = sum(1 for r in recs if r.supported_team == "away")
+            st["_order"] = idx
             sectors_out.append(st)
+        sectors_out.sort(key=lambda item: (-item["votes"], item["_order"]))
+        for item in sectors_out:
+            item.pop("_order", None)
 
-        cities_out = []
-        for c in CITIES:
-            recs = city_map.get(c, [])
+        cities_out: list[dict[str, Any]] = []
+        for c, recs in city_map.items():
             if recs:
                 st = self._compute_group_stats(recs)
                 st["name"] = c
+                st["home_votes"] = sum(1 for r in recs if r.supported_team == "home")
+                st["away_votes"] = sum(1 for r in recs if r.supported_team == "away")
                 cities_out.append(st)
-        cities_out.sort(key=lambda item: item["votes"], reverse=True)
+        cities_out.sort(key=lambda item: (-item["votes"], -item["avg_bpm"], item["name"]))
 
-        places_out = {}
+        places_out: dict[str, dict[str, Any]] = {}
         for key, label in COUCH_PLACES.items():
             st = self._compute_group_stats(place_map[key])
             st["label"] = label
@@ -731,7 +1267,8 @@ class MatchEngine:
 
         return {
             "sectors": sectors_out,
-            "cities": cities_out[:6],
+            "stands": [dict(item) for item in sectors_out],
+            "cities": cities_out[:8],
             "places": places_out,
         }
 
@@ -1067,6 +1604,30 @@ class MatchEngine:
         if cp.get("subtitle"):
             moment_subtitle = cp["subtitle"]
 
+        all_bpms = [r.bpm for r in records if r.bpm is not None]
+        avg_bpm_overall = round(sum(all_bpms) / len(all_bpms), 1) if all_bpms else 0.0
+        peak_bpm_overall = max(all_bpms) if all_bpms else 0
+        active_stands = [s for s in breakdowns["stands"] if s["votes"] > 0]
+        top_stand = active_stands[0] if active_stands else None
+        top_city = breakdowns["cities"][0] if breakdowns["cities"] else None
+        overall_stats = self._compute_group_stats(records)
+
+        engagement_stats = {
+            "active_fans": len(records),
+            "total_signals": len(records),
+            "stadion_fans": stadion_stats["votes"],
+            "kanapa_fans": kanapa_stats["votes"],
+            "home_fans": support_stats["overall"]["home"]["votes"],
+            "away_fans": support_stats["overall"]["away"]["votes"],
+            "overall_pct_a": overall_stats["pct_a"],
+            "overall_pct_b": overall_stats["pct_b"],
+            "avg_bpm_overall": avg_bpm_overall,
+            "peak_bpm_overall": peak_bpm_overall,
+            "top_stand": {"name": top_stand["name"], "votes": top_stand["votes"], "avg_bpm": top_stand["avg_bpm"]} if top_stand else None,
+            "top_city": {"name": top_city["name"], "votes": top_city["votes"], "avg_bpm": top_city["avg_bpm"]} if top_city else None,
+            "peak_emotions": [dict(pe) for pe in self._peak_emotions],
+        }
+
         return {
             "active_moment_id": mid,
             "match_mode": self._match_mode,
@@ -1141,12 +1702,24 @@ class MatchEngine:
             "signal_summary": signal_summary,
             "tension": tension,
             "breakdowns": breakdowns,
+            "match_stats": copy.deepcopy(self._match_stats),
+            "key_moments": [copy.deepcopy(km) for km in self._key_moments],
+            "peak_emotions": [dict(pe) for pe in self._peak_emotions],
+            "engagement_stats": engagement_stats,
             "timeline": list(self._timeline[mid]),
             "surge_count": self._surge_count,
             "ai_commentary": dict(self._ai_commentary),
             "meta": {
                 "sectors": list(SECTORS),
+                "stands": list(STADIUM_STANDS),
+                "match_stands": get_match_stands(home_team),
                 "cities": list(CITIES),
+                "team_cities": {k: list(v) for k, v in TEAM_CITIES.items()},
+                "match_cities": {
+                    "home": get_team_cities(home_team),
+                    "away": get_team_cities(away_team),
+                    "general": [c for c in CITIES if c != "Inne miasto"],
+                },
                 "places": dict(COUCH_PLACES),
                 "teams": list(TEAMS),
                 "team_flags": dict(TEAM_FLAGS),
@@ -1299,6 +1872,10 @@ class MatchEngine:
                     "title_en": "",
                     "desc": d_cfg.option_b_desc,
                 }
+            out["key_moments"] = [
+                km for km in out.get("key_moments", [])
+                if float(km.get("created_ts", 0.0)) <= target_ts
+            ]
             out["match_clock"]["live_seconds"] = self._clock_seconds
             out["delay_info"] = {
                 "delay_sec": clean_delay,
@@ -1364,6 +1941,11 @@ class MatchEngine:
 
             prev_home = self._match_feed["home_team"]
             prev_away = self._match_feed["away_team"]
+            prev_home_score = int(self._match_feed["home_score"])
+            prev_away_score = int(self._match_feed["away_score"])
+            reset_score_flag = bool(payload.get("reset_score", False))
+            reset_counters_flag = bool(payload.get("reset_counters", False))
+
             self._match_feed = {
                 "home_team": home_team,
                 "away_team": away_team,
@@ -1376,13 +1958,14 @@ class MatchEngine:
             if away_team != prev_away:
                 self._rosters["away"] = get_default_squad(away_team)
 
-            if bool(payload.get("reset_counters", False)):
+            if reset_counters_flag:
                 for mid in MOMENT_ORDER:
                     self._participants[mid].clear()
                     self._sub_votes[mid].clear()
                     self._timeline[mid].clear()
                 self._surge_count = 0
                 self._last_surge_at = 0.0
+                self._peak_emotions.clear()
                 self._append_timeline_point(
                     self._active_moment_id,
                     label=self._build_clock_snapshot_locked()["formatted"],
@@ -1430,6 +2013,47 @@ class MatchEngine:
                     self._clock_state = norm_state
                 else:
                     raise ValueError(f"Nieznany stan zegara: {raw_state}")
+
+            if reset_score_flag or reset_counters_flag:
+                self._match_stats = (
+                    _zero_match_stats()
+                    if self._match_mode == "LIVE_MATCH"
+                    else self._demo_stats_for_moment(self._active_moment_id)
+                )
+                self._key_moments = (
+                    []
+                    if self._match_mode == "LIVE_MATCH"
+                    else self._build_demo_key_moments_locked(self._active_moment_id)
+                )
+            else:
+                if home_team != prev_home or away_team != prev_away:
+                    if self._match_mode == "DEMO":
+                        self._key_moments = self._build_demo_key_moments_locked(self._active_moment_id)
+                if home_score > prev_home_score:
+                    self._match_stats["home"]["shots"] = max(self._match_stats["home"]["shots"], home_score)
+                    self._match_stats["home"]["shots_on_target"] = max(
+                        self._match_stats["home"]["shots_on_target"], home_score
+                    )
+                    self._append_key_moment_locked(
+                        event_type="goal",
+                        team="home",
+                        title=f"GOL dla {home_team}! ({home_score}:{away_score})",
+                        description=f"{home_team} trafia do siatki — wynik zmienia się na {home_score}:{away_score}!",
+                    )
+                if away_score > prev_away_score:
+                    self._match_stats["away"]["shots"] = max(self._match_stats["away"]["shots"], away_score)
+                    self._match_stats["away"]["shots_on_target"] = max(
+                        self._match_stats["away"]["shots_on_target"], away_score
+                    )
+                    self._append_key_moment_locked(
+                        event_type="goal",
+                        team="away",
+                        title=f"GOL dla {away_team}! ({home_score}:{away_score})",
+                        description=f"{away_team} zdobywa bramkę — wynik zmienia się na {home_score}:{away_score}!",
+                    )
+
+            if isinstance(payload.get("match_stats"), dict):
+                self._apply_match_stats_dict_locked(payload["match_stats"], log_events=False)
 
             snap = self._commit_snapshot_locked()
         self._broadcast(snap)
@@ -1494,6 +2118,13 @@ class MatchEngine:
                     "admin-test",
                 ):
                     self._match_feed["source"] = "live-match"
+                self._match_stats = (
+                    _zero_match_stats()
+                    if norm_mode == "LIVE_MATCH"
+                    else self._demo_stats_for_moment(self._active_moment_id)
+                )
+                if norm_mode == "LIVE_MATCH":
+                    self._key_moments.clear()
 
             if reset_counters:
                 for mid in MOMENT_ORDER:
@@ -1502,13 +2133,19 @@ class MatchEngine:
                     self._timeline[mid].clear()
                 self._surge_count = 0
                 self._last_surge_at = 0.0
+                self._peak_emotions.clear()
                 if norm_mode == "DEMO" and reseed_demo:
                     for mid in MOMENT_ORDER:
                         self._seed_moment(mid, count=180)
                     self._append_timeline_point(self._active_moment_id, label="Start")
+                    self._match_stats = self._demo_stats_for_moment(self._active_moment_id)
+                    self._key_moments = self._build_demo_key_moments_locked(self._active_moment_id)
+                    self._seed_peak_emotions_locked()
                 else:
                     label = self._build_clock_snapshot_locked()["formatted"]
                     self._append_timeline_point(self._active_moment_id, label=label)
+                    if norm_mode == "LIVE_MATCH":
+                        self._key_moments.clear()
 
             if norm_mode == "LIVE_MATCH":
                 self._ensure_clock_thread_locked()
@@ -1700,12 +2337,120 @@ class MatchEngine:
 
             starting[out_idx] = dict(in_resolved)
             bench.pop(in_idx)
+            minute_disp = self._build_clock_snapshot_locked()["minute_display"]
             squad.setdefault("completed_substitutions", []).append(
                 {
                     "player_out": dict(out_resolved),
                     "player_in": dict(in_resolved),
-                    "minute": self._build_clock_snapshot_locked()["minute_display"],
+                    "minute": minute_disp,
                 }
+            )
+            team_name = self._match_feed["home_team"] if clean_side == "home" else self._match_feed["away_team"]
+            self._append_key_moment_locked(
+                event_type="substitution",
+                team=clean_side,
+                minute=minute_disp,
+                title=f"Zmiana ({team_name}): #{out_resolved['number']} {out_resolved['name']} → #{in_resolved['number']} {in_resolved['name']}",
+                description=f"Z boiska schodzi #{out_resolved['number']} {out_resolved['name']}, wchodzi #{in_resolved['number']} {in_resolved['name']}.",
+            )
+            snap = self._commit_snapshot_locked()
+        self._broadcast(snap)
+        return snap
+
+    def _apply_match_stats_dict_locked(self, payload: dict[str, Any], log_events: bool = True) -> None:
+        prev = copy.deepcopy(self._match_stats)
+        stat_keys = ("possession", "shots", "shots_on_target", "corners", "yellow_cards", "red_cards")
+
+        home_in = payload.get("home") if isinstance(payload.get("home"), dict) else {}
+        away_in = payload.get("away") if isinstance(payload.get("away"), dict) else {}
+
+        home_pos_given = "possession" in home_in or "home_possession" in payload
+        away_pos_given = "possession" in away_in or "away_possession" in payload
+
+        for side, nested in (("home", home_in), ("away", away_in)):
+            for key in stat_keys:
+                flat_key = f"{side}_{key}"
+                raw_val = nested.get(key) if key in nested else payload.get(flat_key)
+                if raw_val is None or raw_val == "":
+                    continue
+                try:
+                    num = int(round(float(raw_val)))
+                except (TypeError, ValueError) as exc:
+                    raise ValueError(f"Nieprawidłowa wartość statystyki {flat_key}") from exc
+                if key == "possession":
+                    self._match_stats[side][key] = max(0, min(100, num))
+                elif key in ("yellow_cards", "red_cards"):
+                    self._match_stats[side][key] = max(0, min(15, num))
+                else:
+                    self._match_stats[side][key] = max(0, min(99, num))
+
+        if home_pos_given and not away_pos_given:
+            self._match_stats["away"]["possession"] = max(0, 100 - self._match_stats["home"]["possession"])
+        elif away_pos_given and not home_pos_given:
+            self._match_stats["home"]["possession"] = max(0, 100 - self._match_stats["away"]["possession"])
+        elif home_pos_given and away_pos_given:
+            total_pos = self._match_stats["home"]["possession"] + self._match_stats["away"]["possession"]
+            if total_pos > 0 and total_pos != 100:
+                h_norm = int(round((self._match_stats["home"]["possession"] / total_pos) * 100))
+                self._match_stats["home"]["possession"] = h_norm
+                self._match_stats["away"]["possession"] = 100 - h_norm
+
+        for side in ("home", "away"):
+            if self._match_stats[side]["shots_on_target"] > self._match_stats[side]["shots"]:
+                self._match_stats[side]["shots"] = self._match_stats[side]["shots_on_target"]
+
+        if log_events:
+            for side in ("home", "away"):
+                t_name = self._match_feed["home_team"] if side == "home" else self._match_feed["away_team"]
+                if self._match_stats[side]["red_cards"] > prev[side]["red_cards"]:
+                    self._append_key_moment_locked(
+                        event_type="red_card",
+                        team=side,
+                        title=f"Czerwona kartka dla {t_name}!",
+                        description=f"Wykluczenie zawodnika {t_name} — gra w osłabieniu!",
+                    )
+                elif self._match_stats[side]["yellow_cards"] > prev[side]["yellow_cards"]:
+                    self._append_key_moment_locked(
+                        event_type="card",
+                        team=side,
+                        title=f"Żółta kartka dla {t_name}",
+                        description=f"Sędzia sięga po żółtą kartkę dla {t_name}.",
+                    )
+                elif self._match_stats[side]["shots_on_target"] > prev[side]["shots_on_target"]:
+                    self._append_key_moment_locked(
+                        event_type="shot",
+                        team=side,
+                        title=f"Groźny strzał celny ({t_name})",
+                        description=f"Celne uderzenie {t_name} (strzały celne: {self._match_stats[side]['shots_on_target']}).",
+                    )
+
+    def update_match_stats(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            self._apply_match_stats_dict_locked(payload, log_events=True)
+            snap = self._commit_snapshot_locked()
+        self._broadcast(snap)
+        return snap
+
+    def add_key_moment(
+        self,
+        *,
+        event_type: str,
+        title: str,
+        description: str = "",
+        team: str = "home",
+        minute: str | None = None,
+        peak_bpm: int | None = None,
+    ) -> dict[str, Any]:
+        if not str(title or "").strip():
+            raise ValueError("Wymagany tytuł kluczowego momentu")
+        with self._lock:
+            self._append_key_moment_locked(
+                event_type=event_type,
+                title=title,
+                description=description,
+                team=team,
+                minute=minute,
+                peak_bpm=peak_bpm,
             )
             snap = self._commit_snapshot_locked()
         self._broadcast(snap)
@@ -1818,6 +2563,9 @@ class MatchEngine:
         choice: str,
         bpm: int | float | None = None,
         sector: str | None = None,
+        stand: str | None = None,
+        zone: str | None = None,
+        fan_zone: str | None = None,
         city: str | None = None,
         place: str | None = None,
         supported_team: str | None = None,
@@ -1842,9 +2590,25 @@ class MatchEngine:
             mid = moment_id if moment_id in MOMENTS else self._active_moment_id
             vid = (voter_id or "").strip() or f"fan-{uuid.uuid4().hex[:12]}"
 
-            clean_sector = sector if sector in SECTORS else (SECTORS[0] if channel == "stadion" else None)
-            clean_city = city if city in CITIES else (CITIES[0] if channel == "kanapa" else None)
-            clean_place = place if place in COUCH_PLACES else ("dom" if channel == "kanapa" else None)
+            match_stands = get_match_stands(self._match_feed["home_team"])
+            raw_stand = stand or zone or fan_zone or sector
+            if channel == "stadion":
+                clean_sector = normalize_stand(raw_stand, match_stands) or match_stands[0]
+            else:
+                clean_sector = None
+
+            if channel == "kanapa":
+                team_for_city = (
+                    self._match_feed["home_team"]
+                    if clean_support == "home"
+                    else self._match_feed["away_team"]
+                )
+                fallback_cities = get_team_cities(team_for_city)
+                clean_city = normalize_city(city) or (fallback_cities[0] if fallback_cities else CITIES[0])
+                clean_place = normalize_place(place) or "dom"
+            else:
+                clean_city = None
+                clean_place = None
 
             self._participants[mid][vid] = ParticipantRecord(
                 voter_id=vid,
@@ -1883,6 +2647,18 @@ class MatchEngine:
                     "player_in": p_in_obj,
                 }
             self._append_timeline_point(mid)
+            if bpm is not None and self._clamp_bpm(bpm) and (self._clamp_bpm(bpm) or 0) >= 135:
+                records_now = list(self._participants[mid].values())
+                stad_now = self._compute_group_stats([r for r in records_now if r.channel == "stadion"])
+                kan_now = self._compute_group_stats([r for r in records_now if r.channel == "kanapa"])
+                tens_now = self._compute_tension(stad_now, kan_now)
+                self._record_peak_emotion_locked(
+                    f"Skok emocji ({channel.upper()})",
+                    stad_now,
+                    kan_now,
+                    tens_now,
+                    len(records_now),
+                )
             snap = self._commit_snapshot_locked()
         self._broadcast(snap)
         return snap, vid
@@ -1918,6 +2694,9 @@ class MatchEngine:
                     self._clock_seconds = 84 * 60
                     self._match_half = 2
                     self._clock_state = "PAUSED"
+                self._match_stats = self._demo_stats_for_moment(moment_id)
+                self._key_moments = self._build_demo_key_moments_locked(moment_id)
+                self._seed_peak_emotions_locked()
             if not self._timeline[moment_id]:
                 self._append_timeline_point(moment_id, label=MOMENTS[moment_id].minute)
             snap = self._commit_snapshot_locked()
@@ -1939,12 +2718,14 @@ class MatchEngine:
 
             for _ in range(stad_n):
                 vid = f"surge-s-{uuid.uuid4().hex[:10]}"
-                sector = self._rng.choices(
-                    SECTORS, weights=(0.38, 0.24, 0.20, 0.10, 0.08), k=1
-                )[0]
-                sector_boost = 11.0 if "Kocioł" in sector else (-5.0 if "Rodzinny" in sector else 1.0)
-                choice = "A" if self._rng.random() < min(0.95, p_stad_a + 0.04) else "B"
                 supported = self._rng.choices(SUPPORTED_TEAMS, weights=(0.72, 0.28), k=1)[0]
+                sector = self._pick_seeded_stand_locked(supported)
+                sector_boost = (
+                    11.0
+                    if ("Kocioł" in sector or "Żyleta" in sector or "Północna" in sector)
+                    else (-5.0 if "Rodzinny" in sector else 1.0)
+                )
+                choice = "A" if self._rng.random() < min(0.95, p_stad_a + 0.04) else "B"
                 support_boost = 3.5 if supported == "home" else 1.5
                 bpm = self._clamp_bpm(self._rng.gauss(mu_stad + surge_bpm_lift + sector_boost + support_boost, 11.0))
                 self._participants[mid][vid] = ParticipantRecord(
@@ -1960,14 +2741,12 @@ class MatchEngine:
 
             for _ in range(kan_n):
                 vid = f"surge-k-{uuid.uuid4().hex[:10]}"
-                city = self._rng.choices(
-                    CITIES, weights=(0.25, 0.16, 0.12, 0.12, 0.11, 0.10, 0.08, 0.06), k=1
-                )[0]
-                place = "bar" if self._rng.random() < 0.42 else "dom"
-                place_boost = 14.0 if place == "bar" else -2.0
-                prob_a = min(0.92, p_kan_a + (0.10 if place == "bar" else -0.04))
-                choice = "A" if self._rng.random() < prob_a else "B"
                 supported = self._rng.choices(SUPPORTED_TEAMS, weights=(0.66, 0.34), k=1)[0]
+                city = self._pick_seeded_city_locked(supported)
+                place = self._rng.choices(("dom", "bar", "strefa"), weights=(0.48, 0.32, 0.20), k=1)[0]
+                place_boost = 14.0 if place == "bar" else (9.0 if place == "strefa" else -2.0)
+                prob_a = min(0.92, p_kan_a + (0.10 if place == "bar" else (0.06 if place == "strefa" else -0.04)))
+                choice = "A" if self._rng.random() < prob_a else "B"
                 support_boost = 2.0 if supported == "home" else 0.5
                 bpm = self._clamp_bpm(self._rng.gauss(mu_kan + place_boost + support_boost, 9.5))
                 self._participants[mid][vid] = ParticipantRecord(
@@ -1984,7 +2763,15 @@ class MatchEngine:
 
             self._last_surge_at = self._time_fn()
             self._surge_count += 1
+            self._match_stats["home"]["shots"] = min(99, self._match_stats["home"]["shots"] + 1)
+            self._match_stats["home"]["corners"] = min(99, self._match_stats["home"]["corners"] + 1)
             self._append_timeline_point(mid, label=f"+{count}")
+            self._append_key_moment_locked(
+                event_type="bpm_spike",
+                team="both",
+                title=f"Fala emocji +{count} kibiców ({MOMENTS[mid].minute})",
+                description=f"Gwałtowny napływ sygnałów z trybun i sprzed ekranów — wzrost napięcia meczu!",
+            )
             snap = self._commit_snapshot_locked()
         self._broadcast(snap)
         return snap

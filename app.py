@@ -368,6 +368,9 @@ def create_handler(ctx: AppContext):
                                         choice=str(msg.get("choice", "")),
                                         bpm=msg.get("bpm"),
                                         sector=msg.get("sector"),
+                                        stand=msg.get("stand"),
+                                        zone=msg.get("zone"),
+                                        fan_zone=msg.get("fan_zone"),
                                         city=msg.get("city"),
                                         place=msg.get("place"),
                                         supported_team=msg.get("supported_team"),
@@ -532,6 +535,9 @@ def create_handler(ctx: AppContext):
                         choice=str(body.get("choice", "")),
                         bpm=body.get("bpm"),
                         sector=body.get("sector"),
+                        stand=body.get("stand"),
+                        zone=body.get("zone"),
+                        fan_zone=body.get("fan_zone"),
                         city=body.get("city"),
                         place=body.get("place"),
                         supported_team=body.get("supported_team"),
@@ -781,6 +787,35 @@ def create_handler(ctx: AppContext):
                     clear_substitutions=bool(body.get("clear_substitutions", False))
                 )
                 snap = ctx.refresh_ai_commentary()
+                snap["network"] = ctx.network_info(self.headers.get("Host"))
+                self._send_json(HTTPStatus.OK, snap)
+                return
+
+            if path in ("/api/match/stats", "/api/admin/stats"):
+                try:
+                    snap = ctx.engine.update_match_stats(body)
+                except ValueError as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                    return
+                snap["network"] = ctx.network_info(self.headers.get("Host"))
+                self._send_json(HTTPStatus.OK, snap)
+                return
+
+            if path in ("/api/match/moments", "/api/admin/moments"):
+                try:
+                    peak_raw = body.get("peak_bpm")
+                    peak_val = int(peak_raw) if peak_raw is not None and str(peak_raw).strip() != "" else None
+                    snap = ctx.engine.add_key_moment(
+                        event_type=str(body.get("type") or body.get("event_type") or "tactical"),
+                        title=str(body.get("title") or ""),
+                        description=str(body.get("description") or ""),
+                        team=str(body.get("team") or "home"),
+                        minute=str(body["minute"]) if body.get("minute") else None,
+                        peak_bpm=peak_val,
+                    )
+                except (TypeError, ValueError) as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                    return
                 snap["network"] = ctx.network_info(self.headers.get("Host"))
                 self._send_json(HTTPStatus.OK, snap)
                 return

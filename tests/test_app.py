@@ -549,6 +549,196 @@ class TestMatchEngineAndAI(unittest.TestCase):
         finally:
             engine.stop()
 
+    def test_stadium_stands_and_away_team_cities_and_couch_places(self) -> None:
+        engine = MatchEngine(seed_on_init=False)
+        try:
+            # 1. Polska vs Szwecja — miasta gospodarzy i przeciwnika + trybuny
+            snap_sv = engine.apply_match_feed(
+                {"home_team": "Polska", "away_team": "Szwecja", "home_score": 0, "away_score": 0}
+            )
+            self.assertIn("Warszawa", snap_sv["meta"]["match_cities"]["home"])
+            self.assertIn("Sztokholm", snap_sv["meta"]["match_cities"]["away"])
+            self.assertIn("Göteborg", snap_sv["meta"]["match_cities"]["away"])
+            self.assertIn("Malmö", snap_sv["meta"]["match_cities"]["away"])
+            for stand_name in (
+                "Trybuna Północna",
+                "Trybuna Południowa",
+                "Trybuna Wschodnia",
+                "Trybuna Zachodnia",
+            ):
+                self.assertIn(stand_name, snap_sv["meta"]["match_stands"])
+
+            # 2. Przekazywanie trybuny przez stand / zone / fan_zone i zliczanie w breakdowns
+            engine.submit_vote(
+                channel="stadion",
+                choice="A",
+                bpm=138,
+                stand="Trybuna Północna",
+                supported_team="home",
+                voter_id="st-1",
+            )
+            engine.submit_vote(
+                channel="stadion",
+                choice="B",
+                bpm=122,
+                zone="Trybuna Południowa",
+                supported_team="away",
+                voter_id="st-2",
+            )
+            snap_stands, _ = engine.submit_vote(
+                channel="stadion",
+                choice="A",
+                bpm=130,
+                fan_zone="Trybuna Zachodnia",
+                supported_team="home",
+                voter_id="st-3",
+            )
+            stand_map = {s["name"]: s for s in snap_stands["breakdowns"]["stands"]}
+            sector_map = {s["name"]: s for s in snap_stands["breakdowns"]["sectors"]}
+            self.assertEqual(stand_map["Trybuna Północna"]["votes"], 1)
+            self.assertEqual(stand_map["Trybuna Północna"]["home_votes"], 1)
+            self.assertEqual(stand_map["Trybuna Południowa"]["votes"], 1)
+            self.assertEqual(stand_map["Trybuna Południowa"]["away_votes"], 1)
+            self.assertEqual(sector_map["Trybuna Zachodnia"]["votes"], 1)
+
+            # 3. Miasta dla przeciwników (Szwecja, Niemcy, Hiszpania, Legia vs Lech) i własne miasto + 3 miejsca kanapowe
+            engine.submit_vote(
+                channel="kanapa",
+                choice="B",
+                bpm=92,
+                city="Sztokholm",
+                place="strefa",
+                supported_team="away",
+                voter_id="kan-sv-1",
+            )
+            engine.submit_vote(
+                channel="kanapa",
+                choice="A",
+                bpm=108,
+                city="Gdynia",
+                place="bar",
+                supported_team="home",
+                voter_id="kan-custom-1",
+            )
+            snap_kan, _ = engine.submit_vote(
+                channel="kanapa",
+                choice="B",
+                bpm=82,
+                city="Warszawa",
+                place="dom",
+                supported_team="home",
+                voter_id="kan-dom-1",
+            )
+            city_names = {c["name"]: c for c in snap_kan["breakdowns"]["cities"]}
+            self.assertIn("Sztokholm", city_names)
+            self.assertEqual(city_names["Sztokholm"]["away_votes"], 1)
+            self.assertIn("Gdynia", city_names)
+            self.assertIn("Warszawa", city_names)
+            places = snap_kan["breakdowns"]["places"]
+            self.assertEqual(places["dom"]["votes"], 1)
+            self.assertEqual(places["bar"]["votes"], 1)
+            self.assertEqual(places["strefa"]["votes"], 1)
+
+            # Sprawdzenie list miast dla Niemiec, Hiszpanii oraz derbów Legia vs Lech
+            snap_de = engine.apply_match_feed({"home_team": "Polska", "away_team": "Niemcy"})
+            self.assertIn("Berlin", snap_de["meta"]["match_cities"]["away"])
+            self.assertIn("Monachium", snap_de["meta"]["match_cities"]["away"])
+
+            snap_es = engine.apply_match_feed({"home_team": "Polska", "away_team": "Hiszpania"})
+            self.assertIn("Madryt", snap_es["meta"]["match_cities"]["away"])
+            self.assertIn("Barcelona", snap_es["meta"]["match_cities"]["away"])
+
+            snap_pl_club = engine.apply_match_feed(
+                {"home_team": "Legia Warszawa", "away_team": "Lech Poznań"}
+            )
+            self.assertIn("Warszawa", snap_pl_club["meta"]["match_cities"]["home"])
+            self.assertIn("Poznań", snap_pl_club["meta"]["match_cities"]["away"])
+            self.assertIn("Gniezno", snap_pl_club["meta"]["match_cities"]["away"])
+            self.assertTrue(
+                any("Żyleta" in st for st in snap_pl_club["meta"]["match_stands"])
+            )
+        finally:
+            engine.stop()
+
+    def test_match_stats_peak_emotions_and_delayed_replays_for_kanapa(self) -> None:
+        fake_now = [1000.0]
+        engine = MatchEngine(seed_on_init=True, time_fn=lambda: fake_now[0])
+        try:
+            # W trybie DEMO statystyki i powtórki kluczowych momentów są automatycznie symulowane
+            snap_demo_28 = engine.get_snapshot()
+            self.assertGreater(snap_demo_28["match_stats"]["home"]["shots"], 0)
+            self.assertGreater(len(snap_demo_28["key_moments"]), 0)
+            self.assertGreater(len(snap_demo_28["peak_emotions"]), 0)
+            self.assertIn("replay", snap_demo_28["key_moments"][0])
+            self.assertIn("steps", snap_demo_28["key_moments"][0]["replay"])
+
+            snap_demo_84 = engine.switch_moment("84")
+            self.assertGreater(
+                snap_demo_84["match_stats"]["home"]["shots"],
+                snap_demo_28["match_stats"]["home"]["shots"],
+            )
+            self.assertGreater(len(snap_demo_84["key_moments"]), len(snap_demo_28["key_moments"]))
+
+            # Przejście na LIVE_MATCH zeruje liczniki, statystyki i powtórki (z zachowaniem 0% przy braku głosów)
+            fake_now[0] = 1000.0
+            snap_live0 = engine.set_match_mode(
+                mode="LIVE_MATCH",
+                reset_counters=True,
+                reset_score=True,
+                initial_seconds=20 * 60,
+                clock_state="PAUSED",
+                home_team="Polska",
+                away_team="Szwecja",
+            )
+            self.assertEqual(snap_live0["engagement_stats"]["overall_pct_a"], 0.0)
+            self.assertEqual(snap_live0["engagement_stats"]["overall_pct_b"], 0.0)
+            self.assertEqual(snap_live0["match_stats"]["home"]["shots"], 0)
+            self.assertEqual(snap_live0["match_stats"]["home"]["possession"], 50)
+            self.assertEqual(snap_live0["key_moments"], [])
+
+            # W t = 1010.0 pada gol dla gospodarzy oraz admin koryguje statystyki i dodaje akcję
+            fake_now[0] = 1010.0
+            engine.apply_match_feed({"home_score": 1, "away_score": 0, "clock_seconds": 20 * 60 + 10})
+            engine.update_match_stats(
+                {
+                    "home": {"possession": 62, "shots": 8, "shots_on_target": 4, "corners": 5, "yellow_cards": 1},
+                    "away": {"shots": 3, "shots_on_target": 1, "corners": 2, "yellow_cards": 0},
+                }
+            )
+            engine.add_key_moment(
+                event_type="shot",
+                team="home",
+                title="Strzał w poprzeczkę!",
+                description="Atomowe uderzenie z 18. metra.",
+            )
+
+            # W t = 1020.0 (10s po golu):
+            # - /stadion (0s) widzi już 1:0, posiadanie 62%, rzuty rożne 5 oraz powtórkę gola i strzału
+            # - /kanapa (bufor 30s) NIE widzi ani nowych statystyk, ani powtórki gola (zero spoilerów!)
+            snap_stad = engine.get_snapshot(delay_sec=0, now=1020.0)
+            snap_kan_30 = engine.get_snapshot(delay_sec=30, now=1020.0)
+
+            self.assertEqual(snap_stad["match_info"]["home_score"], 1)
+            self.assertEqual(snap_stad["match_stats"]["home"]["possession"], 62)
+            self.assertEqual(snap_stad["match_stats"]["away"]["possession"], 38)
+            self.assertEqual(snap_stad["match_stats"]["home"]["corners"], 5)
+            self.assertTrue(any(km["type"] == "goal" for km in snap_stad["key_moments"]))
+            self.assertTrue(any("poprzeczkę" in km["title"] for km in snap_stad["key_moments"]))
+
+            self.assertEqual(snap_kan_30["match_info"]["home_score"], 0)
+            self.assertEqual(snap_kan_30["match_stats"]["home"]["possession"], 50)
+            self.assertEqual(snap_kan_30["match_stats"]["home"]["corners"], 0)
+            self.assertEqual(snap_kan_30["key_moments"], [])
+
+            # W t = 1042.0 (32s po golu): /kanapa z buforem 30s odblokowuje już zarówno statystyki jak i powtórki
+            snap_kan_30_later = engine.get_snapshot(delay_sec=30, now=1042.0)
+            self.assertEqual(snap_kan_30_later["match_info"]["home_score"], 1)
+            self.assertEqual(snap_kan_30_later["match_stats"]["home"]["possession"], 62)
+            self.assertEqual(snap_kan_30_later["match_stats"]["home"]["corners"], 5)
+            self.assertTrue(any(km["type"] == "goal" for km in snap_kan_30_later["key_moments"]))
+        finally:
+            engine.stop()
+
 
 class _FakeSocket:
     def __init__(self, raw_request: bytes) -> None:
@@ -1004,6 +1194,155 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         self.assertEqual(json.loads(b_short_later)["match_info"]["home_score"], 1)
         self.assertEqual(json.loads(b_30_later)["match_info"]["home_score"], 0)
 
+    def test_http_stand_zone_fields_and_opponent_cities(self) -> None:
+        s_t, _, b_t = self._dispatch(
+            "POST",
+            "/api/match/teams",
+            {
+                "home_team": "Polska",
+                "away_team": "Szwecja",
+                "reset_score": True,
+                "reset_counters": True,
+            },
+        )
+        self.assertEqual(s_t, 200)
+        jt = json.loads(b_t)
+        self.assertIn("Sztokholm", jt["meta"]["match_cities"]["away"])
+        self.assertIn("Trybuna Północna", jt["meta"]["match_stands"])
+
+        # Głos ze stadionu z polem stand oraz drugi z fan_zone
+        s1, _, _ = self._dispatch(
+            "POST",
+            "/api/vote",
+            {
+                "channel": "stadion",
+                "choice": "A",
+                "bpm": 141,
+                "stand": "Trybuna Północna",
+                "supported_team": "home",
+                "voter_id": "http-stand-1",
+            },
+        )
+        self.assertEqual(s1, 200)
+        s2, _, b2 = self._dispatch(
+            "POST",
+            "/api/vote",
+            {
+                "channel": "stadion",
+                "choice": "B",
+                "bpm": 124,
+                "fan_zone": "Trybuna Południowa",
+                "supported_team": "away",
+                "voter_id": "http-stand-2",
+            },
+        )
+        self.assertEqual(s2, 200)
+        j2 = json.loads(b2)
+        stands = {x["name"]: x for x in j2["breakdowns"]["stands"]}
+        self.assertEqual(stands["Trybuna Północna"]["votes"], 1)
+        self.assertEqual(stands["Trybuna Południowa"]["votes"], 1)
+
+        # Głosy z kanapy z miastem przeciwnika (Sztokholm), własnym miastem oraz miejscem strefa/bar
+        s3, _, _ = self._dispatch(
+            "POST",
+            "/api/vote",
+            {
+                "channel": "kanapa",
+                "choice": "B",
+                "bpm": 96,
+                "place": "strefa",
+                "city": "Sztokholm",
+                "supported_team": "away",
+                "voter_id": "http-kan-away",
+            },
+        )
+        self.assertEqual(s3, 200)
+        s4, _, b4 = self._dispatch(
+            "POST",
+            "/api/vote",
+            {
+                "channel": "kanapa",
+                "choice": "A",
+                "bpm": 109,
+                "place": "bar",
+                "city": "Sopot",
+                "supported_team": "home",
+                "voter_id": "http-kan-custom",
+            },
+        )
+        self.assertEqual(s4, 200)
+        j4 = json.loads(b4)
+        city_map = {c["name"]: c for c in j4["breakdowns"]["cities"]}
+        self.assertEqual(city_map["Sztokholm"]["votes"], 1)
+        self.assertEqual(city_map["Sopot"]["votes"], 1)
+        self.assertEqual(j4["breakdowns"]["places"]["strefa"]["votes"], 1)
+        self.assertEqual(j4["breakdowns"]["places"]["bar"]["votes"], 1)
+
+    def test_http_admin_match_stats_and_key_moments_with_tv_delay(self) -> None:
+        s_m, _, b_m = self._dispatch(
+            "POST",
+            "/api/match/mode",
+            {
+                "mode": "LIVE_MATCH",
+                "reset_counters": True,
+                "reset_score": True,
+                "initial_seconds": 18 * 60,
+                "clock_state": "PAUSED",
+                "home_team": "Polska",
+                "away_team": "Niemcy",
+            },
+        )
+        self.assertEqual(s_m, 200)
+        jm = json.loads(b_m)
+        self.assertEqual(jm["engagement_stats"]["overall_pct_a"], 0.0)
+        self.assertEqual(jm["match_stats"]["home"]["shots"], 0)
+        self.assertEqual(jm["key_moments"], [])
+        time.sleep(0.05)
+
+        # Admin koryguje statystyki meczowe w LIVE_MATCH
+        s_st, _, b_st = self._dispatch(
+            "POST",
+            "/api/match/stats",
+            {
+                "home": {"possession": 60, "shots": 9, "shots_on_target": 4, "corners": 5, "yellow_cards": 1, "red_cards": 0},
+                "away": {"shots": 5, "shots_on_target": 2, "corners": 2, "yellow_cards": 2, "red_cards": 0},
+            },
+        )
+        self.assertEqual(s_st, 200)
+        jst = json.loads(b_st)
+        self.assertEqual(jst["match_stats"]["home"]["possession"], 60)
+        self.assertEqual(jst["match_stats"]["away"]["possession"], 40)
+        self.assertEqual(jst["match_stats"]["home"]["corners"], 5)
+        self.assertEqual(jst["match_stats"]["away"]["yellow_cards"], 2)
+
+        # Admin dodaje kluczowy moment / powtórkę na oś czasu
+        s_km, _, b_km = self._dispatch(
+            "POST",
+            "/api/match/moments",
+            {
+                "type": "goal",
+                "team": "home",
+                "title": "Bramka głową po rzucie rożnym!",
+                "description": "Dośrodkowanie w pole karne i pewny strzał pod poprzeczkę.",
+            },
+        )
+        self.assertEqual(s_km, 200)
+        jkm = json.loads(b_km)
+        self.assertTrue(any("Bramka głową" in km["title"] for km in jkm["key_moments"]))
+
+        # Widz /kanapa z buforem 30s NIE dostaje przedwcześnie nowych statystyk ani powtórki gola
+        _, _, b_delayed = self._dispatch("GET", "/api/state?delay_sec=30")
+        jd = json.loads(b_delayed)
+        self.assertEqual(jd["match_stats"]["home"]["possession"], 50)
+        self.assertEqual(jd["match_stats"]["home"]["corners"], 0)
+        self.assertEqual(jd["key_moments"], [])
+
+        # Widz na żywo (0s) ma dostęp od razu
+        _, _, b_live = self._dispatch("GET", "/api/state?delay_sec=0")
+        jl = json.loads(b_live)
+        self.assertEqual(jl["match_stats"]["home"]["possession"], 60)
+        self.assertTrue(any("Bramka głową" in km["title"] for km in jl["key_moments"]))
+
     def test_websocket_rfc6455_helpers_and_ui_copy(self) -> None:
         # RFC 6455 Section 1.3 known test vector
         self.assertEqual(
@@ -1046,21 +1385,65 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
             self.assertNotIn('href="/stadion"', fan_content)
             self.assertNotIn('href="/kanapa"', fan_content)
             self.assertNotIn('href="/"', fan_content)
+        # Na /stadion wybór trybuny/sektora znajduje się w kroku wyboru drużyny (przed opcjami sygnału i zmian)
+        stadion_content = (static_dir / "stadion.html").read_text(encoding="utf-8")
+        self.assertIn("stadionStandBox", stadion_content)
+        self.assertIn("standPickerGroup", stadion_content)
+        for stand_label in ("Trybuna Północna", "Trybuna Południowa", "Trybuna Wschodnia", "Trybuna Zachodnia"):
+            self.assertIn(stand_label, stadion_content)
+        self.assertLess(stadion_content.index('id="teamStepCard"'), stadion_content.index('id="stadionStandBox"'))
+        self.assertLess(stadion_content.index('id="stadionStandBox"'), stadion_content.index('id="fanStep2Content"'))
+        self.assertEqual(stadion_content.count('id="lblSectorTitle"'), 1)
+        # Centrum meczu (statystyki + powtórki) na /stadion
+        for hub_id in ("fanMatchHubCard", "tabFanStats", "tabFanReplays", "fanStatsPane", "fanReplaysPane", "fanMomentsTimeline", "fanReplayStage"):
+            self.assertIn(hub_id, stadion_content)
+
         kanapa_content = (static_dir / "kanapa.html").read_text(encoding="utf-8")
         self.assertIn("tvDelayVal", kanapa_content)
         self.assertIn("tvDelaySlider", kanapa_content)
         self.assertIn("tvSyncMin", kanapa_content)
         self.assertIn("tvSyncSec", kanapa_content)
         self.assertIn("btnSyncTvClock", kanapa_content)
+        self.assertIn("tvHeroClockBox", kanapa_content)
+        self.assertIn("tvHeroClock", kanapa_content)
+        self.assertIn("tvHeroLiveStadium", kanapa_content)
+        self.assertIn("btnTvMinUp", kanapa_content)
+        self.assertIn("btnTvMinDown", kanapa_content)
+        self.assertIn("btnTvSecUp", kanapa_content)
+        self.assertIn("btnTvSecDown", kanapa_content)
+        for step_spec in ("min:-1", "min:1", "sec:-1", "sec:1"):
+            self.assertIn(f'data-tv-field-step="{step_spec}"', kanapa_content)
         self.assertIn("tvBufferBadge", kanapa_content)
         self.assertIn("tvCalibrationCard", kanapa_content)
         self.assertIn("btnConfirmTvDelay", kanapa_content)
         self.assertIn("btnOpenTvCalibration", kanapa_content)
         self.assertIn("tvGateTeamsLabel", kanapa_content)
         self.assertIn("tvGateClockLabel", kanapa_content)
-        # Na /kanapa kalibracja TV jest przed wyborem drużyny; grające drużyny i czas gry są widoczne, ale wynik (1 : 1) jest ukryty na starcie
+        self.assertIn("kanapaLocationBox", kanapa_content)
+        self.assertIn("btnPlaceDom", kanapa_content)
+        self.assertIn("btnPlaceBar", kanapa_content)
+        self.assertIn("btnPlaceStrefa", kanapa_content)
+        self.assertIn("citySelect", kanapa_content)
+        self.assertIn("customCityInput", kanapa_content)
+        self.assertIn("btnConfirmKanapaSetup", kanapa_content)
+        self.assertIn("kanapaProfileSummaryBar", kanapa_content)
+        self.assertIn('value="__custom__"', kanapa_content)
+        self.assertIn("Amsterdam", kanapa_content)
+        for hub_id in ("fanMatchHubCard", "tabFanStats", "tabFanReplays", "fanStatsPane", "fanReplaysPane", "fanMomentsTimeline", "fanReplayStage", "fanHubDelayBadge"):
+            self.assertIn(hub_id, kanapa_content)
+        # Ścisła kolejność na /kanapa:
+        # 1) synchronizacja czasu TV -> 2) wybór drużyny + miejsce kibicowania + miasto -> 3) opcje sygnału, zmian, statystyk i powtórek
         self.assertLess(kanapa_content.index('id="tvCalibrationCard"'), kanapa_content.index('id="teamStepCard"'))
+        self.assertLess(kanapa_content.index('id="teamStepCard"'), kanapa_content.index('id="kanapaLocationBox"'))
+        self.assertLess(kanapa_content.index('id="kanapaLocationBox"'), kanapa_content.index('id="btnPlaceDom"'))
+        self.assertLess(kanapa_content.index('id="btnPlaceDom"'), kanapa_content.index('id="citySelect"'))
+        self.assertLess(kanapa_content.index('id="citySelect"'), kanapa_content.index('id="btnConfirmKanapaSetup"'))
+        self.assertLess(kanapa_content.index('id="btnConfirmKanapaSetup"'), kanapa_content.index('id="fanStep2Content"'))
+        self.assertLess(kanapa_content.index('id="fanStep2Content"'), kanapa_content.index('id="btnOptA"'))
+        self.assertLess(kanapa_content.index('id="fanStep2Content"'), kanapa_content.index('id="fanMatchHubCard"'))
         self.assertIn('id="teamStepCard" hidden', kanapa_content)
+        self.assertIn('id="fanStep2Content" hidden', kanapa_content)
+        self.assertIn('id="kanapaProfileSummaryBar" hidden', kanapa_content)
         self.assertIn('id="fanScoreboard">', kanapa_content)
         self.assertIn("Polska vs Holandia", kanapa_content)
         self.assertNotIn("Polska 1 : 1 Holandia", kanapa_content)
@@ -1086,9 +1469,42 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         self.assertIn("liveSubOutAwayList", live_content)
         self.assertIn("liveSubInHomeList", live_content)
         self.assertIn("liveSubInAwayList", live_content)
+        self.assertIn("stadionSectors", live_content)
+        self.assertIn("kanapaPlaces", live_content)
+        self.assertIn("kanapaCities", live_content)
+        for admin_stat_id in (
+            "adminMatchStatsSection",
+            "statTotalFans",
+            "statChannelSplit",
+            "statTacticalSplit",
+            "statAvgPeakBpm",
+            "liveMatchStatsBars",
+            "adminStatsEditor",
+            "btnSaveMatchStats",
+            "statHomePossession",
+            "statHomeShots",
+            "statHomeCorners",
+            "statHomeYellow",
+            "statHomeRed",
+            "livePeakEmotions",
+            "liveKeyMomentsList",
+            "btnAddKeyMoment",
+        ):
+            self.assertIn(admin_stat_id, live_content)
         app_js = (static_dir / "app.js").read_text(encoding="utf-8")
         for lang_key in ("pl:", "sv:", "de:", "es:", "en:"):
             self.assertIn(lang_key, app_js)
+        self.assertIn("payload.stand = selectedSector", app_js)
+        self.assertIn("payload.zone = selectedSector", app_js)
+        self.assertIn("payload.fan_zone = selectedSector", app_js)
+        self.assertIn("populateKanapaCitySelect", app_js)
+        self.assertIn("kanapaSetupConfirmed", app_js)
+        self.assertIn("isEditingTvClockFields", app_js)
+        self.assertIn("updateTvClockPreview", app_js)
+        self.assertIn("buildReplayPitchSVG", app_js)
+        self.assertIn("renderFanMatchHub", app_js)
+        self.assertIn("document.activeElement !== tvSyncMin", app_js)
+        self.assertIn("document.activeElement !== tvSyncSec", app_js)
 
 
 if __name__ == "__main__":

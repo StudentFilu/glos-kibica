@@ -42,19 +42,37 @@
       </p>
     </section>
 
-    <!-- STEP 1: Team Support Selection ("Komu kibicujesz?") -->
+    <!-- STEP 1: Team Support & Stadium Stand Selection ("Komu kibicujesz?" + Trybuna) -->
     <section class="card" id="teamStepCard">
       <div class="section-label">
-        <span id="lblStep1">KROK 1 • Komu kibicujesz?</span>
-        <span id="lblStep1Tag">Wybierz drużynę</span>
+        <span id="lblStep1">KROK 1 • Komu kibicujesz i na jakiej trybunie siedzisz?</span>
+        <span id="lblStep1Tag">Drużyna + trybuna</span>
       </div>
       <p class="moment-subtitle" id="lblTeamPrompt" style="margin-bottom: 10px;">
-        Najpierw wskaż drużynę, której kibicujesz, aby odblokować sygnały dla zespołu i wybór zmian.
+        Najpierw wskaż drużynę, której kibicujesz, oraz swoją trybunę lub sektor na stadionie, aby odblokować sygnały dla zespołu i wybór zmian.
       </p>
       <div class="support-segmented" role="group" aria-label="Komu kibicujesz?">
         <button type="button" class="pill-btn support-btn" data-support="home" id="btnSupportHome">🇵🇱 Polska</button>
         <button type="button" class="pill-btn support-btn" data-support="away" id="btnSupportAway">🇳🇱 Holandia</button>
       </div>
+
+      <div class="step-subbox" id="stadionStandBox">
+        <div class="section-label" style="margin-bottom: 8px;">
+          <span id="lblSectorTitle">Twoja trybuna / sektor na stadionie</span>
+          <span id="lblSectorTag">Wymagane</span>
+        </div>
+        <div class="pill-group" id="standPickerGroup" role="group" aria-label="Wybór trybuny lub sektora">
+          <button type="button" class="pill-btn" data-sector="Trybuna Północna" data-stand="Trybuna Północna">Trybuna Północna</button>
+          <button type="button" class="pill-btn" data-sector="Trybuna Południowa" data-stand="Trybuna Południowa">Trybuna Południowa</button>
+          <button type="button" class="pill-btn" data-sector="Trybuna Wschodnia" data-stand="Trybuna Wschodnia">Trybuna Wschodnia</button>
+          <button type="button" class="pill-btn" data-sector="Trybuna Zachodnia" data-stand="Trybuna Zachodnia">Trybuna Zachodnia</button>
+          <button type="button" class="pill-btn" data-sector="Sektor D (Kocioł)" data-stand="Sektor D (Kocioł)">Sektor D (Kocioł)</button>
+          <button type="button" class="pill-btn" data-sector="Sektor Gości" data-stand="Sektor Gości">Sektor Gości</button>
+          <button type="button" class="pill-btn" data-sector="Sektor Rodzinny" data-stand="Sektor Rodzinny">Sektor Rodzinny</button>
+          <button type="button" class="pill-btn" data-sector="Strefa VIP" data-stand="Strefa VIP">Strefa VIP</button>
+        </div>
+      </div>
+
       <div class="team-selected-hint" id="teamSelectedHint" hidden></div>
     </section>
 
@@ -102,20 +120,6 @@
           <div class="player-grid" id="subInList"></div>
         </div>
         <div class="status-banner" id="subConfirm" style="margin-top: 10px;"></div>
-      </section>
-
-      <!-- Sector Selection -->
-      <section class="card">
-        <div class="section-label">
-          <span id="lblSectorTitle">Twój sektor na stadionie</span>
-        </div>
-        <div class="pill-group">
-          <button type="button" class="pill-btn active" data-sector="Sektor D (Kocioł)">Sektor D (Kocioł)</button>
-          <button type="button" class="pill-btn" data-sector="Trybuna Wschodnia">Trybuna Wschodnia</button>
-          <button type="button" class="pill-btn" data-sector="Trybuna Zachodnia">Trybuna Zachodnia</button>
-          <button type="button" class="pill-btn" data-sector="Sektor Rodzinny">Sektor Rodzinny</button>
-          <button type="button" class="pill-btn" data-sector="Strefa VIP">Strefa VIP</button>
-        </div>
       </section>
 
       <!-- Optional Sports Band BPM Simulation -->
@@ -167,6 +171,42 @@
             <div class="mini-stat-label" id="lblKanapaSay">Kanapa mówi</div>
             <div class="mini-stat-val tabular" id="miniKanapaBpm">— BPM</div>
           </div>
+        </div>
+      </section>
+
+      <!-- Match Stats & Key Moments / Replays Hub (Live Stadium) -->
+      <section class="card" id="fanMatchHubCard">
+        <div class="section-label" style="margin-bottom: 8px;">
+          <span id="lblFanHubTitle">Centrum meczu</span>
+          <span class="tabular" id="fanHubDelayBadge">🏟️ Na żywo (stadion)</span>
+        </div>
+        <div class="fan-hub-tabs" role="tablist" aria-label="Statystyki meczu i powtórki">
+          <button type="button" class="pill-btn active" id="tabFanStats" data-fan-tab="stats" role="tab" aria-selected="true">📊 Statystyki meczu</button>
+          <button type="button" class="pill-btn" id="tabFanReplays" data-fan-tab="replays" role="tab" aria-selected="false">🎬 Kluczowe momenty i powtórki</button>
+        </div>
+
+        <!-- Tab 1: Live Match Stats -->
+        <div class="fan-hub-pane" id="fanStatsPane">
+          <div class="fan-stats-score-row tabular" id="fanStatsScoreRow">Polska 1 : 1 Holandia</div>
+          <div class="fan-stat-bars" id="fanMatchStatsBars"></div>
+          <div class="fan-stats-mood-row" id="fanStatsMoodRow"></div>
+        </div>
+
+        <!-- Tab 2: Key Moments & Visual Replays -->
+        <div class="fan-hub-pane" id="fanReplaysPane" hidden>
+          <div class="replay-stage" id="fanReplayStage" hidden>
+            <div class="replay-stage-head">
+              <strong id="replayStageTitle">Powtórka momentu</strong>
+              <button type="button" class="btn" id="btnCloseReplay">✕ Zamknij</button>
+            </div>
+            <div class="replay-pitch-wrap" id="replayPitchWrap"></div>
+            <div class="replay-steps-box" id="replayStepsBox"></div>
+            <div class="replay-stage-foot">
+              <span class="tabular" id="replayStageMeta"></span>
+              <button type="button" class="btn btn-red" id="btnReplayAgain">↻ Odtwórz ponownie</button>
+            </div>
+          </div>
+          <div class="moments-timeline" id="fanMomentsTimeline"></div>
         </div>
       </section>
     </div>

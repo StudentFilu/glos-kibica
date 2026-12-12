@@ -50,18 +50,37 @@
       </div>
     </section>
 
-    <!-- STEP 0 (Initial Gate on /kanapa): TV Time Calibration & Delay Buffer -->
+    <!-- Compact Profile Bar (shown after team + place/city confirmed) -->
+    <section class="card tv-summary-bar" id="kanapaProfileSummaryBar" hidden>
+      <div class="tv-summary-inner">
+        <span class="tabular" id="kanapaProfileSummaryText">🇵🇱 Polska • 🏠 Dom / kanapa • Warszawa</span>
+        <button type="button" class="btn" id="btnOpenKanapaProfile">⚙ Zmień drużynę / miejsce</button>
+      </div>
+    </section>
+
+    <!-- STEP 1 (Initial Gate on /kanapa): TV Time Calibration & Delay Buffer -->
     <section class="card" id="tvCalibrationCard">
       <div class="section-label">
-        <span id="lblTvDelay">KROK 0 • Opóźnienie transmisji TV / streamu</span>
+        <span id="lblTvDelay">KROK 1 • Opóźnienie transmisji TV / streamu</span>
         <span class="tabular" id="tvDelayVal">15 s</span>
       </div>
       <p class="moment-subtitle" id="lblTvGateHint" style="margin-bottom: 8px;">
         Aby nie zdradzić aktualnego wyniku ze stadionu, najpierw ustaw opóźnienie swojego ekranu TV lub wpisz czas z transmisji.
       </p>
+      <div class="tv-hero-clock-box" id="tvHeroClockBox">
+        <div class="tv-hero-clock-top">
+          <span class="tv-hero-clock-label" id="lblTvHeroClock">ZEGAR SYNCHRONIZACJI TV</span>
+          <span class="tv-hero-clock-pill tabular" id="tvHeroLiveStadium">Stadion: 28:00</span>
+        </div>
+        <div class="tv-hero-clock-time tabular" id="tvHeroClock">27:45</div>
+        <div class="tv-hero-clock-sub tabular" id="tvHeroClockSub">
+          Podgląd czasu na Twoim TV (bufor 15 s • wynik ukryty bez spoilerów)
+        </div>
+      </div>
+
       <div class="tv-summary-inner" id="tvGateLiveMeta" style="margin-bottom: 10px; font-size: 0.78rem; color: var(--text-muted);">
         <span id="tvGateTeamsLabel">🇵🇱 Polska vs 🇳🇱 Holandia</span>
-        <span class="tabular" id="tvGateClockLabel">Czas gry (bufor 15 s): 28:00</span>
+        <span class="tabular" id="tvGateClockLabel">Czas gry (bufor 15 s): 27:45</span>
       </div>
 
       <input type="range" min="0" max="120" step="1" value="15" class="bpm-slider" id="tvDelaySlider" style="margin-bottom: 10px;" />
@@ -84,12 +103,26 @@
           <span class="tabular tv-buffer-tag" id="tvBufferBadge">Bufor: 15 s (bez spoilerów)</span>
         </div>
         <p class="moment-subtitle" id="lblTvClockHint" style="margin-bottom: 8px;">
-          Wpisz minutę i sekundę widoczną na Twoim telewizorze — automatycznie wyliczymy opóźnienie względem stadionu.
+          Wpisz minutę i sekundę widoczną na Twoim telewizorze lub kliknij strzałki ▲/▼ — podczas wpisywania zegar nie nadpisze Twoich cyfr.
         </p>
-        <div class="tv-clock-row">
-          <input type="number" min="0" max="180" value="" placeholder="MM" class="select-input tv-time-num tabular" id="tvSyncMin" aria-label="Minuta na TV" />
+        <div class="tv-clock-row tv-clock-steppers">
+          <div class="tv-stepper-group">
+            <span class="tv-stepper-caption" id="lblTvMinCaption">Minuta</span>
+            <div class="tv-stepper-box">
+              <button type="button" class="tv-step-btn" id="btnTvMinDown" data-tv-field-step="min:-1" aria-label="Zmniejsz minutę">▼</button>
+              <input type="number" min="0" max="180" value="" placeholder="MM" class="select-input tv-time-num tabular" id="tvSyncMin" aria-label="Minuta na TV" />
+              <button type="button" class="tv-step-btn" id="btnTvMinUp" data-tv-field-step="min:1" aria-label="Zwiększ minutę">▲</button>
+            </div>
+          </div>
           <span class="tv-time-sep">:</span>
-          <input type="number" min="0" max="59" value="" placeholder="SS" class="select-input tv-time-num tabular" id="tvSyncSec" aria-label="Sekunda na TV" />
+          <div class="tv-stepper-group">
+            <span class="tv-stepper-caption" id="lblTvSecCaption">Sekunda</span>
+            <div class="tv-stepper-box">
+              <button type="button" class="tv-step-btn" id="btnTvSecDown" data-tv-field-step="sec:-1" aria-label="Zmniejsz sekundę">▼</button>
+              <input type="number" min="0" max="59" value="" placeholder="SS" class="select-input tv-time-num tabular" id="tvSyncSec" aria-label="Sekunda na TV" />
+              <button type="button" class="tv-step-btn" id="btnTvSecUp" data-tv-field-step="sec:1" aria-label="Zwiększ sekundę">▲</button>
+            </div>
+          </div>
           <button type="button" class="btn btn-white" id="btnSyncTvClock">Dopasuj do TV</button>
         </div>
         <div class="status-banner" id="tvSyncStatus" style="margin-top: 8px;"></div>
@@ -100,28 +133,77 @@
       </button>
     </section>
 
-    <!-- STEP 1: Team Support Selection ("Komu kibicujesz?") - Hidden until TV calibration confirmed -->
+    <!-- STEP 2: Team Support + Couch Place & City Selection - Hidden until TV calibration confirmed -->
     <section class="card" id="teamStepCard" hidden>
       <div class="section-label">
-        <span id="lblStep1">KROK 1 • Komu kibicujesz?</span>
-        <span id="lblStep1Tag">Wybierz drużynę</span>
+        <span id="lblStep1">KROK 2 • Komu kibicujesz i skąd oglądasz?</span>
+        <span id="lblStep1Tag">Drużyna + miejsce</span>
       </div>
       <p class="moment-subtitle" id="lblTeamPrompt" style="margin-bottom: 10px;">
-        Najpierw wskaż drużynę, której kibicujesz, aby odblokować sygnały dla zespołu i wybór zmian.
+        Wskaż drużynę, której kibicujesz, miejsce oglądania oraz swoje miasto, aby odblokować sygnały, zmiany i wynik z uwzględnieniem opóźnienia TV.
       </p>
       <div class="support-segmented" role="group" aria-label="Komu kibicujesz?">
         <button type="button" class="pill-btn support-btn" data-support="home" id="btnSupportHome">🇵🇱 Polska</button>
         <button type="button" class="pill-btn support-btn" data-support="away" id="btnSupportAway">🇳🇱 Holandia</button>
       </div>
+
+      <div class="step-subbox" id="kanapaLocationBox">
+        <div class="section-label" style="margin-bottom: 8px;">
+          <span id="lblPlaceTitle">Skąd oglądasz mecz?</span>
+          <span id="lblPlaceTag">Wymagane</span>
+        </div>
+        <div class="segmented segmented-3" role="group" aria-label="Miejsce kibicowania">
+          <button type="button" class="pill-btn" data-place="dom" id="btnPlaceDom">🏠 Dom / kanapa</button>
+          <button type="button" class="pill-btn" data-place="bar" id="btnPlaceBar">🍻 Pub / sport bar</button>
+          <button type="button" class="pill-btn" data-place="strefa" id="btnPlaceStrefa">🎉 Strefa kibica / znajomi</button>
+        </div>
+
+        <div class="section-label" style="margin-top: 10px; margin-bottom: 6px;">
+          <span id="lblCityTitle">Miasto (gospodarze, goście lub własne)</span>
+        </div>
+        <select id="citySelect" class="select-input" aria-label="Wybór miasta">
+          <optgroup label="🇵🇱 Polska">
+            <option value="Warszawa">Warszawa</option>
+            <option value="Kraków">Kraków</option>
+            <option value="Gdańsk">Gdańsk</option>
+            <option value="Wrocław">Wrocław</option>
+            <option value="Poznań">Poznań</option>
+            <option value="Katowice">Katowice</option>
+            <option value="Łódź">Łódź</option>
+          </optgroup>
+          <optgroup label="🇳🇱 Holandia">
+            <option value="Amsterdam">Amsterdam</option>
+            <option value="Rotterdam">Rotterdam</option>
+            <option value="Haga">Haga</option>
+            <option value="Utrecht">Utrecht</option>
+            <option value="Eindhoven">Eindhoven</option>
+          </optgroup>
+          <option value="__custom__">Inne / własne miasto…</option>
+        </select>
+        <input
+          type="text"
+          id="customCityInput"
+          class="text-input"
+          style="margin-top: 8px;"
+          placeholder="Wpisz nazwę swojego miasta…"
+          maxlength="60"
+          hidden
+          aria-label="Własna nazwa miasta"
+        />
+      </div>
+
       <div class="team-selected-hint" id="teamSelectedHint" hidden></div>
+      <button type="button" class="btn btn-white" id="btnConfirmKanapaSetup" style="width:100%; justify-content:center; margin-top:12px;" disabled>
+        Przejdź do sygnałów, zmian i wyniku meczu →
+      </button>
     </section>
 
-    <!-- STEP 2: Unlocked after selecting team -->
+    <!-- STEP 3: Unlocked after TV sync AND selecting team + place/city -->
     <div class="fan-step2-content" id="fanStep2Content" hidden>
       <!-- 2 Quick Tactical Impulses -->
       <section class="card">
         <div class="section-label">
-          <span id="lblImpulsesTitle">KROK 2 • Twój impuls sprzed ekranu dla drużyny</span>
+          <span id="lblImpulsesTitle">KROK 3 • Twój impuls sprzed ekranu dla drużyny</span>
           <span id="lblImpulsesTag">Głos Kanapy</span>
         </div>
         <div class="impulse-grid">
@@ -160,30 +242,6 @@
           <div class="player-grid" id="subInList"></div>
         </div>
         <div class="status-banner" id="subConfirm" style="margin-top: 10px;"></div>
-      </section>
-
-      <!-- Place (Dom vs Bar) + City + TV Delay -->
-      <section class="card">
-        <div class="section-label">
-          <span id="lblPlaceTitle">Skąd wysyłasz sygnał?</span>
-        </div>
-        <div class="segmented">
-          <button type="button" class="pill-btn active-white" data-place="dom" id="btnPlaceDom">🏠 W domu (Kanapa)</button>
-          <button type="button" class="pill-btn" data-place="bar" id="btnPlaceBar">🍻 Bar / Strefa Kibica</button>
-        </div>
-        <div class="section-label" style="margin-bottom: 6px;">
-          <span id="lblCityTitle">Miasto</span>
-        </div>
-        <select id="citySelect" class="select-input">
-          <option value="Warszawa">Warszawa</option>
-          <option value="Kraków">Kraków</option>
-          <option value="Gdańsk">Gdańsk</option>
-          <option value="Wrocław">Wrocław</option>
-          <option value="Poznań">Poznań</option>
-          <option value="Katowice">Katowice</option>
-          <option value="Łódź">Łódź</option>
-          <option value="Inne miasto">Inne miasto</option>
-        </select>
       </section>
 
       <!-- Optional BPM Pulse Simulation -->
@@ -235,6 +293,42 @@
             <div class="mini-stat-label" id="lblKanapaSay">Kanapa mówi</div>
             <div class="mini-stat-val tabular" id="miniKanapaBpm">— BPM</div>
           </div>
+        </div>
+      </section>
+
+      <!-- Match Stats & Key Moments / Replays Hub (TV-Delay Synchronized) -->
+      <section class="card" id="fanMatchHubCard">
+        <div class="section-label" style="margin-bottom: 8px;">
+          <span id="lblFanHubTitle">Centrum meczu</span>
+          <span class="tabular tv-buffer-tag" id="fanHubDelayBadge">📺 Bufor TV: 15 s</span>
+        </div>
+        <div class="fan-hub-tabs" role="tablist" aria-label="Statystyki meczu i powtórki">
+          <button type="button" class="pill-btn active-white" id="tabFanStats" data-fan-tab="stats" role="tab" aria-selected="true">📊 Statystyki meczu</button>
+          <button type="button" class="pill-btn" id="tabFanReplays" data-fan-tab="replays" role="tab" aria-selected="false">🎬 Kluczowe momenty i powtórki</button>
+        </div>
+
+        <!-- Tab 1: Live Match Stats -->
+        <div class="fan-hub-pane" id="fanStatsPane">
+          <div class="fan-stats-score-row tabular" id="fanStatsScoreRow">Polska — : — Holandia</div>
+          <div class="fan-stat-bars" id="fanMatchStatsBars"></div>
+          <div class="fan-stats-mood-row" id="fanStatsMoodRow"></div>
+        </div>
+
+        <!-- Tab 2: Key Moments & Visual Replays -->
+        <div class="fan-hub-pane" id="fanReplaysPane" hidden>
+          <div class="replay-stage" id="fanReplayStage" hidden>
+            <div class="replay-stage-head">
+              <strong id="replayStageTitle">Powtórka momentu</strong>
+              <button type="button" class="btn" id="btnCloseReplay">✕ Zamknij</button>
+            </div>
+            <div class="replay-pitch-wrap" id="replayPitchWrap"></div>
+            <div class="replay-steps-box" id="replayStepsBox"></div>
+            <div class="replay-stage-foot">
+              <span class="tabular" id="replayStageMeta"></span>
+              <button type="button" class="btn btn-white" id="btnReplayAgain">↻ Odtwórz ponownie</button>
+            </div>
+          </div>
+          <div class="moments-timeline" id="fanMomentsTimeline"></div>
         </div>
       </section>
     </div>

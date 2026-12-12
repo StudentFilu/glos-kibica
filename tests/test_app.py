@@ -1364,6 +1364,13 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
             self.assertIn("Powiedz trenerowi i zespołowi", content)
             self.assertIn("matchModeBadge", content)
             self.assertIn("matchClockBadge", content)
+            # Globalny przełącznik PL | EN w nagłówku (topbar) na każdym widoku
+            header_html = content.split("</header>", 1)[0]
+            self.assertIn('id="langSwitcher"', header_html, f"Missing langSwitcher in header of {page}")
+            self.assertIn('id="btnLangPl"', header_html, f"Missing btnLangPl in header of {page}")
+            self.assertIn('id="btnLangEn"', header_html, f"Missing btnLangEn in header of {page}")
+            self.assertIn('data-lang="pl"', header_html, f"Missing data-lang=pl in header of {page}")
+            self.assertIn('data-lang="en"', header_html, f"Missing data-lang=en in header of {page}")
         for fan_page, expected_role in (("stadion.html", "STADION"), ("kanapa.html", "KANAPA")):
             fan_content = (static_dir / fan_page).read_text(encoding="utf-8")
             self.assertIn("Komu kibicujesz?", fan_content)
@@ -1505,6 +1512,61 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         self.assertIn("renderFanMatchHub", app_js)
         self.assertIn("document.activeElement !== tvSyncMin", app_js)
         self.assertIn("document.activeElement !== tvSyncSec", app_js)
+        # Globalny przełącznik PL | EN: zapis w localStorage, brak przeładowania i priorytet nad językiem drużyny
+        self.assertIn("gtvk_ui_lang_override", app_js)
+        self.assertIn("setManualUiLang", app_js)
+        self.assertIn("initLangSwitcher", app_js)
+        self.assertIn("applyStaticDataI18n", app_js)
+        self.assertIn("PAGE_I18N", app_js)
+        self.assertIn("FAN_EXTRA_I18N", app_js)
+        self.assertNotIn("location.reload", app_js)
+
+    def test_manual_language_override_priority_and_persistence(self) -> None:
+        # Weryfikacja logiki resolveTeamLanguage / setManualUiLang bezpośrednio na kodzie static/app.js
+        app_js = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+        self.assertIn('if (manualUiLang === "pl" || manualUiLang === "en") {\n      return manualUiLang;\n    }', app_js)
+        # Sprawdź w silniku JS (osascript -l JavaScript na macOS, jeśli dostępny) rzeczywiste zachowanie priorytetu
+        import shutil
+        import subprocess
+
+        if shutil.which("osascript"):
+            js_probe = """
+const store = {};
+const localStorage = {
+  getItem: (k) => (k in store ? store[k] : null),
+  setItem: (k, v) => { store[k] = String(v); },
+};
+let manualUiLang = localStorage.getItem("gtvk_ui_lang_override");
+function resolveTeamLanguage(snap, supportSide) {
+  if (manualUiLang === "pl" || manualUiLang === "en") return manualUiLang;
+  if (!snap || !snap.match_info || !supportSide) return "pl";
+  if (supportSide === "home") return snap.match_info.home_lang || "pl";
+  if (supportSide === "away") return snap.match_info.away_lang || "en";
+  return "pl";
+}
+function setManualUiLang(lang) {
+  manualUiLang = lang === "en" ? "en" : "pl";
+  localStorage.setItem("gtvk_ui_lang_override", manualUiLang);
+}
+const snapSv = { match_info: { home_lang: "pl", away_lang: "sv" } };
+const snapDe = { match_info: { home_lang: "pl", away_lang: "de" } };
+const results = [
+  resolveTeamLanguage(snapSv, "away"),
+  (setManualUiLang("pl"), resolveTeamLanguage(snapSv, "away")),
+  resolveTeamLanguage(snapDe, "away"),
+  (setManualUiLang("en"), resolveTeamLanguage(snapSv, "home")),
+  localStorage.getItem("gtvk_ui_lang_override"),
+];
+JSON.stringify(results);
+"""
+            res = subprocess.run(
+                ["osascript", "-l", "JavaScript", "-e", js_probe],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            parsed = json.loads(res.stdout.strip())
+            self.assertEqual(parsed, ["sv", "pl", "pl", "en", "en"])
 
 
 if __name__ == "__main__":

@@ -130,7 +130,354 @@
       </svg>`;
   }
 
-  let currentUiLang = "pl";
+  const MANUAL_LANG_STORAGE_KEY = "gtvk_ui_lang_override";
+
+  function readSavedManualLang() {
+    try {
+      const saved = localStorage.getItem(MANUAL_LANG_STORAGE_KEY);
+      if (saved === "pl" || saved === "en") return saved;
+    } catch (_) {}
+    return null;
+  }
+
+  let manualUiLang = readSavedManualLang();
+  let currentUiLang = manualUiLang || "pl";
+  let onLangChangeCallback = null;
+
+  function syncLangSwitcherUI(activeLang) {
+    const btnPl = document.getElementById("btnLangPl");
+    const btnEn = document.getElementById("btnLangEn");
+    const effective = manualUiLang || (activeLang === "pl" ? "pl" : "en");
+    if (btnPl) {
+      const isPl = effective === "pl";
+      btnPl.classList.toggle("active", isPl);
+      btnPl.setAttribute("aria-pressed", String(isPl));
+    }
+    if (btnEn) {
+      const isEn = effective !== "pl";
+      btnEn.classList.toggle("active", isEn);
+      btnEn.setAttribute("aria-pressed", String(isEn));
+    }
+  }
+
+  function setManualUiLang(nextLang) {
+    const clean = nextLang === "en" ? "en" : "pl";
+    manualUiLang = clean;
+    currentUiLang = clean;
+    try {
+      localStorage.setItem(MANUAL_LANG_STORAGE_KEY, clean);
+    } catch (_) {}
+    document.documentElement.lang = clean;
+    syncLangSwitcherUI(clean);
+    if (typeof onLangChangeCallback === "function") {
+      onLangChangeCallback(clean);
+    }
+  }
+
+  function initLangSwitcher() {
+    const btnPl = document.getElementById("btnLangPl");
+    const btnEn = document.getElementById("btnLangEn");
+    if (btnPl) {
+      btnPl.addEventListener("click", () => setManualUiLang("pl"));
+    }
+    if (btnEn) {
+      btnEn.addEventListener("click", () => setManualUiLang("en"));
+    }
+    document.documentElement.lang = currentUiLang;
+    syncLangSwitcherUI(currentUiLang);
+  }
+
+  const FAN_EXTRA_I18N = {
+    pl: {
+      brandStadion: "GŁOS TRYBUN",
+      brandKanapa: "GŁOS KANAPY",
+      tvHeroClockLabel: "ZEGAR SYNCHRONIZACJI TV",
+      tvHeroLiveStadium: (t) => `Stadion: ${t}`,
+      tvHeroClockSub: (sec) => `Podgląd czasu na Twoim TV (bufor ${sec} s • wynik ukryty bez spoilerów)`,
+      tvHeroClockTyping: (t) => `Wpisywany czas z TV: ${t} — kliknij „Dopasuj do TV” lub „Zatwierdź”`,
+      tvGateClockLabel: (sec, t) => `Czas gry (bufor ${sec} s): ${t}`,
+      tvMinCaption: "Minuta",
+      tvSecCaption: "Sekunda",
+      fanHubTitle: "Centrum meczu",
+      fanHubLiveBadge: "🏟️ Na żywo (stadion)",
+      fanHubTvBadge: (sec) => `📺 Bufor TV: ${sec} s (bez spoilerów)`,
+      tabFanStats: "📊 Statystyki meczu",
+      tabFanReplays: "🎬 Kluczowe momenty i powtórki",
+      moodStandsLabel: "🏟️ Trybuny • Tętno & nastrój",
+      moodCouchLabel: "🛋️ Kanapa • Tętno & nastrój",
+      replayPlayBtn: "▶ Powtórka",
+      replayCloseBtn: "✕ Zamknij",
+      replayAgainBtn: "↻ Odtwórz ponownie",
+      replayEmpty: "Brak zarejestrowanych kluczowych momentów w bieżącym oknie czasowym.",
+      replayScoreLbl: "Wynik",
+      replayPeakLbl: "Szczyt",
+      replayZoneLbl: "Strefa",
+    },
+    en: {
+      brandStadion: "STANDS VOICE",
+      brandKanapa: "COUCH VOICE",
+      tvHeroClockLabel: "TV SYNC LIVE CLOCK",
+      tvHeroLiveStadium: (t) => `Stadium: ${t}`,
+      tvHeroClockSub: (sec) => `Your TV clock preview (${sec} s buffer • score hidden, spoiler-free)`,
+      tvHeroClockTyping: (t) => `Typing TV clock: ${t} — click “Sync to TV” or “Confirm”`,
+      tvGateClockLabel: (sec, t) => `Match clock (${sec} s buffer): ${t}`,
+      tvMinCaption: "Minute",
+      tvSecCaption: "Second",
+      fanHubTitle: "Match Center",
+      fanHubLiveBadge: "🏟️ Live (stadium)",
+      fanHubTvBadge: (sec) => `📺 TV Buffer: ${sec} s (spoiler-free)`,
+      tabFanStats: "📊 Match stats",
+      tabFanReplays: "🎬 Key moments & replays",
+      moodStandsLabel: "🏟️ Stands • Heart rate & mood",
+      moodCouchLabel: "🛋️ Couch • Heart rate & mood",
+      replayPlayBtn: "▶ Replay",
+      replayCloseBtn: "✕ Close",
+      replayAgainBtn: "↻ Replay again",
+      replayEmpty: "No key moments recorded in the current time window yet.",
+      replayScoreLbl: "Score",
+      replayPeakLbl: "Peak",
+      replayZoneLbl: "Zone",
+    },
+  };
+
+  function getFanExtra(lang) {
+    return lang === "pl" ? FAN_EXTRA_I18N.pl : FAN_EXTRA_I18N.en;
+  }
+
+  const PAGE_I18N = {
+    pl: {
+      portalBrand: "GŁOS TRYBUN vs GŁOS KANAPY",
+      mainTitle: "Powiedz trenerowi i zespołowi",
+      portalSubtitle: "Wyślij wspólny sygnał z trybun i sprzed ekranu w kluczowym momencie meczu. Zero instalacji aplikacji — wybierz swój widok:",
+      portalCard1Tag: "Widok mobilny 1",
+      portalCard1Title: "/stadion — Sygnał z Trybun",
+      portalCard1Desc: "Wyślij szybki impuls taktyczny dla drużyny z Twojego sektora i podziel się tętnem BPM z opaski sportowej.",
+      portalCard1Btn: "Przekaż sygnał z trybun →",
+      portalCard2Tag: "Widok mobilny 2",
+      portalCard2Title: "/kanapa — Sygnał sprzed Ekranu",
+      portalCard2Desc: "Przekaż impuls dla sztabu i zawodników z domu lub strefy kibica w Twoim mieście oraz opcjonalny puls BPM.",
+      portalCard2Btn: "Przekaż sygnał z kanapy →",
+      portalCard3Tag: "Ekran główny + DEMO / LIVE MATCH",
+      portalCard3Title: "/live — Telebim & Sztab",
+      portalCard3Desc: "Przełącznik DEMO vs LIVE MATCH, naturalny zegar meczowy 1s, wykres (% impulsów + BPM), Strefa Napięcia, AI, kody QR i narzędzie +200 kibiców.",
+      portalCard3Btn: "Otwórz ekran /live →",
+      liveBrand: "POWIEDZ TRENEROWI I ZESPOŁOWI • TĘTNO MECZU",
+      liveMatchModeLabel: "Tryb meczu",
+      liveBtnModeDemo: "🧪 TRYB DEMO",
+      liveBtnRefreshAi: "↻ Komentarz AI",
+      liveBtnAiConfig: "⚙ API AI",
+      liveTeamsBadge: "Drużyny meczu • DEMO & LIVE",
+      liveResetOnTeamChange: "Wyzeruj wynik (0:0) i liczniki przy zmianie drużyn",
+      liveApplyTeams: "Ustaw drużyny",
+      liveButtonsBadge: "Przyciski taktyki i nastawienie (DEMO & LIVE)",
+      liveSaveButtons: "✓ Zastosuj przyciski",
+      liveResetButtons: "Domyślne",
+      liveResetAttitude: "↺ Resetuj nastawienie",
+      liveClearSubsOnReset: "Przy resecie wyczyść też typy zmian zawodników",
+      liveRostersBadge: "Wyjściowa 11 + Ławka & Zmiana na boisku",
+      liveSaveRosters: "Zapisz skład",
+      liveRosterStarting: "Wyjściowa 11 (numer. nazwisko, po przecinku)",
+      liveRosterBench: "Ławka rezerwowych (numer. nazwisko, po przecinku)",
+      livePitchSubLabel: "Zmiana na boisku:",
+      liveConfirmPitchSub: "🔁 Zatwierdź zmianę",
+      liveDemoToolBadge: "NARZĘDZIE TRYBU DEMO",
+      liveDemoJumps: "Skoki do momentów",
+      liveDemoM28: "[DEMO] 28' Rzut wolny",
+      liveDemoM45: "[DEMO] 45' Przerwa",
+      liveDemoM84: "[DEMO] 84' Końcówka",
+      liveDemoSurge: "[DEMO] ⚡ +200 kibiców",
+      liveDemoReset: "[DEMO] ↺ Reset z tłumem",
+      liveDemoManualBadge: "DEMO • Ręczny wynik i czas",
+      liveScoreLabel: "Wynik:",
+      liveApplyScore: "Ustaw wynik",
+      liveClockLabel: "Czas:",
+      liveSetTime: "Ustaw czas",
+      liveClockBadge: "LIVE MATCH • ZEGAR MECZOWY",
+      liveClockStart: "▶ Start / Wznów",
+      liveClockPause: "⏸ Pauza",
+      liveClockHalftime: "☕ Przerwa",
+      liveClockSecondHalf: "▶ 2. połowa",
+      liveClockFinish: "🏁 Zakończ mecz",
+      liveClearCounters: "↺ Wyzeruj liczniki",
+      liveFeedNote: "🚫 Symulacja tłumu zablokowana. Zliczane są wyłącznie realne sygnały z /stadion, /kanapa oraz feed POST /api/match-feed.",
+      liveSignalsSent: "Wysłane sygnały",
+      liveSurgesLabel: "Fale tłumu (DEMO)",
+      liveSignalTag: "📣 SYGNAŁ DLA ZESPOŁU",
+      liveSupportHead: "🏟️🛋️ Podział wsparcia (kibice gospodarzy vs gości)",
+      liveSubHead: "🔁 Propozycje zmian kibiców (Schodzi → Wchodzi z ławki)",
+      liveSubStadionPairs: "🏟️ Trybuny — top pary (OUT → IN):",
+      liveSubStadionOut: "Najczęściej do zejścia (Trybuny):",
+      liveSubStadionIn: "Najczęściej z ławki (Trybuny):",
+      liveSubKanapaPairs: "🛋️ Kanapa — top pary (OUT → IN):",
+      liveSubKanapaOut: "Najczęściej do zejścia (Kanapa):",
+      liveSubKanapaIn: "Najczęściej z ławki (Kanapa):",
+      liveStandsSay: "🏟️ Trybuny mówią zespołowi",
+      liveStandsBreakdown: "Trybuny / sektory na stadionie:",
+      liveCouchSay: "🛋️ Kanapa mówi zespołowi",
+      liveCouchPlacesBreakdown: "Miejsca kibicowania (kanapa):",
+      liveCitiesBreakdown: "Miasta kibiców (gospodarze i goście):",
+      liveChartTitle: "Wykres na żywo: Sygnał taktyczny (%) & średnie BPM",
+      liveLegStandsPct: "Trybuny %",
+      liveLegCouchPct: "Kanapa %",
+      liveLegStandsBpm: "Trybuny BPM",
+      liveLegCouchBpm: "Kanapa BPM",
+      liveChartBoth: "Razem",
+      liveChartVotes: "Tylko % sygnałów",
+      liveChartBpm: "Tylko BPM",
+      liveTensionTitle: "⚡ STREFA NAPIĘCIA",
+      liveSponsorBadge: "MIEJSCE SPONSOROWANE • PARTNER TRANSMISJI",
+      liveTensionSub: "Indeks emocji — Trybuny vs Kanapa (0–99)",
+      livePulseLbl: "Puls:",
+      liveDivLbl: "Rozbieżność:",
+      liveAiTitle: "🎙️ Komentarz AI dla sztabu (1 zdanie)",
+      liveAiFooter: "Co słyszy dziś drużyna",
+      liveQrTitle: "📱 Wyślij sygnał telefonem (Kody QR)",
+      liveQrSub: "Bez instalacji",
+      liveQrApply: "Aktualizuj QR",
+      liveStatsSectionBadge: "📊 STATYSTYKI MECZU I ZAANGAŻOWANIA KIBICÓW",
+      liveStatsModeHint: "LIVE_MATCH: ręczna korekta admina • DEMO: automatyczna symulacja",
+      liveKpiFans: "Aktywni kibice / sygnały",
+      liveKpiSupport: "Wspierane drużyny",
+      liveKpiTactical: "Rozkład impulsów taktycznych",
+      liveKpiBpm: "Tętno (średnie / szczyt)",
+      livePitchStatsHead: "Statystyki boiskowe meczu (na żywo)",
+      liveStatsEditorHead: "Szybka korekta statystyk przez admina",
+      liveSaveStats: "✓ Zapisz statystyki",
+      liveStatCol: "Statystyka",
+      liveStatPos: "Posiadanie (%)",
+      liveStatShots: "Strzały ogółem",
+      liveStatSot: "Strzały celne",
+      liveStatCorners: "Rzuty rożne",
+      liveStatYc: "🟨 Żółte kartki",
+      liveStatRc: "🟥 Czerwone kartki",
+      livePeakEmotionsHead: "🔥 Momenty szczytowych emocji (BPM)",
+      liveMomentsHead: "🎬 Oś kluczowych momentów i powtórek (widoczna dla kibiców)",
+      liveAddMomentHead: "Dodaj kluczowy moment / powtórkę na oś czasu",
+      liveAddMomentBtn: "➕ Dodaj moment",
+    },
+    en: {
+      portalBrand: "STANDS VOICE vs COUCH VOICE",
+      mainTitle: "Tell the coach and the team",
+      portalSubtitle: "Send a unified signal from the stands and from the couch at key moments of the match. No app install required — choose your view:",
+      portalCard1Tag: "Mobile view 1",
+      portalCard1Title: "/stadion — Signal from the Stands",
+      portalCard1Desc: "Send a fast tactical impulse to the team from your stadium stand and share live BPM from your sports band.",
+      portalCard1Btn: "Send signal from stands →",
+      portalCard2Tag: "Mobile view 2",
+      portalCard2Title: "/kanapa — Signal from the Couch",
+      portalCard2Desc: "Sync your TV delay (spoiler-free), pick your viewing spot and city, and send your impulse & BPM to the staff.",
+      portalCard2Btn: "Send signal from couch →",
+      portalCard3Tag: "Main screen + DEMO / LIVE MATCH",
+      portalCard3Title: "/live — Jumbotron & Coaching Staff",
+      portalCard3Desc: "DEMO vs LIVE MATCH switcher, 1s backend match clock, live chart (% impulses + BPM), Tension Zone, AI commentary, QR codes and +200 crowd simulator.",
+      portalCard3Btn: "Open /live screen →",
+      liveBrand: "TELL THE COACH & TEAM • MATCH HEARTBEAT",
+      liveMatchModeLabel: "Match mode",
+      liveBtnModeDemo: "🧪 DEMO MODE",
+      liveBtnRefreshAi: "↻ AI Commentary",
+      liveBtnAiConfig: "⚙ AI API",
+      liveTeamsBadge: "Match teams • DEMO & LIVE",
+      liveResetOnTeamChange: "Reset score (0:0) and counters on team change",
+      liveApplyTeams: "Set teams",
+      liveButtonsBadge: "Tactical buttons & attitude (DEMO & LIVE)",
+      liveSaveButtons: "✓ Apply buttons",
+      liveResetButtons: "Defaults",
+      liveResetAttitude: "↺ Reset attitude",
+      liveClearSubsOnReset: "Also clear substitution picks on reset",
+      liveRostersBadge: "Starting XI + Bench & Pitch Substitution",
+      liveSaveRosters: "Save roster",
+      liveRosterStarting: "Starting XI (number. name, comma-separated)",
+      liveRosterBench: "Bench (number. name, comma-separated)",
+      livePitchSubLabel: "Pitch substitution:",
+      liveConfirmPitchSub: "🔁 Confirm sub",
+      liveDemoToolBadge: "DEMO MODE TOOLS",
+      liveDemoJumps: "Jump to moment",
+      liveDemoM28: "[DEMO] 28' Free kick",
+      liveDemoM45: "[DEMO] 45' Halftime",
+      liveDemoM84: "[DEMO] 84' Final stretch",
+      liveDemoSurge: "[DEMO] ⚡ +200 fans",
+      liveDemoReset: "[DEMO] ↺ Reset crowd",
+      liveDemoManualBadge: "DEMO • Manual score & clock",
+      liveScoreLabel: "Score:",
+      liveApplyScore: "Set score",
+      liveClockLabel: "Clock:",
+      liveSetTime: "Set clock",
+      liveClockBadge: "LIVE MATCH • MATCH CLOCK",
+      liveClockStart: "▶ Start / Resume",
+      liveClockPause: "⏸ Pause",
+      liveClockHalftime: "☕ Halftime",
+      liveClockSecondHalf: "▶ 2nd half",
+      liveClockFinish: "🏁 Finish match",
+      liveClearCounters: "↺ Clear counters",
+      liveFeedNote: "🚫 Crowd simulation locked. Only real signals from /stadion, /kanapa and POST /api/match-feed are counted.",
+      liveSignalsSent: "Signals sent",
+      liveSurgesLabel: "Crowd surges (DEMO)",
+      liveSignalTag: "📣 TEAM SIGNAL",
+      liveSupportHead: "🏟️🛋️ Fan support split (home vs away)",
+      liveSubHead: "🔁 Fan substitution picks (Off → Bench In)",
+      liveSubStadionPairs: "🏟️ Stands — top pairs (OUT → IN):",
+      liveSubStadionOut: "Most picked to come off (Stands):",
+      liveSubStadionIn: "Most picked from bench (Stands):",
+      liveSubKanapaPairs: "🛋️ Couch — top pairs (OUT → IN):",
+      liveSubKanapaOut: "Most picked to come off (Couch):",
+      liveSubKanapaIn: "Most picked from bench (Couch):",
+      liveStandsSay: "🏟️ Stands tell the team",
+      liveStandsBreakdown: "Stadium stands / sectors:",
+      liveCouchSay: "🛋️ Couch tells the team",
+      liveCouchPlacesBreakdown: "Viewing spots (couch):",
+      liveCitiesBreakdown: "Fan cities (home & away):",
+      liveChartTitle: "Live chart: Tactical signal (%) & average BPM",
+      liveLegStandsPct: "Stands %",
+      liveLegCouchPct: "Couch %",
+      liveLegStandsBpm: "Stands BPM",
+      liveLegCouchBpm: "Couch BPM",
+      liveChartBoth: "Both",
+      liveChartVotes: "Signals % only",
+      liveChartBpm: "BPM only",
+      liveTensionTitle: "⚡ TENSION ZONE",
+      liveSponsorBadge: "SPONSORED PLACEMENT • BROADCAST PARTNER",
+      liveTensionSub: "Emotion index — Stands vs Couch (0–99)",
+      livePulseLbl: "Pulse:",
+      liveDivLbl: "Divergence:",
+      liveAiTitle: "🎙️ AI Commentary for staff (1 sentence)",
+      liveAiFooter: "What the team hears today",
+      liveQrTitle: "📱 Send signal from phone (QR Codes)",
+      liveQrSub: "No install",
+      liveQrApply: "Update QR",
+      liveStatsSectionBadge: "📊 MATCH & FAN ENGAGEMENT STATISTICS",
+      liveStatsModeHint: "LIVE_MATCH: manual admin edits • DEMO: automatic simulation",
+      liveKpiFans: "Active fans / signals",
+      liveKpiSupport: "Team support",
+      liveKpiTactical: "Tactical impulse split",
+      liveKpiBpm: "Heart rate (avg / peak)",
+      livePitchStatsHead: "Live pitch match statistics",
+      liveStatsEditorHead: "Quick admin stat correction",
+      liveSaveStats: "✓ Save stats",
+      liveStatCol: "Statistic",
+      liveStatPos: "Possession (%)",
+      liveStatShots: "Total shots",
+      liveStatSot: "Shots on target",
+      liveStatCorners: "Corners",
+      liveStatYc: "🟨 Yellow cards",
+      liveStatRc: "🟥 Red cards",
+      livePeakEmotionsHead: "🔥 Peak emotion moments (BPM)",
+      liveMomentsHead: "🎬 Key moments & replays timeline (visible to fans)",
+      liveAddMomentHead: "Add key moment / replay to timeline",
+      liveAddMomentBtn: "➕ Add moment",
+    },
+  };
+
+  function applyStaticDataI18n(lang) {
+    const useLang = lang === "pl" ? "pl" : "en";
+    const dict = PAGE_I18N[useLang] || PAGE_I18N.pl;
+    document.documentElement.lang = useLang;
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      const key = node.dataset.i18n;
+      if (key && dict[key] !== undefined) {
+        node.textContent = dict[key];
+      }
+    });
+  }
 
   const STAND_I18N = {
     sv: {
@@ -754,6 +1101,9 @@
   }
 
   function resolveTeamLanguage(snap, supportSide) {
+    if (manualUiLang === "pl" || manualUiLang === "en") {
+      return manualUiLang;
+    }
     if (!snap || !snap.match_info || !supportSide) {
       return "pl";
     }
@@ -1283,12 +1633,18 @@
 
     function applyFanTranslations(snap, lang) {
       const dict = I18N[lang] || I18N.pl;
+      const extra = getFanExtra(lang);
       document.documentElement.lang = lang;
+      syncLangSwitcherUI(lang);
       const setText = (id, text) => {
         const node = document.getElementById(id);
         if (node && text !== undefined) node.textContent = text;
       };
 
+      setText(
+        "brandTitle",
+        channel === "stadion" ? extra.brandStadion : extra.brandKanapa
+      );
       setText(
         "fanRoleBadge",
         channel === "stadion" ? dict.roleStadion : dict.roleKanapa
@@ -1298,6 +1654,14 @@
         channel === "stadion" ? dict.channelStadion : dict.channelKanapa
       );
       setText("fanMainTitle", dict.mainTitle);
+      setText("lblTvHeroClock", extra.tvHeroClockLabel);
+      setText("lblTvMinCaption", extra.tvMinCaption);
+      setText("lblTvSecCaption", extra.tvSecCaption);
+      setText("lblFanHubTitle", extra.fanHubTitle);
+      setText("tabFanStats", extra.tabFanStats);
+      setText("tabFanReplays", extra.tabFanReplays);
+      setText("btnCloseReplay", extra.replayCloseBtn);
+      setText("btnReplayAgain", extra.replayAgainBtn);
       setText("lblStep1", channel === "stadion" ? dict.step1Stadion : dict.step1Kanapa);
       const step1Complete =
         channel === "stadion" ? Boolean(selectedSupport && selectedSector) : Boolean(selectedSupport && selectedPlace);
@@ -1603,16 +1967,17 @@
 
     function updateTvClockPreview(snap, forceWriteInputs) {
       if (channel !== "kanapa") return;
+      const extra = getFanExtra(currentUiLang);
       const liveSec = getLiveStadiumSeconds(snap);
       const syncedSec = Math.max(0, Math.round(liveSec - tvDelaySec));
       const syncedStr = formatClockMMSS(syncedSec);
       const liveStr = formatClockMMSS(liveSec);
 
       if (tvHeroLiveStadium) {
-        tvHeroLiveStadium.textContent = `Stadion: ${liveStr}`;
+        tvHeroLiveStadium.textContent = extra.tvHeroLiveStadium(liveStr);
       }
       if (tvGateClockLabel) {
-        tvGateClockLabel.textContent = `Czas gry (bufor ${tvDelaySec} s): ${syncedStr}`;
+        tvGateClockLabel.textContent = extra.tvGateClockLabel(tvDelaySec, syncedStr);
       }
 
       if (isEditingTvClockFields() && !forceWriteInputs) {
@@ -1621,14 +1986,14 @@
         const typedStr = `${String(typedMin).padStart(2, "0")}:${String(typedSec).padStart(2, "0")}`;
         if (tvHeroClock) tvHeroClock.textContent = typedStr;
         if (tvHeroClockSub) {
-          tvHeroClockSub.textContent = `Wpisywany czas z TV: ${typedStr} — kliknij „Dopasuj do TV” lub „Zatwierdź”`;
+          tvHeroClockSub.textContent = extra.tvHeroClockTyping(typedStr);
         }
         return;
       }
 
       if (tvHeroClock) tvHeroClock.textContent = syncedStr;
       if (tvHeroClockSub) {
-        tvHeroClockSub.textContent = `Podgląd czasu na Twoim TV (bufor ${tvDelaySec} s • wynik ukryty bez spoilerów)`;
+        tvHeroClockSub.textContent = extra.tvHeroClockSub(tvDelaySec);
       }
 
       const mm = Math.floor(syncedSec / 60);
@@ -1932,17 +2297,18 @@
 
     function openReplayStage(km) {
       if (!km || !fanReplayStage) return;
+      const extra = getFanExtra(currentUiLang);
       activeReplayId = km.id;
       fanReplayStage.hidden = false;
       if (replayStageTitle) {
-        replayStageTitle.textContent = `${km.icon || "⚡"} ${km.minute || ""} • ${km.title || "Powtórka"}`;
+        replayStageTitle.textContent = `${km.icon || "⚡"} ${km.minute || ""} • ${km.title || "Replay"}`;
       }
       if (replayPitchWrap) {
         replayPitchWrap.innerHTML = buildReplayPitchSVG(km);
       }
       if (replayStageMeta) {
-        const zoneTxt = km.replay?.zone ? `Strefa: ${km.replay.zone}` : "";
-        replayStageMeta.textContent = `${km.team_flag || ""} ${km.team_name || ""} • Wynik: ${km.score || "—"} • Szczyt: ${km.peak_bpm || 0} BPM ${zoneTxt ? "• " + zoneTxt : ""}`;
+        const zoneTxt = km.replay?.zone ? `${extra.replayZoneLbl}: ${km.replay.zone}` : "";
+        replayStageMeta.textContent = `${km.team_flag || ""} ${km.team_name || ""} • ${extra.replayScoreLbl}: ${km.score || "—"} • ${extra.replayPeakLbl}: ${km.peak_bpm || 0} BPM ${zoneTxt ? "• " + zoneTxt : ""}`;
       }
       const steps = (km.replay && Array.isArray(km.replay.steps) && km.replay.steps.length)
         ? km.replay.steps
@@ -1997,11 +2363,12 @@
 
     function renderFanMatchHub(snap, lang) {
       if (!snap) return;
+      const extra = getFanExtra(lang);
       if (fanHubDelayBadge) {
         fanHubDelayBadge.textContent =
           channel === "kanapa"
-            ? `📺 Bufor TV: ${tvDelaySec} s (bez spoilerów)`
-            : "🏟️ Na żywo (stadion)";
+            ? extra.fanHubTvBadge(tvDelaySec)
+            : extra.fanHubLiveBadge;
       }
       if (fanStatsScoreRow && snap.match_info) {
         const mi = snap.match_info;
@@ -2013,16 +2380,16 @@
       if (fanStatsMoodRow) {
         const s = snap.stadion || { avg_bpm: 0, pct_a: 0, pct_b: 0 };
         const k = snap.kanapa || { avg_bpm: 0, pct_a: 0, pct_b: 0 };
-        const optA = (snap.moment && snap.moment.option_a && snap.moment.option_a.short) || "A";
-        const optB = (snap.moment && snap.moment.option_b && snap.moment.option_b.short) || "B";
+        const optA = (optATitle && optATitle.textContent) || (snap.moment && snap.moment.option_a && snap.moment.option_a.short) || "A";
+        const optB = (optBTitle && optBTitle.textContent) || (snap.moment && snap.moment.option_b && snap.moment.option_b.short) || "B";
         fanStatsMoodRow.innerHTML = `
           <div class="mini-stat">
-            <div class="mini-stat-label" style="color:#ff8596;">🏟️ Trybuny • Tętno &amp; nastrój</div>
+            <div class="mini-stat-label" style="color:#ff8596;">${escapeHtml(extra.moodStandsLabel)}</div>
             <div class="mini-stat-val tabular" style="font-size:0.95rem;">${s.avg_bpm} BPM</div>
             <div class="admin-kpi-sub tabular">${escapeHtml(optA)}: ${s.pct_a}% • ${escapeHtml(optB)}: ${s.pct_b}%</div>
           </div>
           <div class="mini-stat">
-            <div class="mini-stat-label">🛋️ Kanapa • Tętno &amp; nastrój</div>
+            <div class="mini-stat-label">${escapeHtml(extra.moodCouchLabel)}</div>
             <div class="mini-stat-val tabular" style="font-size:0.95rem;">${k.avg_bpm} BPM</div>
             <div class="admin-kpi-sub tabular">${escapeHtml(optA)}: ${k.pct_a}% • ${escapeHtml(optB)}: ${k.pct_b}%</div>
           </div>`;
@@ -2032,11 +2399,11 @@
         if (activeReplayId && !moments.some((km) => km.id === activeReplayId)) {
           closeReplayStage();
         }
-        const sig = moments.map((km) => `${km.id}:${km.score}:${km.peak_bpm}`).join("|");
+        const sig = `${lang}|` + moments.map((km) => `${km.id}:${km.score}:${km.peak_bpm}`).join("|");
         if (sig !== lastMomentsSig) {
           lastMomentsSig = sig;
           if (!moments.length) {
-            fanMomentsTimeline.innerHTML = `<div class="moment-item"><div class="moment-item-desc">Brak zarejestrowanych kluczowych momentów w bieżącym oknie czasowym.</div></div>`;
+            fanMomentsTimeline.innerHTML = `<div class="moment-item"><div class="moment-item-desc">${escapeHtml(extra.replayEmpty)}</div></div>`;
           } else {
             const ordered = [...moments].reverse();
             fanMomentsTimeline.innerHTML = "";
@@ -2049,10 +2416,10 @@
                   <div>
                     <div class="moment-item-title">${escapeHtml(km.team_flag || "")} ${escapeHtml(km.title || "")}</div>
                     <div class="moment-item-desc">${escapeHtml(km.description || "")}</div>
-                    <div class="moment-item-meta tabular">Wynik: ${escapeHtml(km.score || "—")} • Szczyt: ${escapeHtml(km.peak_bpm || 0)} BPM</div>
+                    <div class="moment-item-meta tabular">${escapeHtml(extra.replayScoreLbl)}: ${escapeHtml(km.score || "—")} • ${escapeHtml(extra.replayPeakLbl)}: ${escapeHtml(km.peak_bpm || 0)} BPM</div>
                   </div>
                 </div>
-                <button type="button" class="btn ${channel === "stadion" ? "btn-red" : "btn-white"} replay-play-btn">▶ Powtórka</button>`;
+                <button type="button" class="btn ${channel === "stadion" ? "btn-red" : "btn-white"} replay-play-btn">${escapeHtml(extra.replayPlayBtn)}</button>`;
               const playBtn = row.querySelector(".replay-play-btn");
               if (playBtn) {
                 playBtn.addEventListener("click", () => openReplayStage(km));
@@ -2173,6 +2540,23 @@
       }
     }
 
+    onLangChangeCallback = () => {
+      lastMomentsSig = "";
+      lastStandListKey = "";
+      lastCityListKey = "";
+      if (latestState) {
+        renderFanState(latestState);
+        if (activeReplayId) {
+          const found = (latestState.key_moments || []).find((m) => m.id === activeReplayId);
+          if (found) openReplayStage(found);
+        }
+      } else {
+        applyFanTranslations(null, currentUiLang);
+        updateSupportButtonsUI();
+      }
+    };
+
+    applyFanTranslations(null, currentUiLang);
     updateSupportButtonsUI();
     updateHeartVisual();
     rtCtrl = connectRealtime(renderFanState, channel === "kanapa" ? () => tvDelaySec : null);
@@ -2558,7 +2942,18 @@
     }
 
     function renderLiveState(snap) {
-      renderTopbarStatus(snap);
+      const lang = manualUiLang || currentUiLang || "pl";
+      const isEn = lang !== "pl";
+      const dict = I18N[lang] || I18N.pl;
+      applyStaticDataI18n(lang);
+      syncLangSwitcherUI(lang);
+      renderTopbarStatus(snap, lang);
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        setConnBadge(dict.connLiveWs);
+      } else if (eventSource && eventSource.readyState === EventSource.OPEN) {
+        setConnBadge(dict.connLiveSse);
+      }
+
       const isLiveMode = snap.match_mode === "LIVE_MATCH";
       const mc = snap.match_clock || {};
       const m = snap.moment;
@@ -2567,15 +2962,21 @@
       if (el.btnModeLive) el.btnModeLive.classList.toggle("active-live", isLiveMode);
       if (el.modeHintText) {
         el.modeHintText.textContent = isLiveMode
-          ? "Prawdziwy mecz: zegar 1s na backendzie, brak sztucznego tłumu, tylko realne sygnały i feed."
-          : "Tryb prezentacyjny: symulacja tłumu (+200), skoki do momentów, ręczny czas i wynik.";
+          ? (isEn
+              ? "Real match: 1s backend clock, no crowd simulation, only real fan signals & match feed."
+              : "Prawdziwy mecz: zegar 1s na backendzie, brak sztucznego tłumu, tylko realne sygnały i feed.")
+          : (isEn
+              ? "Presentation mode: crowd simulator (+200), moment jumps, manual clock and score."
+              : "Tryb prezentacyjny: symulacja tłumu (+200), skoki do momentów, ręczny czas i wynik.");
       }
       if (el.demoControlsPanel) el.demoControlsPanel.hidden = isLiveMode;
       if (el.liveMatchControlsPanel) el.liveMatchControlsPanel.hidden = !isLiveMode;
       if (el.liveSurgeCounterBox) el.liveSurgeCounterBox.hidden = isLiveMode;
 
       if (el.liveControlClock) el.liveControlClock.textContent = mc.formatted || "00:00";
-      if (el.liveControlStatus) el.liveControlStatus.textContent = mc.status_label || "NA ŻYWO • 1. POŁOWA";
+      if (el.liveControlStatus) {
+        el.liveControlStatus.textContent = translateClockStatus(mc, lang) || mc.status_label || (isEn ? "LIVE • 1ST HALF" : "NA ŻYWO • 1. POŁOWA");
+      }
 
       if (el.btnClockStart) el.btnClockStart.disabled = mc.state === "RUNNING" || mc.state === "FINISHED";
       if (el.btnClockPause) el.btnClockPause.disabled = mc.state !== "RUNNING";
@@ -2596,10 +2997,21 @@
         }
       }
 
+      const momentKey = snap.match_mode === "LIVE_MATCH" ? "live" : m.id;
+      const trEn = isEn ? (MOMENT_I18N.en[momentKey] || MOMENT_I18N.en["28"]) : null;
+
       el.minute.textContent = formatHeroMinute(snap);
-      el.title.textContent = m.title;
-      el.subtitle.textContent = m.subtitle;
-      el.totalVotes.textContent = snap.total_votes.toLocaleString("pl-PL");
+      if (m.customized) {
+        el.title.textContent = isEn && m.title_en ? m.title_en : m.title;
+        el.subtitle.textContent = m.subtitle;
+      } else if (trEn) {
+        el.title.textContent = trEn.title;
+        el.subtitle.textContent = trEn.subtitle || `${snap.match_info?.matchup || ""} (${snap.match_info?.score || ""})`;
+      } else {
+        el.title.textContent = m.title;
+        el.subtitle.textContent = m.subtitle;
+      }
+      el.totalVotes.textContent = snap.total_votes.toLocaleString(isEn ? "en-US" : "pl-PL");
       el.surgeCount.textContent = String(snap.surge_count || 0);
 
       if (snap.match_info) {
@@ -2611,7 +3023,9 @@
           el.scoreText.textContent = `${snap.match_info.home_score} : ${snap.match_info.away_score}`;
         }
         if (el.liveFeedSourceBadge) {
-          el.liveFeedSourceBadge.textContent = `Źródło wyniku: ${snap.match_info.source || "live-match"}`;
+          el.liveFeedSourceBadge.textContent = isEn
+            ? `Score source: ${snap.match_info.source || "live-match"}`
+            : `Źródło wyniku: ${snap.match_info.source || "live-match"}`;
         }
         document.querySelectorAll("[data-preset-home]").forEach((btn) => {
           const isMatch =
@@ -2633,17 +3047,20 @@
         const aS = supStad.away || {};
         const aK = supKan.away || {};
 
+        const fanUnit = isEn ? "fans" : "os.";
+        const standsTxt = isEn ? "Stands" : "Trybuny";
+        const couchTxt = isEn ? "Couch" : "Kanapa";
         if (el.supHomeLabel) {
-          el.supHomeLabel.textContent = `${h.flag || "⚽"} ${h.team || "Gospodarze"}: ${h.votes || 0} os. (${h.share_pct ?? 0}%, ${h.avg_bpm || 0} BPM)`;
+          el.supHomeLabel.textContent = `${h.flag || "⚽"} ${h.team || (isEn ? "Home" : "Gospodarze")}: ${h.votes || 0} ${fanUnit} (${h.share_pct ?? 0}%, ${h.avg_bpm || 0} BPM)`;
         }
         if (el.supHomeSub) {
-          el.supHomeSub.textContent = `Trybuny: ${hS.votes || 0} (${hS.avg_bpm || 0} BPM) • Kanapa: ${hK.votes || 0} (${hK.avg_bpm || 0} BPM)`;
+          el.supHomeSub.textContent = `${standsTxt}: ${hS.votes || 0} (${hS.avg_bpm || 0} BPM) • ${couchTxt}: ${hK.votes || 0} (${hK.avg_bpm || 0} BPM)`;
         }
         if (el.supAwayLabel) {
-          el.supAwayLabel.textContent = `${a.flag || "⚽"} ${a.team || "Goście"}: ${a.votes || 0} os. (${a.share_pct ?? 0}%, ${a.avg_bpm || 0} BPM)`;
+          el.supAwayLabel.textContent = `${a.flag || "⚽"} ${a.team || (isEn ? "Away" : "Goście")}: ${a.votes || 0} ${fanUnit} (${a.share_pct ?? 0}%, ${a.avg_bpm || 0} BPM)`;
         }
         if (el.supAwaySub) {
-          el.supAwaySub.textContent = `Trybuny: ${aS.votes || 0} (${aS.avg_bpm || 0} BPM) • Kanapa: ${aK.votes || 0} (${aK.avg_bpm || 0} BPM)`;
+          el.supAwaySub.textContent = `${standsTxt}: ${aS.votes || 0} (${aS.avg_bpm || 0} BPM) • ${couchTxt}: ${aK.votes || 0} (${aK.avg_bpm || 0} BPM)`;
         }
         const totalSup = (h.votes || 0) + (a.votes || 0);
         if (el.supBarHome && el.supBarAway) {
@@ -2661,18 +3078,20 @@
 
       if (snap.substitution_stats) {
         const sub = snap.substitution_stats;
-        if (el.liveSubTotal) el.liveSubTotal.textContent = `${sub.total || 0} propozycji`;
+        if (el.liveSubTotal) {
+          el.liveSubTotal.textContent = isEn ? `${sub.total || 0} picks` : `${sub.total || 0} propozycji`;
+        }
         const renderSubChips = (container, list, key) => {
           if (!container) return;
           if (!list || !list.length) {
-            container.innerHTML = `<span class="breakdown-chip">Brak propozycji</span>`;
+            container.innerHTML = `<span class="breakdown-chip">${isEn ? "No picks yet" : "Brak propozycji"}</span>`;
             return;
           }
           container.innerHTML = list
             .slice(0, 4)
             .map(
               (item) =>
-                `<span class="breakdown-chip tabular">${item[key]}: <strong>${item.votes}</strong></span>`
+                `<span class="breakdown-chip tabular">${escapeHtml(item[key])}: <strong>${item.votes}</strong></span>`
             )
             .join("");
         };
@@ -2685,19 +3104,19 @@
 
         const renderTeamPickRanking = (titleEl, listEl, teamBucket, fallbackTitle, headingSuffix) => {
           if (titleEl && teamBucket) {
-            titleEl.textContent = `${teamBucket.flag || "⚽"} ${teamBucket.team || fallbackTitle} — ${headingSuffix} (${teamBucket.total || 0} wsk.):`;
+            titleEl.textContent = `${teamBucket.flag || "⚽"} ${teamBucket.team || fallbackTitle} — ${headingSuffix} (${teamBucket.total || 0} ${isEn ? "picks" : "wsk."}):`;
           }
           if (!listEl) return;
           const items = teamBucket?.overall || [];
           if (!items.length) {
-            listEl.innerHTML = `<span class="breakdown-chip">Brak wskazań dla tej drużyny</span>`;
+            listEl.innerHTML = `<span class="breakdown-chip">${isEn ? "No picks for this team" : "Brak wskazań dla tej drużyny"}</span>`;
             return;
           }
           listEl.innerHTML = items
             .slice(0, 5)
             .map(
               (item) =>
-                `<span class="breakdown-chip tabular">${item.player}: <strong>${item.votes}</strong> (🏟️ ${item.stadion_votes || 0} • 🛋️ ${item.kanapa_votes || 0})</span>`
+                `<span class="breakdown-chip tabular">${escapeHtml(item.player)}: <strong>${item.votes}</strong> (🏟️ ${item.stadion_votes || 0} • 🛋️ ${item.kanapa_votes || 0})</span>`
             )
             .join("");
         };
@@ -2705,29 +3124,29 @@
           el.liveSubOutHomeTitle,
           el.liveSubOutHomeList,
           sub.out_by_team?.home,
-          "Gospodarze",
-          "kto ma zejść z boiska"
+          isEn ? "Home" : "Gospodarze",
+          isEn ? "who should come off" : "kto ma zejść z boiska"
         );
         renderTeamPickRanking(
           el.liveSubOutAwayTitle,
           el.liveSubOutAwayList,
           sub.out_by_team?.away,
-          "Goście",
-          "kto ma zejść z boiska"
+          isEn ? "Away" : "Goście",
+          isEn ? "who should come off" : "kto ma zejść z boiska"
         );
         renderTeamPickRanking(
           el.liveSubInHomeTitle,
           el.liveSubInHomeList,
           sub.in_by_team?.home,
-          "Gospodarze",
-          "kto ma wejść z ławki"
+          isEn ? "Home" : "Gospodarze",
+          isEn ? "who should come on from bench" : "kto ma wejść z ławki"
         );
         renderTeamPickRanking(
           el.liveSubInAwayTitle,
           el.liveSubInAwayList,
           sub.in_by_team?.away,
-          "Goście",
-          "kto ma wejść z ławki"
+          isEn ? "Away" : "Goście",
+          isEn ? "who should come on from bench" : "kto ma wejść z ławki"
         );
       }
 
@@ -2798,14 +3217,20 @@
         btn.classList.toggle("active-moment", btn.dataset.moment === m.id);
       });
 
-      const optAShort = m.option_a.short || m.option_a.title;
-      const optBShort = m.option_b.short || m.option_b.title;
+        const optAShort = m.customized
+        ? (isEn && m.option_a.title_en ? m.option_a.title_en : (m.option_a.short || m.option_a.title))
+        : (trEn ? trEn.optATitle : (m.option_a.short || m.option_a.title));
+      const optBShort = m.customized
+        ? (isEn && m.option_b.title_en ? m.option_b.title_en : (m.option_b.short || m.option_b.title))
+        : (trEn ? trEn.optBTitle : (m.option_b.short || m.option_b.title));
 
       // Stadion
       const s = snap.stadion;
       el.stadionBpm.innerHTML = `${s.avg_bpm}<small>BPM</small>`;
-      el.stadionPeak.textContent = `Szczyt: ${s.peak_bpm} BPM`;
-      el.stadionVotes.textContent = `${s.votes.toLocaleString("pl-PL")} sygnałów`;
+      el.stadionPeak.textContent = isEn ? `Peak: ${s.peak_bpm} BPM` : `Szczyt: ${s.peak_bpm} BPM`;
+      el.stadionVotes.textContent = isEn
+        ? `${s.votes.toLocaleString("en-US")} signals`
+        : `${s.votes.toLocaleString("pl-PL")} sygnałów`;
       el.stadionOptALabel.textContent = `${optAShort}: ${s.pct_a}%`;
       el.stadionOptBLabel.textContent = `${optBShort}: ${s.pct_b}%`;
       el.stadionBarA.style.width = `${s.pct_a}%`;
@@ -2817,12 +3242,12 @@
           .filter((sec) => sec.votes > 0)
           .slice(0, 6);
         if (!topSectors.length) {
-          el.stadionSectors.innerHTML = `<span class="breakdown-chip">Brak sygnałów z trybun</span>`;
+          el.stadionSectors.innerHTML = `<span class="breakdown-chip">${isEn ? "No stand signals yet" : "Brak sygnałów z trybun"}</span>`;
         } else {
           el.stadionSectors.innerHTML = topSectors
             .map(
               (sec) =>
-                `<span class="breakdown-chip tabular">${escapeHtml(sec.name)}: ${sec.votes} os. (<strong>${sec.avg_bpm} BPM</strong>)</span>`
+                `<span class="breakdown-chip tabular">${escapeHtml(translateStand(sec.name, lang))}: ${sec.votes} ${isEn ? "fans" : "os."} (<strong>${sec.avg_bpm} BPM</strong>)</span>`
             )
             .join("");
         }
@@ -2835,8 +3260,12 @@
       const barBpm = places.bar?.avg_bpm || 0;
       const strefaBpm = places.strefa?.avg_bpm || 0;
       el.kanapaBpm.innerHTML = `${k.avg_bpm}<small>BPM</small>`;
-      el.kanapaPlaceSplit.textContent = `Dom: ${domBpm} • Pub: ${barBpm} • Strefa: ${strefaBpm} BPM`;
-      el.kanapaVotes.textContent = `${k.votes.toLocaleString("pl-PL")} sygnałów`;
+      el.kanapaPlaceSplit.textContent = isEn
+        ? `Home: ${domBpm} • Pub: ${barBpm} • Fan zone: ${strefaBpm} BPM`
+        : `Dom: ${domBpm} • Pub: ${barBpm} • Strefa: ${strefaBpm} BPM`;
+      el.kanapaVotes.textContent = isEn
+        ? `${k.votes.toLocaleString("en-US")} signals`
+        : `${k.votes.toLocaleString("pl-PL")} sygnałów`;
       el.kanapaOptALabel.textContent = `${optAShort}: ${k.pct_a}%`;
       el.kanapaOptBLabel.textContent = `${optBShort}: ${k.pct_b}%`;
       el.kanapaBarA.style.width = `${k.pct_a}%`;
@@ -2844,9 +3273,9 @@
 
       if (el.kanapaPlaces) {
         el.kanapaPlaces.innerHTML = [
-          { key: "dom", icon: "🏠", label: "Dom / kanapa" },
-          { key: "bar", icon: "🍻", label: "Pub / sport bar" },
-          { key: "strefa", icon: "🎉", label: "Strefa kibica" },
+          { key: "dom", icon: "🏠", label: isEn ? "Home / couch" : "Dom / kanapa" },
+          { key: "bar", icon: "🍻", label: isEn ? "Pub / sport bar" : "Pub / sport bar" },
+          { key: "strefa", icon: "🎉", label: isEn ? "Fan zone" : "Strefa kibica" },
         ]
           .map((p) => {
             const st = places[p.key] || { votes: 0, avg_bpm: 0 };
@@ -2858,7 +3287,7 @@
       if (el.kanapaCities) {
         const topCities = (snap.breakdowns?.cities || []).slice(0, 6);
         if (!topCities.length) {
-          el.kanapaCities.innerHTML = `<span class="breakdown-chip">Brak sygnałów z miast</span>`;
+          el.kanapaCities.innerHTML = `<span class="breakdown-chip">${isEn ? "No city signals yet" : "Brak sygnałów z miast"}</span>`;
         } else {
           el.kanapaCities.innerHTML = topCities
             .map(
@@ -2875,16 +3304,20 @@
       el.tensionLevel.textContent = t.level;
       el.tensionFill.style.width = `${t.index}%`;
       const sign = t.bpm_delta >= 0 ? "+" : "";
-      el.tensionDelta.textContent = `${sign}${t.bpm_delta} BPM (Trybuny vs Kanapa)`;
-      el.tensionDiv.textContent = `${t.vote_divergence} pkt proc. różnicy sygnałów`;
+      el.tensionDelta.textContent = isEn
+        ? `${sign}${t.bpm_delta} BPM (Stands vs Couch)`
+        : `${sign}${t.bpm_delta} BPM (Trybuny vs Kanapa)`;
+      el.tensionDiv.textContent = isEn
+        ? `${t.vote_divergence} pp signal divergence`
+        : `${t.vote_divergence} pkt proc. różnicy sygnałów`;
 
       // AI Commentary
       const ai = snap.ai_commentary || {};
-      el.aiText.textContent = ai.text || "Analizuję sygnały z trybun i sprzed ekranów dla zespołu…";
+      el.aiText.textContent = ai.text || (isEn ? "Analyzing stands and couch signals for the team…" : "Analizuję sygnały z trybun i sprzed ekranów dla zespołu…");
       const sourceText =
         ai.source === "local" || !ai.source
-          ? `Tryb lokalny • Gotowy na API (${ai.model || "local"})`
-          : `Zewnętrzne API: ${ai.source.toUpperCase()} (${ai.model})`;
+          ? (isEn ? `Local mode • API ready (${ai.model || "local"})` : `Tryb lokalny • Gotowy na API (${ai.model || "local"})`)
+          : (isEn ? `External API: ${ai.source.toUpperCase()} (${ai.model})` : `Zewnętrzne API: ${ai.source.toUpperCase()} (${ai.model})`);
       el.aiSourceBadge.textContent = sourceText;
 
       if (!qrBaseInitialized && snap.network?.suggested_base_url) {
@@ -2898,14 +3331,16 @@
       const eng = snap.engagement_stats || {};
       const supAll = snap.support_stats?.overall || {};
       if (el.statTotalFans) {
-        el.statTotalFans.textContent = (eng.active_fans ?? snap.total_votes ?? 0).toLocaleString("pl-PL");
+        el.statTotalFans.textContent = (eng.active_fans ?? snap.total_votes ?? 0).toLocaleString(isEn ? "en-US" : "pl-PL");
       }
       if (el.statChannelSplit) {
-        el.statChannelSplit.textContent = `Trybuny: ${s.votes} • Kanapa: ${k.votes}`;
+        el.statChannelSplit.textContent = isEn
+          ? `Stands: ${s.votes} • Couch: ${k.votes}`
+          : `Trybuny: ${s.votes} • Kanapa: ${k.votes}`;
       }
       if (el.statTeamSupport) {
-        const hTeam = snap.match_info?.home_team || "Gospodarze";
-        const aTeam = snap.match_info?.away_team || "Goście";
+        const hTeam = snap.match_info?.home_team || (isEn ? "Home" : "Gospodarze");
+        const aTeam = snap.match_info?.away_team || (isEn ? "Away" : "Goście");
         el.statTeamSupport.textContent = `${supAll.home?.votes || 0} vs ${supAll.away?.votes || 0}`;
         if (el.statTeamSupportPct) {
           el.statTeamSupportPct.textContent = `${hTeam}: ${supAll.home?.share_pct ?? 0}% • ${aTeam}: ${supAll.away?.share_pct ?? 0}%`;
@@ -2921,15 +3356,19 @@
         el.statAvgPeakBpm.textContent = `${eng.avg_bpm_overall ?? 0} / ${eng.peak_bpm_overall ?? 0} BPM`;
       }
       if (el.statTopLocations) {
-        const topS = eng.top_stand ? `${eng.top_stand.name} (${eng.top_stand.votes})` : "—";
+        const topS = eng.top_stand ? `${translateStand(eng.top_stand.name, lang)} (${eng.top_stand.votes})` : "—";
         const topC = eng.top_city ? `${eng.top_city.name} (${eng.top_city.votes})` : "—";
-        el.statTopLocations.textContent = `Trybuna: ${topS} • Miasto: ${topC}`;
+        el.statTopLocations.textContent = isEn
+          ? `Stand: ${topS} • City: ${topC}`
+          : `Trybuna: ${topS} • Miasto: ${topC}`;
       }
       if (el.liveMatchStatsBadge) {
-        el.liveMatchStatsBadge.textContent = isLiveMode ? "LIVE MATCH (korekta admina)" : "DEMO (auto-symulacja)";
+        el.liveMatchStatsBadge.textContent = isLiveMode
+          ? (isEn ? "LIVE MATCH (admin edits)" : "LIVE MATCH (korekta admina)")
+          : (isEn ? "DEMO (auto-simulated)" : "DEMO (auto-symulacja)");
       }
       if (el.liveMatchStatsBars && snap.match_stats) {
-        el.liveMatchStatsBars.innerHTML = renderMatchStatsBarsHTML(snap.match_stats, snap.match_info, "pl");
+        el.liveMatchStatsBars.innerHTML = renderMatchStatsBarsHTML(snap.match_stats, snap.match_info, lang);
       }
       if (snap.match_info) {
         if (el.lblStatHomeTeam) {
@@ -2967,9 +3406,11 @@
 
       if (el.livePeakEmotions) {
         const peaks = snap.peak_emotions || eng.peak_emotions || [];
-        if (el.livePeakEmotionsCount) el.livePeakEmotionsCount.textContent = `${peaks.length} szczytów`;
+        if (el.livePeakEmotionsCount) {
+          el.livePeakEmotionsCount.textContent = isEn ? `${peaks.length} peaks` : `${peaks.length} szczytów`;
+        }
         if (!peaks.length) {
-          el.livePeakEmotions.innerHTML = `<span class="breakdown-chip">Brak szczytów emocji</span>`;
+          el.livePeakEmotions.innerHTML = `<span class="breakdown-chip">${isEn ? "No emotion peaks yet" : "Brak szczytów emocji"}</span>`;
         } else {
           el.livePeakEmotions.innerHTML = peaks
             .slice(0, 5)
@@ -2983,9 +3424,11 @@
 
       if (el.liveKeyMomentsList) {
         const kms = snap.key_moments || [];
-        if (el.liveKeyMomentsCount) el.liveKeyMomentsCount.textContent = `${kms.length} momentów`;
+        if (el.liveKeyMomentsCount) {
+          el.liveKeyMomentsCount.textContent = isEn ? `${kms.length} moments` : `${kms.length} momentów`;
+        }
         if (!kms.length) {
-          el.liveKeyMomentsList.innerHTML = `<div class="moment-item"><div class="moment-item-desc">Brak dodanych kluczowych momentów.</div></div>`;
+          el.liveKeyMomentsList.innerHTML = `<div class="moment-item"><div class="moment-item-desc">${isEn ? "No key moments recorded yet." : "Brak dodanych kluczowych momentów."}</div></div>`;
         } else {
           el.liveKeyMomentsList.innerHTML = [...kms]
             .reverse()
@@ -3574,6 +4017,11 @@
       if (latestState) drawLiveChart(latestState);
     });
 
+    onLangChangeCallback = () => {
+      applyStaticDataI18n(currentUiLang);
+      if (latestState) renderLiveState(latestState);
+    };
+    applyStaticDataI18n(currentUiLang);
     updateQrImages(window.location.origin);
     connectRealtime(renderLiveState);
   }
@@ -3582,17 +4030,47 @@
      PORTAL (/)
      ========================================================= */
   function initPortalPage() {
-    connectRealtime((snap) => {
-      renderTopbarStatus(snap);
+    function renderPortalState(snap) {
+      const lang = manualUiLang || currentUiLang || "pl";
+      const isEn = lang !== "pl";
+      const dict = I18N[lang] || I18N.pl;
+      applyStaticDataI18n(lang);
+      syncLangSwitcherUI(lang);
+      if (!snap) return;
+      renderTopbarStatus(snap, lang);
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        setConnBadge(dict.connLiveWs);
+      } else if (eventSource && eventSource.readyState === EventSource.OPEN) {
+        setConnBadge(dict.connLiveSse);
+      }
       const elVotes = document.getElementById("portalVotes");
       const elMinute = document.getElementById("portalMinute");
       const elScoreboard = document.getElementById("portalScoreboard");
-      if (elVotes) elVotes.textContent = `${snap.total_votes} sygnałów na żywo`;
-      if (elMinute) elMinute.textContent = `${formatHeroMinute(snap)} • ${snap.moment.title}`;
+      if (elVotes) {
+        elVotes.textContent = isEn
+          ? `${snap.total_votes} live signals`
+          : `${snap.total_votes} sygnałów na żywo`;
+      }
+      if (elMinute && snap.moment) {
+        const m = snap.moment;
+        const mKey = snap.match_mode === "LIVE_MATCH" ? "live" : m.id;
+        const trEn = isEn ? (MOMENT_I18N.en[mKey] || MOMENT_I18N.en["28"]) : null;
+        const mTitle = m.customized
+          ? (isEn && m.title_en ? m.title_en : m.title)
+          : (trEn ? trEn.title : m.title);
+        elMinute.textContent = `${formatHeroMinute(snap)} • ${mTitle}`;
+      }
       if (elScoreboard && snap.match_info) elScoreboard.textContent = snap.match_info.headline;
-    });
+    }
+
+    onLangChangeCallback = () => {
+      renderPortalState(latestState);
+    };
+    applyStaticDataI18n(currentUiLang);
+    connectRealtime(renderPortalState);
   }
 
+  initLangSwitcher();
   if (PAGE === "stadion") initFanPage("stadion");
   else if (PAGE === "kanapa") initFanPage("kanapa");
   else if (PAGE === "live") initLivePage();

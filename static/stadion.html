@@ -10,7 +10,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="flag-bar"></span>
-      <span>GŁOS TRYBUN</span>
+      <span id="brandTitle">GŁOS TRYBUN</span>
     </div>
     <div class="nav-chips">
       <div class="match-status-strip">
@@ -22,6 +22,11 @@
         <span id="connStatus">NA ŻYWO</span>
       </div>
       <span class="role-badge" id="fanRoleBadge">STADION</span>
+      <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Wybór języka / Language">
+        <button type="button" class="lang-btn active" data-lang="pl" id="btnLangPl" aria-pressed="true">PL</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button type="button" class="lang-btn" data-lang="en" id="btnLangEn" aria-pressed="false">EN</button>
+      </div>
     </div>
   </header>
 

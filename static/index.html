@@ -10,7 +10,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="flag-bar"></span>
-      <span>GŁOS TRYBUN vs GŁOS KANAPY</span>
+      <span data-i18n="portalBrand">GŁOS TRYBUN vs GŁOS KANAPY</span>
     </div>
     <div class="nav-chips">
       <div class="match-status-strip">
@@ -20,6 +20,11 @@
       <div class="live-pill">
         <span class="live-dot"></span>
         <span id="connStatus">NA ŻYWO</span>
+      </div>
+      <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Wybór języka / Language">
+        <button type="button" class="lang-btn active" data-lang="pl" id="btnLangPl" aria-pressed="true">PL</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button type="button" class="lang-btn" data-lang="en" id="btnLangEn" aria-pressed="false">EN</button>
       </div>
     </div>
   </header>
@@ -31,43 +36,43 @@
         <span class="scoreboard-pill tabular" id="portalScoreboard">Polska 1 : 1 Holandia</span>
         <span class="channel-tag tabular" id="portalVotes">Ładowanie sygnałów…</span>
       </div>
-      <h1 class="moment-title">Powiedz trenerowi i zespołowi</h1>
-      <p class="moment-subtitle">
+      <h1 class="moment-title" data-i18n="mainTitle">Powiedz trenerowi i zespołowi</h1>
+      <p class="moment-subtitle" data-i18n="portalSubtitle">
         Wyślij wspólny sygnał z trybun i sprzed ekranu w kluczowym momencie meczu. Zero instalacji aplikacji — wybierz swój widok:
       </p>
     </div>
 
     <a href="/stadion" class="portal-card card-accent-red">
       <div>
-        <div class="channel-tag" style="color:#ff8596; margin-bottom:8px;">Widok mobilny 1</div>
-        <h2 class="moment-title">/stadion — Sygnał z Trybun</h2>
-        <p class="moment-subtitle">
+        <div class="channel-tag" style="color:#ff8596; margin-bottom:8px;" data-i18n="portalCard1Tag">Widok mobilny 1</div>
+        <h2 class="moment-title" data-i18n="portalCard1Title">/stadion — Sygnał z Trybun</h2>
+        <p class="moment-subtitle" data-i18n="portalCard1Desc">
           Wyślij szybki impuls taktyczny dla drużyny z Twojego sektora i podziel się tętnem BPM z opaski sportowej.
         </p>
       </div>
-      <span class="btn btn-red" style="justify-content:center;">Przekaż sygnał z trybun →</span>
+      <span class="btn btn-red" style="justify-content:center;" data-i18n="portalCard1Btn">Przekaż sygnał z trybun →</span>
     </a>
 
     <a href="/kanapa" class="portal-card card-accent-white">
       <div>
-        <div class="channel-tag" style="color:#e2e8f0; margin-bottom:8px;">Widok mobilny 2</div>
-        <h2 class="moment-title">/kanapa — Sygnał sprzed Ekranu</h2>
-        <p class="moment-subtitle">
+        <div class="channel-tag" style="color:#e2e8f0; margin-bottom:8px;" data-i18n="portalCard2Tag">Widok mobilny 2</div>
+        <h2 class="moment-title" data-i18n="portalCard2Title">/kanapa — Sygnał sprzed Ekranu</h2>
+        <p class="moment-subtitle" data-i18n="portalCard2Desc">
           Przekaż impuls dla sztabu i zawodników z domu lub strefy kibica w Twoim mieście oraz opcjonalny puls BPM.
         </p>
       </div>
-      <span class="btn btn-white" style="justify-content:center;">Przekaż sygnał z kanapy →</span>
+      <span class="btn btn-white" style="justify-content:center;" data-i18n="portalCard2Btn">Przekaż sygnał z kanapy →</span>
     </a>
 
     <a href="/live" class="portal-card">
       <div>
-        <div class="channel-tag" style="margin-bottom:8px;">Ekran główny + DEMO / LIVE MATCH</div>
-        <h2 class="moment-title">/live — Telebim &amp; Sztab</h2>
-        <p class="moment-subtitle">
+        <div class="channel-tag" style="margin-bottom:8px;" data-i18n="portalCard3Tag">Ekran główny + DEMO / LIVE MATCH</div>
+        <h2 class="moment-title" data-i18n="portalCard3Title">/live — Telebim &amp; Sztab</h2>
+        <p class="moment-subtitle" data-i18n="portalCard3Desc">
           Przełącznik DEMO vs LIVE MATCH, naturalny zegar meczowy 1s, wykres (% impulsów + BPM), Strefa Napięcia, AI, kody QR i narzędzie +200 kibiców.
         </p>
       </div>
-      <span class="btn" style="justify-content:center; border-color:var(--red-500);">Otwórz ekran /live →</span>
+      <span class="btn" style="justify-content:center; border-color:var(--red-500);" data-i18n="portalCard3Btn">Otwórz ekran /live →</span>
     </a>
   </main>
 

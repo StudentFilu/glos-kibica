@@ -10,7 +10,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="flag-bar"></span>
-      <span>POWIEDZ TRENEROWI I ZESPOŁOWI • TĘTNO MECZU</span>
+      <span data-i18n="liveBrand">POWIEDZ TRENEROWI I ZESPOŁOWI • TĘTNO MECZU</span>
     </div>
     <div class="nav-chips">
       <div class="match-status-strip">
@@ -23,6 +23,11 @@
       </div>
       <a href="/stadion" class="nav-chip" target="_blank">/stadion</a>
       <a href="/kanapa" class="nav-chip" target="_blank">/kanapa</a>
+      <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Wybór języka / Language">
+        <button type="button" class="lang-btn active" data-lang="pl" id="btnLangPl" aria-pressed="true">PL</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button type="button" class="lang-btn" data-lang="en" id="btnLangEn" aria-pressed="false">EN</button>
+      </div>
     </div>
   </header>
 
@@ -30,9 +35,9 @@
     <!-- Match Mode Switcher Bar (Always Visible) -->
     <section class="mode-bar" aria-label="Przełącznik trybu meczu">
       <div class="mode-switch-left">
-        <span class="demo-label" style="margin:0;">Tryb meczu</span>
+        <span class="demo-label" style="margin:0;" data-i18n="liveMatchModeLabel">Tryb meczu</span>
         <div class="mode-segmented" role="group" aria-label="Wybór trybu DEMO lub LIVE MATCH">
-          <button type="button" class="mode-switch-btn active-demo" id="btnModeDemo">🧪 TRYB DEMO</button>
+          <button type="button" class="mode-switch-btn active-demo" id="btnModeDemo" data-i18n="liveBtnModeDemo">🧪 TRYB DEMO</button>
           <button type="button" class="mode-switch-btn" id="btnModeLive">🔴 LIVE MATCH</button>
         </div>
         <span class="mode-hint" id="modeHintText">
@@ -41,8 +46,8 @@
       </div>
 
       <div class="demo-group">
-        <button type="button" class="btn" id="btnRefreshAi">↻ Komentarz AI</button>
-        <button type="button" class="btn" id="btnOpenAiConfig">⚙ API AI</button>
+        <button type="button" class="btn" id="btnRefreshAi" data-i18n="liveBtnRefreshAi">↻ Komentarz AI</button>
+        <button type="button" class="btn" id="btnOpenAiConfig" data-i18n="liveBtnAiConfig">⚙ API AI</button>
       </div>
     </section>
 
@@ -50,7 +55,7 @@
     <section class="teams-admin-bar" id="matchTeamsBar" aria-label="Wybór grających drużyn (DEMO i LIVE MATCH)">
       <div class="teams-admin-top">
         <div class="demo-group">
-          <span class="teams-admin-badge">Drużyny meczu • DEMO &amp; LIVE</span>
+          <span class="teams-admin-badge" data-i18n="liveTeamsBadge">Drużyny meczu • DEMO &amp; LIVE</span>
           <div class="demo-group" id="teamPresetsGroup">
             <button type="button" class="pill-btn team-preset-btn" data-preset-home="Polska" data-preset-away="Szwecja">🇵🇱 Polska vs 🇸🇪 Szwecja</button>
             <button type="button" class="pill-btn team-preset-btn" data-preset-home="Polska" data-preset-away="Niemcy">🇵🇱 Polska vs 🇩🇪 Niemcy</button>
@@ -60,7 +65,7 @@
         </div>
         <label class="toggle-switch" style="font-size:0.8rem;">
           <input type="checkbox" id="chkResetOnTeamChange" />
-          <span>Wyzeruj wynik (0:0) i liczniki przy zmianie drużyn</span>
+          <span data-i18n="liveResetOnTeamChange">Wyzeruj wynik (0:0) i liczniki przy zmianie drużyn</span>
         </label>
       </div>
 
@@ -70,7 +75,7 @@
         <span style="font-weight:900; color:var(--text-muted);">vs</span>
         <select id="adminAwayTeam" class="admin-select" aria-label="Drużyna gości"></select>
         <input type="text" id="adminAwayCustom" class="admin-custom-input" placeholder="Wpisz nazwę gości" hidden aria-label="Własna nazwa drużyny gości" />
-        <button type="button" class="btn btn-white" id="btnApplyTeams">Ustaw drużyny</button>
+        <button type="button" class="btn btn-white" id="btnApplyTeams" data-i18n="liveApplyTeams">Ustaw drużyny</button>
       </div>
     </section>
 
@@ -78,11 +83,11 @@
     <section class="admin-customize-grid" id="adminCustomizePanel" aria-label="Edycja przycisków sygnału i składów zawodników">
       <div class="admin-customize-card">
         <div class="teams-admin-top">
-          <span class="teams-admin-badge">Przyciski taktyki i nastawienie (DEMO &amp; LIVE)</span>
+          <span class="teams-admin-badge" data-i18n="liveButtonsBadge">Przyciski taktyki i nastawienie (DEMO &amp; LIVE)</span>
           <div class="demo-group">
-            <button type="button" class="btn btn-white" id="btnSaveButtons">✓ Zastosuj przyciski</button>
-            <button type="button" class="btn" id="btnResetButtons">Domyślne</button>
-            <button type="button" class="btn btn-red" id="btnResetAttitude">↺ Resetuj nastawienie</button>
+            <button type="button" class="btn btn-white" id="btnSaveButtons" data-i18n="liveSaveButtons">✓ Zastosuj przyciski</button>
+            <button type="button" class="btn" id="btnResetButtons" data-i18n="liveResetButtons">Domyślne</button>
+            <button type="button" class="btn btn-red" id="btnResetAttitude" data-i18n="liveResetAttitude">↺ Resetuj nastawienie</button>
           </div>
         </div>
         <div class="customize-fields">
@@ -96,7 +101,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <label class="toggle-switch" style="font-size:0.78rem;">
             <input type="checkbox" id="chkResetAttitudeClearSubs" />
-            <span>Przy resecie wyczyść też typy zmian zawodników</span>
+            <span data-i18n="liveClearSubsOnReset">Przy resecie wyczyść też typy zmian zawodników</span>
           </label>
           <span class="support-summary-meta tabular" id="adminAttitudeStatus"></span>
         </div>
@@ -104,30 +109,30 @@
 
       <div class="admin-customize-card">
         <div class="teams-admin-top">
-          <span class="teams-admin-badge">Wyjściowa 11 + Ławka &amp; Zmiana na boisku</span>
+          <span class="teams-admin-badge" data-i18n="liveRostersBadge">Wyjściowa 11 + Ławka &amp; Zmiana na boisku</span>
           <div class="demo-group">
             <select id="rosterEditSide" class="admin-select" aria-label="Drużyna do edycji składu">
               <option value="home">Gospodarze</option>
               <option value="away">Goście</option>
             </select>
-            <button type="button" class="btn btn-white" id="btnSaveRosters">Zapisz skład</button>
+            <button type="button" class="btn btn-white" id="btnSaveRosters" data-i18n="liveSaveRosters">Zapisz skład</button>
           </div>
         </div>
         <div class="customize-roster-fields">
           <label class="field-label">
-            <span id="lblRosterStarting">Wyjściowa 11 (numer. nazwisko, po przecinku)</span>
+            <span id="lblRosterStarting" data-i18n="liveRosterStarting">Wyjściowa 11 (numer. nazwisko, po przecinku)</span>
             <input type="text" id="rosterStartingInput" class="text-input" placeholder="1. Wojciech Szczęsny, 9. Robert Lewandowski, ..." />
           </label>
           <label class="field-label">
-            <span id="lblRosterBench">Ławka rezerwowych (numer. nazwisko, po przecinku)</span>
+            <span id="lblRosterBench" data-i18n="liveRosterBench">Ławka rezerwowych (numer. nazwisko, po przecinku)</span>
             <input type="text" id="rosterBenchInput" class="text-input" placeholder="12. Łukasz Skorupski, 23. Krzysztof Piątek, ..." />
           </label>
           <div class="admin-pitch-sub-row">
-            <span class="demo-label" style="margin:0;">Zmiana na boisku:</span>
+            <span class="demo-label" style="margin:0;" data-i18n="livePitchSubLabel">Zmiana na boisku:</span>
             <select id="subConfirmOut" class="admin-select" aria-label="Zawodnik schodzący"></select>
             <span style="font-weight:900; color:var(--text-muted);">→</span>
             <select id="subConfirmIn" class="admin-select" aria-label="Zawodnik wchodzący z ławki"></select>
-            <button type="button" class="btn btn-emerald" id="btnConfirmPitchSub">🔁 Zatwierdź zmianę</button>
+            <button type="button" class="btn btn-emerald" id="btnConfirmPitchSub" data-i18n="liveConfirmPitchSub">🔁 Zatwierdź zmianę</button>
           </div>
         </div>
       </div>
@@ -137,33 +142,33 @@
     <section class="demo-panel-wrap" id="demoControlsPanel" aria-label="Narzędzia trybu DEMO">
       <div class="demo-bar">
         <div class="demo-group">
-          <span class="demo-tool-badge">NARZĘDZIE TRYBU DEMO</span>
-          <span class="demo-label">Skoki do momentów</span>
-          <button type="button" class="btn active-moment" data-moment="28">[DEMO] 28' Rzut wolny</button>
-          <button type="button" class="btn" data-moment="45">[DEMO] 45' Przerwa</button>
-          <button type="button" class="btn" data-moment="84">[DEMO] 84' Końcówka</button>
+          <span class="demo-tool-badge" data-i18n="liveDemoToolBadge">NARZĘDZIE TRYBU DEMO</span>
+          <span class="demo-label" data-i18n="liveDemoJumps">Skoki do momentów</span>
+          <button type="button" class="btn active-moment" data-moment="28" data-i18n="liveDemoM28">[DEMO] 28' Rzut wolny</button>
+          <button type="button" class="btn" data-moment="45" data-i18n="liveDemoM45">[DEMO] 45' Przerwa</button>
+          <button type="button" class="btn" data-moment="84" data-i18n="liveDemoM84">[DEMO] 84' Końcówka</button>
         </div>
 
         <div class="demo-group">
-          <button type="button" class="btn btn-red" id="btnSurge200">[DEMO] ⚡ +200 kibiców</button>
-          <button type="button" class="btn" id="btnResetMoment">[DEMO] ↺ Reset z tłumem</button>
+          <button type="button" class="btn btn-red" id="btnSurge200" data-i18n="liveDemoSurge">[DEMO] ⚡ +200 kibiców</button>
+          <button type="button" class="btn" id="btnResetMoment" data-i18n="liveDemoReset">[DEMO] ↺ Reset z tłumem</button>
         </div>
       </div>
 
       <div class="admin-test-bar" aria-label="Narzędzia DEMO - ręczny wynik i czas">
         <div class="demo-group">
-          <span class="admin-test-badge">DEMO • Ręczny wynik i czas</span>
+          <span class="admin-test-badge" data-i18n="liveDemoManualBadge">DEMO • Ręczny wynik i czas</span>
           <div class="admin-match-inputs">
-            <span class="demo-label" style="margin:0;">Wynik:</span>
+            <span class="demo-label" style="margin:0;" data-i18n="liveScoreLabel">Wynik:</span>
             <input type="number" id="adminHomeScore" class="admin-score-input tabular" min="0" max="99" value="1" aria-label="Bramki gospodarzy" />
             <span style="font-weight:900; color:var(--text-muted);">:</span>
             <input type="number" id="adminAwayScore" class="admin-score-input tabular" min="0" max="99" value="1" aria-label="Bramki gości" />
-            <button type="button" class="btn btn-white" id="btnAdminApplyMatch">Ustaw wynik</button>
+            <button type="button" class="btn btn-white" id="btnAdminApplyMatch" data-i18n="liveApplyScore">Ustaw wynik</button>
           </div>
         </div>
 
         <div class="admin-match-inputs">
-          <span class="demo-label" style="margin:0;">Czas:</span>
+          <span class="demo-label" style="margin:0;" data-i18n="liveClockLabel">Czas:</span>
           <input type="number" id="demoClockMin" class="admin-score-input tabular" min="0" max="150" value="28" aria-label="Minuta gry" />
           <span style="font-weight:900; color:var(--text-muted);">:</span>
           <input type="number" id="demoClockSec" class="admin-score-input tabular" min="0" max="59" value="0" aria-label="Sekunda gry" />
@@ -173,7 +178,7 @@
             <option value="PAUSED|2">2. połowa (Pauza)</option>
             <option value="FINISHED|2">Zakończony</option>
           </select>
-          <button type="button" class="btn" id="btnDemoSetTime">Ustaw czas</button>
+          <button type="button" class="btn" id="btnDemoSetTime" data-i18n="liveSetTime">Ustaw czas</button>
         </div>
       </div>
     </section>
@@ -181,22 +186,22 @@
     <!-- LIVE_MATCH Control Panel (Visible only in LIVE_MATCH mode) -->
     <section class="live-match-bar" id="liveMatchControlsPanel" aria-label="Panel sterowania zegarem LIVE MATCH" hidden>
       <div class="demo-group">
-        <span class="live-match-badge">LIVE MATCH • ZEGAR MECZOWY</span>
+        <span class="live-match-badge" data-i18n="liveClockBadge">LIVE MATCH • ZEGAR MECZOWY</span>
         <span class="live-clock-readout tabular" id="liveControlClock">00:00</span>
         <span class="clock-state-tag" id="liveControlStatus">NA ŻYWO • 1. POŁOWA</span>
       </div>
 
       <div class="demo-group">
-        <button type="button" class="btn btn-emerald" id="btnClockStart">▶ Start / Wznów</button>
-        <button type="button" class="btn" id="btnClockPause">⏸ Pauza</button>
-        <button type="button" class="btn" id="btnClockHalftime">☕ Przerwa</button>
-        <button type="button" class="btn" id="btnClockSecondHalf">▶ 2. połowa</button>
-        <button type="button" class="btn" id="btnClockFinish">🏁 Zakończ mecz</button>
-        <button type="button" class="btn" id="btnLiveClearCounters">↺ Wyzeruj liczniki</button>
+        <button type="button" class="btn btn-emerald" id="btnClockStart" data-i18n="liveClockStart">▶ Start / Wznów</button>
+        <button type="button" class="btn" id="btnClockPause" data-i18n="liveClockPause">⏸ Pauza</button>
+        <button type="button" class="btn" id="btnClockHalftime" data-i18n="liveClockHalftime">☕ Przerwa</button>
+        <button type="button" class="btn" id="btnClockSecondHalf" data-i18n="liveClockSecondHalf">▶ 2. połowa</button>
+        <button type="button" class="btn" id="btnClockFinish" data-i18n="liveClockFinish">🏁 Zakończ mecz</button>
+        <button type="button" class="btn" id="btnLiveClearCounters" data-i18n="liveClearCounters">↺ Wyzeruj liczniki</button>
       </div>
 
       <div class="live-feed-note">
-        <span>🚫 Symulacja tłumu zablokowana. Zliczane są wyłącznie realne sygnały z <code>/stadion</code>, <code>/kanapa</code> oraz feed <code>POST /api/match-feed</code>.</span>
+        <span data-i18n="liveFeedNote">🚫 Symulacja tłumu zablokowana. Zliczane są wyłącznie realne sygnały z /stadion, /kanapa oraz feed POST /api/match-feed.</span>
         <span id="liveFeedSourceBadge" class="tabular">Źródło wyniku: live-match</span>
       </div>
     </section>
@@ -207,7 +212,7 @@
         <div class="hero-minute tabular" id="liveMinute">28'</div>
         <div>
           <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
-            <span class="channel-tag" style="color:#ff8596;">Powiedz trenerowi i zespołowi</span>
+            <span class="channel-tag" style="color:#ff8596;" data-i18n="mainTitle">Powiedz trenerowi i zespołowi</span>
             <span class="scoreboard-pill tabular" id="liveScoreboard">
               <span id="liveHomeFlag">🇵🇱</span>
               <span id="liveHomeTeam">Polska</span>
@@ -223,11 +228,11 @@
 
       <div class="hero-counters">
         <div class="counter-box">
-          <div class="counter-label">Wysłane sygnały</div>
+          <div class="counter-label" data-i18n="liveSignalsSent">Wysłane sygnały</div>
           <div class="counter-value tabular" id="liveTotalVotes">0</div>
         </div>
         <div class="counter-box" id="liveSurgeCounterBox">
-          <div class="counter-label">Fale tłumu (DEMO)</div>
+          <div class="counter-label" data-i18n="liveSurgesLabel">Fale tłumu (DEMO)</div>
           <div class="counter-value tabular" id="liveSurgeCount">0</div>
         </div>
       </div>
@@ -235,7 +240,7 @@
 
     <!-- Team Signal Synthesis Banner -->
     <section class="signal-banner" aria-live="polite">
-      <span class="signal-banner-tag">📣 SYGNAŁ DLA ZESPOŁU</span>
+      <span class="signal-banner-tag" data-i18n="liveSignalTag">📣 SYGNAŁ DLA ZESPOŁU</span>
       <span class="signal-banner-text tabular" id="liveSignalHeadline">
         Trybuny mówią zespołowi: PEŁNA NA PRZÓD (74%, 128 BPM) • Kanapa mówi zespołowi: AUTOBUS (58%, 94 BPM)
       </span>
@@ -244,7 +249,7 @@
     <!-- Support Split Summary Banner (Home vs Away) -->
     <section class="support-summary-card" id="liveSupportCard" aria-label="Podział wsparcia kibiców">
       <div class="support-summary-head">
-        <span class="demo-label" style="margin:0;">🏟️🛋️ Podział wsparcia (kibice gospodarzy vs gości)</span>
+        <span class="demo-label" style="margin:0;" data-i18n="liveSupportHead">🏟️🛋️ Podział wsparcia (kibice gospodarzy vs gości)</span>
       </div>
       <div class="support-summary-row tabular">
         <div class="support-side support-side-home">
@@ -265,24 +270,24 @@
     <!-- Substitution Leaders Card -->
     <section class="support-summary-card" id="liveSubCard" aria-label="Najpopularniejsze propozycje zmian zawodników">
       <div class="support-summary-head">
-        <span class="demo-label" style="margin:0;">🔁 Propozycje zmian kibiców (Schodzi → Wchodzi z ławki)</span>
+        <span class="demo-label" style="margin:0;" data-i18n="liveSubHead">🔁 Propozycje zmian kibiców (Schodzi → Wchodzi z ławki)</span>
         <span class="support-summary-meta tabular" id="liveSubTotal">0 propozycji</span>
       </div>
       <div class="sub-leaders-grid">
         <div class="sub-leader-col">
-          <span class="sub-col-label" style="color:#ff8596;">🏟️ Trybuny — top pary (OUT → IN):</span>
+          <span class="sub-col-label" style="color:#ff8596;" data-i18n="liveSubStadionPairs">🏟️ Trybuny — top pary (OUT → IN):</span>
           <div class="breakdown-list" id="liveSubStadion"></div>
-          <span class="sub-col-label" style="margin-top:4px;">Najczęściej do zejścia (Trybuny):</span>
+          <span class="sub-col-label" style="margin-top:4px;" data-i18n="liveSubStadionOut">Najczęściej do zejścia (Trybuny):</span>
           <div class="breakdown-list" id="liveSubOutStadion"></div>
-          <span class="sub-col-label" style="margin-top:4px;">Najczęściej z ławki (Trybuny):</span>
+          <span class="sub-col-label" style="margin-top:4px;" data-i18n="liveSubStadionIn">Najczęściej z ławki (Trybuny):</span>
           <div class="breakdown-list" id="liveSubInStadion"></div>
         </div>
         <div class="sub-leader-col">
-          <span class="sub-col-label">🛋️ Kanapa — top pary (OUT → IN):</span>
+          <span class="sub-col-label" data-i18n="liveSubKanapaPairs">🛋️ Kanapa — top pary (OUT → IN):</span>
           <div class="breakdown-list" id="liveSubKanapa"></div>
-          <span class="sub-col-label" style="margin-top:4px;">Najczęściej do zejścia (Kanapa):</span>
+          <span class="sub-col-label" style="margin-top:4px;" data-i18n="liveSubKanapaOut">Najczęściej do zejścia (Kanapa):</span>
           <div class="breakdown-list" id="liveSubOutKanapa"></div>
-          <span class="sub-col-label" style="margin-top:4px;">Najczęściej z ławki (Kanapa):</span>
+          <span class="sub-col-label" style="margin-top:4px;" data-i18n="liveSubKanapaIn">Najczęściej z ławki (Kanapa):</span>
           <div class="breakdown-list" id="liveSubInKanapa"></div>
         </div>
       </div>
@@ -316,7 +321,7 @@
           <!-- TRYBUNY -->
           <article class="team-panel team-stadion">
             <div class="team-head">
-              <span class="team-name">🏟️ Trybuny mówią zespołowi</span>
+              <span class="team-name" data-i18n="liveStandsSay">🏟️ Trybuny mówią zespołowi</span>
               <span class="team-votes tabular" id="stadionVotes">0 sygnałów</span>
             </div>
             <div class="bpm-hero-row">
@@ -333,14 +338,14 @@
                 <div class="split-fill-b" id="stadionBarB" style="width: 0%;"></div>
               </div>
             </div>
-            <div class="sub-col-label" style="margin-top: 2px;">Trybuny / sektory na stadionie:</div>
+            <div class="sub-col-label" style="margin-top: 2px;" data-i18n="liveStandsBreakdown">Trybuny / sektory na stadionie:</div>
             <div class="breakdown-list" id="stadionSectors"></div>
           </article>
 
           <!-- KANAPA -->
           <article class="team-panel team-kanapa">
             <div class="team-head">
-              <span class="team-name">🛋️ Kanapa mówi zespołowi</span>
+              <span class="team-name" data-i18n="liveCouchSay">🛋️ Kanapa mówi zespołowi</span>
               <span class="team-votes tabular" id="kanapaVotes">0 sygnałów</span>
             </div>
             <div class="bpm-hero-row">
@@ -357,9 +362,9 @@
                 <div class="split-fill-b" id="kanapaBarB" style="width: 0%;"></div>
               </div>
             </div>
-            <div class="sub-col-label" style="margin-top: 2px;">Miejsca kibicowania (kanapa):</div>
+            <div class="sub-col-label" style="margin-top: 2px;" data-i18n="liveCouchPlacesBreakdown">Miejsca kibicowania (kanapa):</div>
             <div class="breakdown-list" id="kanapaPlaces"></div>
-            <div class="sub-col-label" style="margin-top: 2px;">Miasta kibiców (gospodarze i goście):</div>
+            <div class="sub-col-label" style="margin-top: 2px;" data-i18n="liveCitiesBreakdown">Miasta kibiców (gospodarze i goście):</div>
             <div class="breakdown-list" id="kanapaCities"></div>
           </article>
         </div>
@@ -368,18 +373,18 @@
         <article class="card chart-card">
           <div class="chart-head">
             <div>
-              <div class="section-label" style="margin-bottom: 4px;">Wykres na żywo: Sygnał „PEŁNA NA PRZÓD” (%) &amp; średnie BPM</div>
+              <div class="section-label" style="margin-bottom: 4px;" data-i18n="liveChartTitle">Wykres na żywo: Sygnał „PEŁNA NA PRZÓD” (%) &amp; średnie BPM</div>
               <div class="chart-legend">
-                <span class="legend-item"><span class="legend-swatch" style="background:#ef233c;"></span> Trybuny % (PEŁNA NA PRZÓD)</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#f8fafc;"></span> Kanapa % (PEŁNA NA PRZÓD)</span>
-                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #fb7185;"></span> Trybuny BPM</span>
-                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #94a3b8;"></span> Kanapa BPM</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#ef233c;"></span> <span data-i18n="liveLegStandsPct">Trybuny %</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#f8fafc;"></span> <span data-i18n="liveLegCouchPct">Kanapa %</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #fb7185;"></span> <span data-i18n="liveLegStandsBpm">Trybuny BPM</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #94a3b8;"></span> <span data-i18n="liveLegCouchBpm">Kanapa BPM</span></span>
               </div>
             </div>
             <div class="nav-chips">
-              <button type="button" class="nav-chip active" data-chart-mode="both">Razem</button>
-              <button type="button" class="nav-chip" data-chart-mode="votes">Tylko % sygnałów</button>
-              <button type="button" class="nav-chip" data-chart-mode="bpm">Tylko BPM</button>
+              <button type="button" class="nav-chip active" data-chart-mode="both" data-i18n="liveChartBoth">Razem</button>
+              <button type="button" class="nav-chip" data-chart-mode="votes" data-i18n="liveChartVotes">Tylko % sygnałów</button>
+              <button type="button" class="nav-chip" data-chart-mode="bpm" data-i18n="liveChartBpm">Tylko BPM</button>
             </div>
           </div>
           <div class="chart-canvas-wrap">
@@ -393,46 +398,46 @@
         <!-- Natural Sponsor Placement -->
         <article class="card sponsor-card">
           <div class="sponsor-eyebrow">
-            <span>⚡ STREFA NAPIĘCIA</span>
-            <span class="sponsor-badge">MIEJSCE SPONSOROWANE • PARTNER TRANSMISJI</span>
+            <span data-i18n="liveTensionTitle">⚡ STREFA NAPIĘCIA</span>
+            <span class="sponsor-badge" data-i18n="liveSponsorBadge">MIEJSCE SPONSOROWANE • PARTNER TRANSMISJI</span>
           </div>
           <div class="tension-row">
             <div>
               <div class="tension-score tabular" id="tensionIndex">72</div>
               <div class="tension-level" id="tensionLevel">WYSOKIE NAPIĘCIE</div>
             </div>
-            <div style="text-align:right; font-size:0.78rem; color:var(--text-muted);">
-              Indeks emocji<br />Trybuny vs Kanapa (0–99)
+            <div style="text-align:right; font-size:0.78rem; color:var(--text-muted);" data-i18n="liveTensionSub">
+              Indeks emocji — Trybuny vs Kanapa (0–99)
             </div>
           </div>
           <div class="tension-meter">
             <div class="tension-fill" id="tensionFill" style="width: 72%;"></div>
           </div>
           <div class="tension-metrics tabular">
-            <div>Puls: <strong id="tensionDelta">+25 BPM</strong></div>
-            <div>Rozbieżność: <strong id="tensionDiv">20 pp</strong></div>
+            <div><span data-i18n="livePulseLbl">Puls:</span> <strong id="tensionDelta">+25 BPM</strong></div>
+            <div><span data-i18n="liveDivLbl">Rozbieżność:</span> <strong id="tensionDiv">20 pp</strong></div>
           </div>
         </article>
 
         <!-- AI One-Sentence Summary for Team & Coach -->
         <article class="card ai-card">
           <div class="section-label" style="margin-bottom: 2px;">
-            <span>🎙️ Komentarz AI dla sztabu (1 zdanie)</span>
+            <span data-i18n="liveAiTitle">🎙️ Komentarz AI dla sztabu (1 zdanie)</span>
           </div>
           <p class="ai-quote" id="aiCommentaryText">
             Trener i zespół słyszą w 28' wyraźny dwugłos: trybuny przy 126 BPM naciskają na „PEŁNA NA PRZÓD”, gdy kanapa podpowiada „AUTOBUS”.
           </p>
           <div class="ai-footer">
             <span id="aiSourceBadge">Tryb lokalny • Gotowy na API</span>
-            <span>Co słyszy dziś drużyna</span>
+            <span data-i18n="liveAiFooter">Co słyszy dziś drużyna</span>
           </div>
         </article>
 
         <!-- Automatic QR Codes for Hackathon Participants -->
         <article class="card">
           <div class="section-label">
-            <span>📱 Wyślij sygnał telefonem (Kody QR)</span>
-            <span>Bez instalacji</span>
+            <span data-i18n="liveQrTitle">📱 Wyślij sygnał telefonem (Kody QR)</span>
+            <span data-i18n="liveQrSub">Bez instalacji</span>
           </div>
           <div class="qr-grid">
             <div class="qr-item">
@@ -452,7 +457,7 @@
           </div>
           <div class="base-url-row">
             <input type="text" id="qrBaseInput" class="text-input" placeholder="http://192.168.x.x:8080" />
-            <button type="button" class="btn" id="qrApplyBtn">Aktualizuj QR</button>
+            <button type="button" class="btn" id="qrApplyBtn" data-i18n="liveQrApply">Aktualizuj QR</button>
           </div>
         </article>
       </div>
@@ -462,8 +467,8 @@
     <section class="card admin-stats-section" id="adminMatchStatsSection" aria-label="Statystyki meczu i zaangażowania kibiców">
       <div class="teams-admin-top" style="margin-bottom: 12px;">
         <div class="demo-group">
-          <span class="teams-admin-badge">📊 STATYSTYKI MECZU I ZAANGAŻOWANIA KIBICÓW</span>
-          <span class="mode-hint" id="adminStatsModeHint">LIVE_MATCH: ręczna korekta admina • DEMO: automatyczna symulacja</span>
+          <span class="teams-admin-badge" data-i18n="liveStatsSectionBadge">📊 STATYSTYKI MECZU I ZAANGAŻOWANIA KIBICÓW</span>
+          <span class="mode-hint" id="adminStatsModeHint" data-i18n="liveStatsModeHint">LIVE_MATCH: ręczna korekta admina • DEMO: automatyczna symulacja</span>
         </div>
         <span class="support-summary-meta tabular" id="adminStatsStatus"></span>
       </div>
@@ -471,22 +476,22 @@
       <!-- Engagement KPI Strip -->
       <div class="admin-kpi-grid" id="adminEngagementKpis">
         <div class="admin-kpi-box">
-          <div class="admin-kpi-label">Aktywni kibice / sygnały</div>
+          <div class="admin-kpi-label" data-i18n="liveKpiFans">Aktywni kibice / sygnały</div>
           <div class="admin-kpi-val tabular" id="statTotalFans">0</div>
           <div class="admin-kpi-sub tabular" id="statChannelSplit">Trybuny: 0 • Kanapa: 0</div>
         </div>
         <div class="admin-kpi-box">
-          <div class="admin-kpi-label">Wspierane drużyny</div>
+          <div class="admin-kpi-label" data-i18n="liveKpiSupport">Wspierane drużyny</div>
           <div class="admin-kpi-val tabular" id="statTeamSupport">0 vs 0</div>
           <div class="admin-kpi-sub tabular" id="statTeamSupportPct">0% vs 0%</div>
         </div>
         <div class="admin-kpi-box">
-          <div class="admin-kpi-label">Rozkład impulsów taktycznych</div>
+          <div class="admin-kpi-label" data-i18n="liveKpiTactical">Rozkład impulsów taktycznych</div>
           <div class="admin-kpi-val tabular" id="statTacticalSplit">0% / 0%</div>
           <div class="admin-kpi-sub tabular" id="statTacticalNames">PEŁNA NA PRZÓD vs AUTOBUS</div>
         </div>
         <div class="admin-kpi-box">
-          <div class="admin-kpi-label">Tętno (średnie / szczyt)</div>
+          <div class="admin-kpi-label" data-i18n="liveKpiBpm">Tętno (średnie / szczyt)</div>
           <div class="admin-kpi-val tabular" id="statAvgPeakBpm">0 / 0 BPM</div>
           <div class="admin-kpi-sub tabular" id="statTopLocations">Trybuna: — • Miasto: —</div>
         </div>
@@ -496,50 +501,50 @@
         <!-- Left: Live Match Stats Bars + Admin Quick Correction -->
         <div class="admin-stats-panel">
           <div class="section-label" style="margin-bottom: 8px;">
-            <span>Statystyki boiskowe meczu (na żywo)</span>
+            <span data-i18n="livePitchStatsHead">Statystyki boiskowe meczu (na żywo)</span>
             <span id="liveMatchStatsBadge">Tryb DEMO</span>
           </div>
           <div class="fan-stat-bars" id="liveMatchStatsBars"></div>
 
           <div class="admin-stats-editor" id="adminStatsEditor">
             <div class="section-label" style="margin-bottom: 8px;">
-              <span>Szybka korekta statystyk przez admina</span>
-              <button type="button" class="btn btn-white" id="btnSaveMatchStats">✓ Zapisz statystyki</button>
+              <span data-i18n="liveStatsEditorHead">Szybka korekta statystyk przez admina</span>
+              <button type="button" class="btn btn-white" id="btnSaveMatchStats" data-i18n="liveSaveStats">✓ Zapisz statystyki</button>
             </div>
             <div class="admin-stat-edit-grid">
               <div class="admin-stat-edit-head">
                 <span id="lblStatHomeTeam">🇵🇱 Polska</span>
-                <span>Statystyka</span>
+                <span data-i18n="liveStatCol">Statystyka</span>
                 <span id="lblStatAwayTeam">🇳🇱 Holandia</span>
               </div>
               <div class="admin-stat-edit-row">
                 <input type="number" id="statHomePossession" class="admin-score-input tabular" min="0" max="100" value="53" aria-label="Posiadanie piłki gospodarzy %" />
-                <span>Posiadanie (%)</span>
+                <span data-i18n="liveStatPos">Posiadanie (%)</span>
                 <input type="number" id="statAwayPossession" class="admin-score-input tabular" min="0" max="100" value="47" aria-label="Posiadanie piłki gości %" />
               </div>
               <div class="admin-stat-edit-row">
                 <input type="number" id="statHomeShots" class="admin-score-input tabular" min="0" max="99" value="7" aria-label="Strzały gospodarzy" />
-                <span>Strzały ogółem</span>
+                <span data-i18n="liveStatShots">Strzały ogółem</span>
                 <input type="number" id="statAwayShots" class="admin-score-input tabular" min="0" max="99" value="6" aria-label="Strzały gości" />
               </div>
               <div class="admin-stat-edit-row">
                 <input type="number" id="statHomeShotsOnTarget" class="admin-score-input tabular" min="0" max="99" value="3" aria-label="Strzały celne gospodarzy" />
-                <span>Strzały celne</span>
+                <span data-i18n="liveStatSot">Strzały celne</span>
                 <input type="number" id="statAwayShotsOnTarget" class="admin-score-input tabular" min="0" max="99" value="2" aria-label="Strzały celne gości" />
               </div>
               <div class="admin-stat-edit-row">
                 <input type="number" id="statHomeCorners" class="admin-score-input tabular" min="0" max="99" value="4" aria-label="Rzuty rożne gospodarzy" />
-                <span>Rzuty rożne</span>
+                <span data-i18n="liveStatCorners">Rzuty rożne</span>
                 <input type="number" id="statAwayCorners" class="admin-score-input tabular" min="0" max="99" value="3" aria-label="Rzuty rożne gości" />
               </div>
               <div class="admin-stat-edit-row">
                 <input type="number" id="statHomeYellow" class="admin-score-input tabular" min="0" max="15" value="1" aria-label="Żółte kartki gospodarzy" />
-                <span>🟨 Żółte kartki</span>
+                <span data-i18n="liveStatYc">🟨 Żółte kartki</span>
                 <input type="number" id="statAwayYellow" class="admin-score-input tabular" min="0" max="15" value="1" aria-label="Żółte kartki gości" />
               </div>
               <div class="admin-stat-edit-row">
                 <input type="number" id="statHomeRed" class="admin-score-input tabular" min="0" max="15" value="0" aria-label="Czerwone kartki gospodarzy" />
-                <span>🟥 Czerwone kartki</span>
+                <span data-i18n="liveStatRc">🟥 Czerwone kartki</span>
                 <input type="number" id="statAwayRed" class="admin-score-input tabular" min="0" max="15" value="0" aria-label="Czerwone kartki gości" />
               </div>
             </div>
@@ -549,20 +554,20 @@
         <!-- Right: Peak Emotions + Key Moments / Replays Feed & Quick Logger -->
         <div class="admin-stats-panel">
           <div class="section-label" style="margin-bottom: 8px;">
-            <span>🔥 Momenty szczytowych emocji (BPM)</span>
+            <span data-i18n="livePeakEmotionsHead">🔥 Momenty szczytowych emocji (BPM)</span>
             <span class="tabular" id="livePeakEmotionsCount">0 szczytów</span>
           </div>
           <div class="breakdown-list" id="livePeakEmotions" style="margin-bottom: 14px;"></div>
 
           <div class="section-label" style="margin-bottom: 8px;">
-            <span>🎬 Oś kluczowych momentów i powtórek (widoczna dla kibiców)</span>
+            <span data-i18n="liveMomentsHead">🎬 Oś kluczowych momentów i powtórek (widoczna dla kibiców)</span>
             <span class="tabular" id="liveKeyMomentsCount">0 momentów</span>
           </div>
           <div class="moments-timeline admin-moments-list" id="liveKeyMomentsList" style="margin-bottom: 12px;"></div>
 
           <div class="admin-quick-moment-box" id="adminQuickMomentForm">
             <div class="section-label" style="margin-bottom: 6px;">
-              <span>Dodaj kluczowy moment / powtórkę na oś czasu</span>
+              <span data-i18n="liveAddMomentHead">Dodaj kluczowy moment / powtórkę na oś czasu</span>
             </div>
             <div class="admin-moment-inputs">
               <select id="kmType" class="admin-select" aria-label="Typ momentu">
@@ -580,7 +585,7 @@
               </select>
               <input type="text" id="kmTitle" class="text-input" placeholder="Tytuł akcji (np. Strzał w słupek!)" aria-label="Tytuł momentu" />
               <input type="text" id="kmDesc" class="text-input" placeholder="Krótki opis sytuacji (opcjonalnie)" aria-label="Opis momentu" />
-              <button type="button" class="btn btn-red" id="btnAddKeyMoment">➕ Dodaj moment</button>
+              <button type="button" class="btn btn-red" id="btnAddKeyMoment" data-i18n="liveAddMomentBtn">➕ Dodaj moment</button>
             </div>
           </div>
         </div>

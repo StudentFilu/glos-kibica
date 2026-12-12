@@ -363,9 +363,10 @@ def create_handler(ctx: AppContext):
                             try:
                                 msg = json.loads(payload.decode("utf-8"))
                                 if isinstance(msg, dict) and msg.get("type") == "vote":
+                                    raw_taps = msg.get("taps", 1)
                                     snap, _ = ctx.engine.submit_vote(
                                         channel=str(msg.get("channel", "")),
-                                        choice=str(msg.get("choice", "")),
+                                        choice=str(msg.get("choice") or msg.get("signal") or ""),
                                         bpm=msg.get("bpm"),
                                         sector=msg.get("sector"),
                                         stand=msg.get("stand"),
@@ -377,9 +378,38 @@ def create_handler(ctx: AppContext):
                                         sub_player_out=msg.get("sub_player_out"),
                                         sub_player_in=msg.get("sub_player_in"),
                                         voter_id=msg.get("voter_id"),
+                                        fan_id=msg.get("fan_id"),
+                                        taps=int(raw_taps) if raw_taps is not None else 1,
                                         moment_id=msg.get("moment_id"),
                                     )
                                     if snap["total_votes"] % 5 == 0:
+                                        ctx.refresh_ai_commentary()
+                                elif isinstance(msg, dict) and msg.get("type") == "tap_batch":
+                                    snap, vid, tap_meta = ctx.engine.submit_tap_batch(
+                                        channel=str(msg.get("channel", "")),
+                                        choice=msg.get("choice"),
+                                        signal=msg.get("signal"),
+                                        taps=int(msg.get("taps", 1) or 1),
+                                        fan_id=msg.get("fan_id"),
+                                        voter_id=msg.get("voter_id"),
+                                        bpm=msg.get("bpm"),
+                                        sector=msg.get("sector"),
+                                        stand=msg.get("stand"),
+                                        zone=msg.get("zone"),
+                                        fan_zone=msg.get("fan_zone"),
+                                        city=msg.get("city"),
+                                        place=msg.get("place"),
+                                        supported_team=msg.get("supported_team"),
+                                        sub_player_out=msg.get("sub_player_out"),
+                                        sub_player_in=msg.get("sub_player_in"),
+                                        moment_id=msg.get("moment_id"),
+                                    )
+                                    ack = json.dumps(
+                                        {"type": "tap_ack", "fan_id": vid, "tap_result": tap_meta},
+                                        ensure_ascii=False,
+                                    ).encode("utf-8")
+                                    self.connection.sendall(ws_encode_frame(0x1, ack))
+                                    if snap["total_votes"] > 0 and snap["total_votes"] % 5 == 0:
                                         ctx.refresh_ai_commentary()
                                 elif isinstance(msg, dict) and msg.get("type") == "pulse":
                                     vid = str(msg.get("voter_id", "")).strip()
@@ -530,9 +560,10 @@ def create_handler(ctx: AppContext):
 
             if path == "/api/vote":
                 try:
+                    raw_taps = body.get("taps", 1)
                     snap, voter_id = ctx.engine.submit_vote(
                         channel=str(body.get("channel", "")),
-                        choice=str(body.get("choice", "")),
+                        choice=str(body.get("choice") or body.get("signal") or ""),
                         bpm=body.get("bpm"),
                         sector=body.get("sector"),
                         stand=body.get("stand"),
@@ -544,14 +575,49 @@ def create_handler(ctx: AppContext):
                         sub_player_out=body.get("sub_player_out"),
                         sub_player_in=body.get("sub_player_in"),
                         voter_id=body.get("voter_id"),
+                        fan_id=body.get("fan_id"),
+                        taps=int(raw_taps) if raw_taps is not None else 1,
                         moment_id=body.get("moment_id"),
                     )
-                except ValueError as exc:
+                except (ValueError, TypeError) as exc:
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                     return
                 if snap["total_votes"] % 5 == 0:
                     snap = ctx.refresh_ai_commentary()
                 snap["voter_id"] = voter_id
+                snap["fan_id"] = voter_id
+                self._send_json(HTTPStatus.OK, snap)
+                return
+
+            if path == "/api/tap-batch":
+                try:
+                    snap, fan_id, tap_meta = ctx.engine.submit_tap_batch(
+                        channel=str(body.get("channel", "")),
+                        choice=body.get("choice"),
+                        signal=body.get("signal"),
+                        taps=int(body.get("taps", 1) or 1),
+                        fan_id=body.get("fan_id"),
+                        voter_id=body.get("voter_id"),
+                        bpm=body.get("bpm"),
+                        sector=body.get("sector"),
+                        stand=body.get("stand"),
+                        zone=body.get("zone"),
+                        fan_zone=body.get("fan_zone"),
+                        city=body.get("city"),
+                        place=body.get("place"),
+                        supported_team=body.get("supported_team"),
+                        sub_player_out=body.get("sub_player_out"),
+                        sub_player_in=body.get("sub_player_in"),
+                        moment_id=body.get("moment_id"),
+                    )
+                except (ValueError, TypeError) as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                    return
+                if snap["total_votes"] > 0 and snap["total_votes"] % 5 == 0:
+                    snap = ctx.refresh_ai_commentary()
+                snap["voter_id"] = fan_id
+                snap["fan_id"] = fan_id
+                snap["tap_result"] = tap_meta
                 self._send_json(HTTPStatus.OK, snap)
                 return
 

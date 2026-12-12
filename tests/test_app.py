@@ -739,6 +739,129 @@ class TestMatchEngineAndAI(unittest.TestCase):
         finally:
             engine.stop()
 
+    def test_unique_votes_vs_taps_and_antibot_rate_limit(self) -> None:
+        fake_now = [2000.0]
+        engine = MatchEngine(seed_on_init=False, time_fn=lambda: fake_now[0])
+        try:
+            snap0 = engine.get_snapshot()
+            self.assertEqual(snap0["unique_votes"], 0)
+            self.assertEqual(snap0["stadion"]["pct_a"], 0.0)
+            self.assertEqual(snap0["stadion"]["pct_b"], 0.0)
+            self.assertEqual(snap0["tap_stats"]["total_taps"], 0)
+
+            # 1) Jeden kibic wysyła 25 tapnięć w jednej sekundzie (seria auto-clickera):
+            # - unique_votes = 1 (100% na A),
+            # - filtr anty-botowy przycina do maks. 10 tapnięć/s (15 odrzuconych).
+            snap1, fan1, meta1 = engine.submit_tap_batch(
+                channel="stadion",
+                signal="A",
+                taps=25,
+                fan_id="fan-rapid-1",
+                supported_team="home",
+                stand="Trybuna Północna",
+                bpm=134,
+            )
+            self.assertEqual(fan1, "fan-rapid-1")
+            self.assertEqual(meta1["requested_taps"], 25)
+            self.assertEqual(meta1["accepted_taps"], 10)
+            self.assertEqual(meta1["dropped_taps"], 15)
+            self.assertTrue(meta1["rate_limited"])
+            self.assertEqual(meta1["fan_total_taps"], 10)
+            self.assertEqual(snap1["unique_votes"], 1)
+            self.assertEqual(snap1["stadion"]["votes"], 1)
+            self.assertEqual(snap1["stadion"]["unique_votes"], 1)
+            self.assertEqual(snap1["stadion"]["pct_a"], 100.0)
+            self.assertEqual(snap1["stadion"]["pct_b"], 0.0)
+            self.assertEqual(snap1["stadion"]["tap_count"], 10)
+            self.assertEqual(snap1["tap_stats"]["total_taps"], 10)
+            self.assertEqual(snap1["tap_stats"]["taps_a"], 10)
+            self.assertEqual(snap1["tap_stats"]["taps_b"], 0)
+
+            # 2) Kolejne tapnięcia tego samego fan_id w tej samej sekundzie (t+0.3s) są całkowicie odrzucane
+            fake_now[0] = 2000.3
+            snap2, _, meta2 = engine.submit_tap_batch(
+                channel="stadion",
+                signal="A",
+                taps=8,
+                fan_id="fan-rapid-1",
+            )
+            self.assertEqual(meta2["accepted_taps"], 0)
+            self.assertEqual(meta2["dropped_taps"], 8)
+            self.assertTrue(meta2["rate_limited"])
+            self.assertEqual(snap2["unique_votes"], 1)
+            self.assertEqual(snap2["tap_stats"]["total_taps"], 10)
+
+            # 3) Po upływie >1s (t+1.1s) ten sam fan_id może znów tapować (6 tapnięć na A), nadal unique_votes = 1
+            fake_now[0] = 2001.1
+            snap3, _, meta3 = engine.submit_tap_batch(
+                channel="stadion",
+                signal="A",
+                taps=6,
+                fan_id="fan-rapid-1",
+            )
+            self.assertEqual(meta3["accepted_taps"], 6)
+            self.assertEqual(meta3["dropped_taps"], 0)
+            self.assertFalse(meta3["rate_limited"])
+            self.assertEqual(meta3["fan_total_taps"], 16)
+            self.assertEqual(snap3["unique_votes"], 1)
+            self.assertEqual(snap3["tap_stats"]["total_taps"], 16)
+            self.assertEqual(snap3["tap_stats"]["taps_a"], 16)
+
+            # 4) Zmiana wyboru przez tego samego fan_id (z A na B) przenosi jego 1 głos bez dublowania
+            fake_now[0] = 2002.2
+            snap4, _, meta4 = engine.submit_tap_batch(
+                channel="stadion",
+                signal="B",
+                taps=4,
+                fan_id="fan-rapid-1",
+            )
+            self.assertEqual(meta4["accepted_taps"], 4)
+            self.assertEqual(snap4["unique_votes"], 1)
+            self.assertEqual(snap4["stadion"]["count_a"], 0)
+            self.assertEqual(snap4["stadion"]["count_b"], 1)
+            self.assertEqual(snap4["stadion"]["pct_a"], 0.0)
+            self.assertEqual(snap4["stadion"]["pct_b"], 100.0)
+            self.assertEqual(snap4["tap_stats"]["total_taps"], 20)
+            self.assertEqual(snap4["tap_stats"]["taps_a"], 16)
+            self.assertEqual(snap4["tap_stats"]["taps_b"], 4)
+
+            # 5) Drugi kibic na /kanapa wspiera gości i klika 5 razy na A:
+            # Procenty decyzyjne zależą WYŁĄCZNIE od unique_votes (1 osoba A vs 1 osoba B -> 50% / 50%),
+            # mimo że tapnięcia są 21 vs 4!
+            snap5, _, meta5 = engine.submit_tap_batch(
+                channel="kanapa",
+                signal="A",
+                taps=5,
+                fan_id="fan-couch-2",
+                supported_team="away",
+                city="Amsterdam",
+                place="bar",
+                bpm=108,
+            )
+            self.assertEqual(meta5["accepted_taps"], 5)
+            self.assertEqual(snap5["unique_votes"], 2)
+            self.assertEqual(snap5["engagement_stats"]["unique_votes"], 2)
+            self.assertEqual(snap5["engagement_stats"]["unique_count_a"], 1)
+            self.assertEqual(snap5["engagement_stats"]["unique_count_b"], 1)
+            self.assertEqual(snap5["engagement_stats"]["overall_pct_a"], 50.0)
+            self.assertEqual(snap5["engagement_stats"]["overall_pct_b"], 50.0)
+            self.assertEqual(snap5["tap_stats"]["total_taps"], 25)
+            self.assertEqual(snap5["tap_stats"]["stadion"]["total_taps"], 20)
+            self.assertEqual(snap5["tap_stats"]["kanapa"]["total_taps"], 5)
+            self.assertEqual(snap5["tap_stats"]["by_team"]["home"]["total_taps"], 20)
+            self.assertEqual(snap5["tap_stats"]["by_team"]["away"]["total_taps"], 5)
+            self.assertGreater(snap5["tap_stats"]["taps_per_sec"], 0.0)
+            self.assertEqual(snap5["tap_stats"]["taps_per_min"], 25)
+
+            # 6) Reset nastawienia zeruje zarówno głosy indywidualne, jak i tapnięcia
+            snap_reset = engine.reset_attitude()
+            self.assertEqual(snap_reset["unique_votes"], 0)
+            self.assertEqual(snap_reset["tap_stats"]["total_taps"], 0)
+            self.assertEqual(snap_reset["engagement_stats"]["overall_pct_a"], 0.0)
+            self.assertEqual(snap_reset["engagement_stats"]["overall_pct_b"], 0.0)
+        finally:
+            engine.stop()
+
 
 class _FakeSocket:
     def __init__(self, raw_request: bytes) -> None:
@@ -1402,7 +1525,7 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         self.assertLess(stadion_content.index('id="stadionStandBox"'), stadion_content.index('id="fanStep2Content"'))
         self.assertEqual(stadion_content.count('id="lblSectorTitle"'), 1)
         # Centrum meczu (statystyki + powtórki) na /stadion
-        for hub_id in ("fanMatchHubCard", "tabFanStats", "tabFanReplays", "fanStatsPane", "fanReplaysPane", "fanMomentsTimeline", "fanReplayStage"):
+        for hub_id in ("fanMatchHubCard", "tabFanStats", "tabFanReplays", "fanStatsPane", "fanReplaysPane", "fanMomentsTimeline", "fanReplayStage", "userTapCounterBox", "userTapCount"):
             self.assertIn(hub_id, stadion_content)
 
         kanapa_content = (static_dir / "kanapa.html").read_text(encoding="utf-8")
@@ -1436,7 +1559,7 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         self.assertIn("kanapaProfileSummaryBar", kanapa_content)
         self.assertIn('value="__custom__"', kanapa_content)
         self.assertIn("Amsterdam", kanapa_content)
-        for hub_id in ("fanMatchHubCard", "tabFanStats", "tabFanReplays", "fanStatsPane", "fanReplaysPane", "fanMomentsTimeline", "fanReplayStage", "fanHubDelayBadge"):
+        for hub_id in ("fanMatchHubCard", "tabFanStats", "tabFanReplays", "fanStatsPane", "fanReplaysPane", "fanMomentsTimeline", "fanReplayStage", "fanHubDelayBadge", "userTapCounterBox", "userTapCount"):
             self.assertIn(hub_id, kanapa_content)
         # Ścisła kolejność na /kanapa:
         # 1) synchronizacja czasu TV -> 2) wybór drużyny + miejsce kibicowania + miasto -> 3) opcje sygnału, zmian, statystyk i powtórek
@@ -1496,6 +1619,21 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
             "livePeakEmotions",
             "liveKeyMomentsList",
             "btnAddKeyMoment",
+            "liveTotalTaps",
+            "stadionTaps",
+            "kanapaTaps",
+            "adminVotesVsTapsGrid",
+            "adminUniqueVotesCard",
+            "adminTapEnergyCard",
+            "statUniqueTotal",
+            "statUniqueSplit",
+            "statUniqueChannels",
+            "statUniqueTeams",
+            "statTapTotal",
+            "statTapRate",
+            "statTapSplit",
+            "statTapChannels",
+            "statTapTeams",
         ):
             self.assertIn(admin_stat_id, live_content)
         app_js = (static_dir / "app.js").read_text(encoding="utf-8")
@@ -1520,6 +1658,86 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         self.assertIn("PAGE_I18N", app_js)
         self.assertIn("FAN_EXTRA_I18N", app_js)
         self.assertNotIn("location.reload", app_js)
+        # Szybkie tapowanie w stylu TikTok Live + batching 350 ms przez WebSocket
+        self.assertIn("const TAP_BATCH_MS = 350;", app_js)
+        self.assertIn('type: "tap_batch"', app_js)
+        self.assertIn("handleImpulseTap", app_js)
+        self.assertIn("spawnTapSpark", app_js)
+        self.assertIn("flushTapBatch", app_js)
+        self.assertIn("/api/tap-batch", app_js)
+
+    def test_http_tap_batch_endpoint_and_rate_limit(self) -> None:
+        s_mode, _, _ = self._dispatch(
+            "POST",
+            "/api/match/mode",
+            {
+                "mode": "LIVE_MATCH",
+                "reset_counters": True,
+                "reset_score": True,
+                "home_team": "Polska",
+                "away_team": "Holandia",
+            },
+        )
+        self.assertEqual(s_mode, 200)
+
+        # Jeden fan wysyła serię 18 tapnięć przez POST /api/tap-batch -> 1 głos indywidualny, maks. 10 tapnięć/s
+        s_tap, _, b_tap = self._dispatch(
+            "POST",
+            "/api/tap-batch",
+            {
+                "channel": "stadion",
+                "signal": "A",
+                "taps": 18,
+                "fan_id": "http-fan-1",
+                "supported_team": "home",
+                "stand": "Trybuna Północna",
+                "bpm": 140,
+            },
+        )
+        self.assertEqual(s_tap, 200)
+        j_tap = json.loads(b_tap)
+        self.assertEqual(j_tap["fan_id"], "http-fan-1")
+        self.assertEqual(j_tap["unique_votes"], 1)
+        self.assertEqual(j_tap["tap_result"]["accepted_taps"], 10)
+        self.assertEqual(j_tap["tap_result"]["dropped_taps"], 8)
+        self.assertTrue(j_tap["tap_result"]["rate_limited"])
+        self.assertEqual(j_tap["tap_stats"]["total_taps"], 10)
+        self.assertEqual(j_tap["tap_stats"]["stadion"]["total_taps"], 10)
+        self.assertEqual(j_tap["engagement_stats"]["unique_votes"], 1)
+        self.assertEqual(j_tap["engagement_stats"]["total_taps"], 10)
+
+        # Drugi kibic na /kanapa klika 3 razy na B -> 50% / 50% z unique_votes, 10 vs 3 tapnięć
+        s_tap2, _, b_tap2 = self._dispatch(
+            "POST",
+            "/api/tap-batch",
+            {
+                "channel": "kanapa",
+                "signal": "B",
+                "taps": 3,
+                "fan_id": "http-fan-2",
+                "supported_team": "away",
+                "city": "Rotterdam",
+                "place": "dom",
+                "bpm": 96,
+            },
+        )
+        self.assertEqual(s_tap2, 200)
+        j_tap2 = json.loads(b_tap2)
+        self.assertEqual(j_tap2["unique_votes"], 2)
+        self.assertEqual(j_tap2["engagement_stats"]["overall_pct_a"], 50.0)
+        self.assertEqual(j_tap2["engagement_stats"]["overall_pct_b"], 50.0)
+        self.assertEqual(j_tap2["tap_stats"]["total_taps"], 13)
+        self.assertEqual(j_tap2["tap_stats"]["stadion"]["total_taps"], 10)
+        self.assertEqual(j_tap2["tap_stats"]["kanapa"]["total_taps"], 3)
+        self.assertEqual(j_tap2["tap_stats"]["by_team"]["home"]["total_taps"], 10)
+        self.assertEqual(j_tap2["tap_stats"]["by_team"]["away"]["total_taps"], 3)
+
+        # GET /api/state zwraca spójne rozdzielone metryki dla panelu admina (/live)
+        s_state, _, b_state = self._dispatch("GET", "/api/state")
+        self.assertEqual(s_state, 200)
+        j_state = json.loads(b_state)
+        self.assertEqual(j_state["unique_votes"], 2)
+        self.assertEqual(j_state["tap_stats"]["total_taps"], 13)
 
     def test_manual_language_override_priority_and_persistence(self) -> None:
         # Weryfikacja logiki resolveTeamLanguage / setManualUiLang bezpośrednio na kodzie static/app.js

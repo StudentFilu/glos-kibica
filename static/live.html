@@ -228,8 +228,12 @@
 
       <div class="hero-counters">
         <div class="counter-box">
-          <div class="counter-label" data-i18n="liveSignalsSent">Wysłane sygnały</div>
+          <div class="counter-label" data-i18n="liveSignalsSent">Głosy indywidualne</div>
           <div class="counter-value tabular" id="liveTotalVotes">0</div>
+        </div>
+        <div class="counter-box counter-box-taps">
+          <div class="counter-label" data-i18n="liveTapsEnergyLabel">Tapnięcia (Energia)</div>
+          <div class="counter-value tabular" id="liveTotalTaps">0</div>
         </div>
         <div class="counter-box" id="liveSurgeCounterBox">
           <div class="counter-label" data-i18n="liveSurgesLabel">Fale tłumu (DEMO)</div>
@@ -322,7 +326,10 @@
           <article class="team-panel team-stadion">
             <div class="team-head">
               <span class="team-name" data-i18n="liveStandsSay">🏟️ Trybuny mówią zespołowi</span>
-              <span class="team-votes tabular" id="stadionVotes">0 sygnałów</span>
+              <span class="team-head-metrics tabular">
+                <span class="team-votes" id="stadionVotes">0 głosów</span>
+                <span class="team-taps-chip" id="stadionTaps">🔥 0 tap.</span>
+              </span>
             </div>
             <div class="bpm-hero-row">
               <div class="bpm-big tabular" id="stadionAvgBpm">0<small>BPM</small></div>
@@ -346,7 +353,10 @@
           <article class="team-panel team-kanapa">
             <div class="team-head">
               <span class="team-name" data-i18n="liveCouchSay">🛋️ Kanapa mówi zespołowi</span>
-              <span class="team-votes tabular" id="kanapaVotes">0 sygnałów</span>
+              <span class="team-head-metrics tabular">
+                <span class="team-votes" id="kanapaVotes">0 głosów</span>
+                <span class="team-taps-chip" id="kanapaTaps">🔥 0 tap.</span>
+              </span>
             </div>
             <div class="bpm-hero-row">
               <div class="bpm-big tabular" id="kanapaAvgBpm">0<small>BPM</small></div>
@@ -495,6 +505,62 @@
           <div class="admin-kpi-val tabular" id="statAvgPeakBpm">0 / 0 BPM</div>
           <div class="admin-kpi-sub tabular" id="statTopLocations">Trybuna: — • Miasto: —</div>
         </div>
+      </div>
+
+      <!-- Separated Dimensions: Unique Individual Votes (1 fan = 1 vote) vs Tap Energy -->
+      <div class="admin-votes-vs-taps-grid" id="adminVotesVsTapsGrid" aria-label="Głosy indywidualne a tapnięcia i energia dopingu">
+        <!-- Dimension 1: Unique Votes -->
+        <article class="metric-dimension-card metric-card-unique" id="adminUniqueVotesCard">
+          <div class="metric-dim-head">
+            <div>
+              <div class="metric-dim-title" data-i18n="liveUniqueCardTitle">👤 Głosy indywidualne (unikalni kibice)</div>
+              <div class="metric-dim-subtitle" data-i18n="liveUniqueCardSub">1 osoba (fan_id) = 1 głos decyzyjny • podstawa wszystkich procentów %</div>
+            </div>
+            <div class="metric-dim-total tabular" id="statUniqueTotal">0</div>
+          </div>
+          <div class="metric-rows-list tabular">
+            <div class="metric-row">
+              <span class="metric-row-lbl" data-i18n="liveMetricOptions">Opcje taktyczne (%):</span>
+              <strong class="metric-row-val" id="statUniqueSplit">0 (0%) vs 0 (0%)</strong>
+            </div>
+            <div class="metric-row">
+              <span class="metric-row-lbl" data-i18n="liveMetricZones">Trybuny vs Kanapa:</span>
+              <strong class="metric-row-val" id="statUniqueChannels">🏟️ 0 • 🛋️ 0</strong>
+            </div>
+            <div class="metric-row">
+              <span class="metric-row-lbl" data-i18n="liveMetricTeams">Drużyny (Gosp. vs Goście):</span>
+              <strong class="metric-row-val" id="statUniqueTeams">0 vs 0</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- Dimension 2: Tap Energy -->
+        <article class="metric-dimension-card metric-card-taps" id="adminTapEnergyCard">
+          <div class="metric-dim-head">
+            <div>
+              <div class="metric-dim-title" data-i18n="liveTapsCardTitle">🔥 Tapnięcia / Energia dopingu</div>
+              <div class="metric-dim-subtitle" data-i18n="liveTapsCardSub">Intensywność reakcji tłumu • filtr anty-botowy maks. 10 tap/s na kibica</div>
+            </div>
+            <div class="metric-dim-total-wrap tabular">
+              <div class="metric-dim-total metric-total-taps" id="statTapTotal">0</div>
+              <div class="metric-dim-rate" id="statTapRate">0.0/s • 0/min</div>
+            </div>
+          </div>
+          <div class="metric-rows-list tabular">
+            <div class="metric-row">
+              <span class="metric-row-lbl" data-i18n="liveMetricImpulses">Impulsy (tapnięcia):</span>
+              <strong class="metric-row-val" id="statTapSplit">0 vs 0</strong>
+            </div>
+            <div class="metric-row">
+              <span class="metric-row-lbl" data-i18n="liveMetricZones">Trybuny vs Kanapa:</span>
+              <strong class="metric-row-val" id="statTapChannels">🏟️ 0 • 🛋️ 0</strong>
+            </div>
+            <div class="metric-row">
+              <span class="metric-row-lbl" data-i18n="liveMetricTeams">Drużyny (Gosp. vs Goście):</span>
+              <strong class="metric-row-val" id="statTapTeams">0 vs 0</strong>
+            </div>
+          </div>
+        </article>
       </div>
 
       <div class="admin-stats-columns">

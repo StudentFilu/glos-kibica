@@ -212,6 +212,9 @@
       replayScoreLbl: "Wynik",
       replayPeakLbl: "Szczyt",
       replayZoneLbl: "Strefa",
+      userTapCaption: "Twoje tapnięcia (energia dopingu):",
+      userTapHintStadion: "Tapuj szybko jak na TikTok Live! Twój wybór = 1 głos indywidualny, każde tapnięcie podbija energię trybun.",
+      userTapHintKanapa: "Tapuj szybko jak na TikTok Live! Twój wybór = 1 głos indywidualny, każde tapnięcie podbija energię dopingu.",
     },
     en: {
       brandStadion: "STANDS VOICE",
@@ -237,6 +240,9 @@
       replayScoreLbl: "Score",
       replayPeakLbl: "Peak",
       replayZoneLbl: "Zone",
+      userTapCaption: "Your taps (cheering energy):",
+      userTapHintStadion: "Tap rapidly like TikTok Live! Your pick = 1 individual vote, every tap boosts stadium energy.",
+      userTapHintKanapa: "Tap rapidly like TikTok Live! Your pick = 1 individual vote, every tap boosts cheering energy.",
     },
   };
 
@@ -300,7 +306,8 @@
       liveClockFinish: "🏁 Zakończ mecz",
       liveClearCounters: "↺ Wyzeruj liczniki",
       liveFeedNote: "🚫 Symulacja tłumu zablokowana. Zliczane są wyłącznie realne sygnały z /stadion, /kanapa oraz feed POST /api/match-feed.",
-      liveSignalsSent: "Wysłane sygnały",
+      liveSignalsSent: "Głosy indywidualne",
+      liveTapsEnergyLabel: "Tapnięcia (Energia)",
       liveSurgesLabel: "Fale tłumu (DEMO)",
       liveSignalTag: "📣 SYGNAŁ DLA ZESPOŁU",
       liveSupportHead: "🏟️🛋️ Podział wsparcia (kibice gospodarzy vs gości)",
@@ -354,6 +361,14 @@
       liveMomentsHead: "🎬 Oś kluczowych momentów i powtórek (widoczna dla kibiców)",
       liveAddMomentHead: "Dodaj kluczowy moment / powtórkę na oś czasu",
       liveAddMomentBtn: "➕ Dodaj moment",
+      liveUniqueCardTitle: "👤 Głosy indywidualne (unikalni kibice)",
+      liveUniqueCardSub: "1 osoba (fan_id) = 1 głos decyzyjny • podstawa wszystkich procentów %",
+      liveTapsCardTitle: "🔥 Tapnięcia / Energia dopingu",
+      liveTapsCardSub: "Intensywność reakcji tłumu • filtr anty-botowy maks. 10 tap/s na kibica",
+      liveMetricOptions: "Opcje taktyczne (%):",
+      liveMetricImpulses: "Impulsy (tapnięcia):",
+      liveMetricZones: "Trybuny vs Kanapa:",
+      liveMetricTeams: "Drużyny (Gosp. vs Goście):",
     },
     en: {
       portalBrand: "STANDS VOICE vs COUCH VOICE",
@@ -410,7 +425,8 @@
       liveClockFinish: "🏁 Finish match",
       liveClearCounters: "↺ Clear counters",
       liveFeedNote: "🚫 Crowd simulation locked. Only real signals from /stadion, /kanapa and POST /api/match-feed are counted.",
-      liveSignalsSent: "Signals sent",
+      liveSignalsSent: "Individual votes",
+      liveTapsEnergyLabel: "Taps (Energy)",
       liveSurgesLabel: "Crowd surges (DEMO)",
       liveSignalTag: "📣 TEAM SIGNAL",
       liveSupportHead: "🏟️🛋️ Fan support split (home vs away)",
@@ -464,6 +480,14 @@
       liveMomentsHead: "🎬 Key moments & replays timeline (visible to fans)",
       liveAddMomentHead: "Add key moment / replay to timeline",
       liveAddMomentBtn: "➕ Add moment",
+      liveUniqueCardTitle: "👤 Individual votes (unique fans)",
+      liveUniqueCardSub: "1 fan (fan_id) = 1 decision vote • basis for all % shares",
+      liveTapsCardTitle: "🔥 Taps / Cheering energy",
+      liveTapsCardSub: "Crowd reaction intensity • anti-bot limit max 10 taps/s per fan",
+      liveMetricOptions: "Tactical options (%):",
+      liveMetricImpulses: "Impulses (taps):",
+      liveMetricZones: "Stands vs Couch:",
+      liveMetricTeams: "Teams (Home vs Away):",
     },
   };
 
@@ -1320,6 +1344,13 @@
     let currentBpm = channel === "stadion" ? 124 : 92;
     let autoSimulate = false;
     let pulseTimer = null;
+    const TAP_BATCH_MS = 350;
+    let userTapCount = 0;
+    let pendingTapChoice = null;
+    let pendingTapCount = 0;
+    let tapBatchTimer = null;
+    let tapBumpTimer = null;
+    let lastSeenTotalVotes = 0;
 
     const tvCalibrationCard = document.getElementById("tvCalibrationCard");
     const tvDelaySummaryBar = document.getElementById("tvDelaySummaryBar");
@@ -1384,6 +1415,9 @@
     const btnA = document.getElementById("btnOptA");
     const btnB = document.getElementById("btnOptB");
     const statusBanner = document.getElementById("voteConfirm");
+    const userTapCountEl = document.getElementById("userTapCount");
+    const lblUserTapCaption = document.getElementById("lblUserTapCaption");
+    const lblUserTapHint = document.getElementById("lblUserTapHint");
 
     const bpmToggle = document.getElementById("bpmEnabled");
     const bpmSlider = document.getElementById("bpmSlider");
@@ -1729,6 +1763,11 @@
       setText("lblPreviewTag", dict.previewTag);
       setText("lblTrybunySay", dict.trybunySay);
       setText("lblKanapaSay", dict.kanapaSay);
+      if (lblUserTapCaption) lblUserTapCaption.textContent = extra.userTapCaption;
+      if (lblUserTapHint) {
+        lblUserTapHint.textContent =
+          channel === "stadion" ? extra.userTapHintStadion : extra.userTapHintKanapa;
+      }
 
       updateStepHints(snap, lang);
 
@@ -1860,18 +1899,18 @@
       if (bpmControls) bpmControls.style.opacity = "1";
     }
 
-    async function sendSignal(choice) {
-      selectedChoice = choice;
-      btnA.classList.toggle("selected", choice === "A");
-      btnB.classList.toggle("selected", choice === "B");
+    function buildFanSignalPayload(choice, tapsCount) {
       const payload = {
         channel,
         choice,
+        signal: choice,
+        taps: tapsCount,
         bpm: bpmEnabled ? currentBpm : null,
         supported_team: selectedSupport || "home",
         sub_player_out: selectedSubOut,
         sub_player_in: selectedSubIn,
         voter_id: voterId,
+        fan_id: voterId,
       };
       if (channel === "stadion") {
         payload.sector = selectedSector;
@@ -1884,6 +1923,142 @@
         payload.place = selectedPlace || "dom";
         payload.tv_delay_sec = tvDelaySec;
       }
+      return payload;
+    }
+
+    function updateUserTapCounterUI(bump) {
+      if (!userTapCountEl) return;
+      userTapCountEl.textContent = userTapCount.toLocaleString(currentUiLang === "pl" ? "pl-PL" : "en-US");
+      if (bump) {
+        userTapCountEl.classList.add("tap-bump");
+        if (tapBumpTimer) clearTimeout(tapBumpTimer);
+        tapBumpTimer = setTimeout(() => {
+          userTapCountEl.classList.remove("tap-bump");
+        }, 160);
+      }
+    }
+
+    function spawnTapSpark(choice, btnEl, ev) {
+      const icons = choice === "A"
+        ? ["🔥", "⚡", "⚽", "💥", "❤️", "📣"]
+        : ["🛡️", "⚡", "🧱", "💙", "📣", "✨"];
+      const rect = btnEl ? btnEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 120, height: 60 };
+      const hasCoords = ev && typeof ev.clientX === "number" && (ev.clientX > 0 || ev.clientY > 0);
+      const baseX = hasCoords ? ev.clientX : rect.left + rect.width * (0.3 + Math.random() * 0.4);
+      const baseY = hasCoords ? ev.clientY : rect.top + rect.height * 0.45;
+
+      const count = 2;
+      for (let i = 0; i < count; i += 1) {
+        const spark = document.createElement("span");
+        spark.className = "tap-spark";
+        spark.setAttribute("aria-hidden", "true");
+        if (i === 0) {
+          spark.textContent = icons[Math.floor(Math.random() * icons.length)];
+        } else {
+          spark.innerHTML = `<span class="tap-spark-plus">+1</span>`;
+        }
+        const dx = Math.round((Math.random() - 0.5) * 44);
+        const dx2 = Math.round(dx + (Math.random() - 0.5) * 40);
+        const rot = Math.round((Math.random() - 0.5) * 28);
+        const rot2 = Math.round((Math.random() - 0.5) * 40);
+        spark.style.left = `${Math.round(baseX + (i === 1 ? 18 : 0))}px`;
+        spark.style.top = `${Math.round(baseY - 6)}px`;
+        spark.style.setProperty("--spark-dx", `${dx}px`);
+        spark.style.setProperty("--spark-dx2", `${dx2}px`);
+        spark.style.setProperty("--spark-rot", `${rot}deg`);
+        spark.style.setProperty("--spark-rot2", `${rot2}deg`);
+        document.body.appendChild(spark);
+        setTimeout(() => {
+          spark.remove();
+        }, 900);
+      }
+    }
+
+    function showVoteConfirmBanner(choice) {
+      if (!statusBanner) return;
+      const dict = I18N[currentUiLang] || I18N.pl;
+      const signalName =
+        currentUiLang === "pl" && latestState && latestState.moment
+          ? (choice === "A" ? latestState.moment.option_a.short : latestState.moment.option_b.short)
+          : (choice === "A" ? optATitle.textContent : optBTitle.textContent);
+      statusBanner.textContent = dict.voteSent(signalName);
+      statusBanner.classList.add("visible");
+    }
+
+    async function flushTapBatch() {
+      if (tapBatchTimer) {
+        clearTimeout(tapBatchTimer);
+        tapBatchTimer = null;
+      }
+      if (!pendingTapChoice || pendingTapCount <= 0) return;
+
+      const batchChoice = pendingTapChoice;
+      const batchTaps = pendingTapCount;
+      pendingTapCount = 0;
+
+      const batchPayload = buildFanSignalPayload(batchChoice, batchTaps);
+      const wsPacket = {
+        type: "tap_batch",
+        ...batchPayload,
+      };
+
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.send(JSON.stringify(wsPacket));
+          return;
+        } catch (_) {
+          // Fall back to HTTP POST /api/tap-batch below
+        }
+      }
+
+      try {
+        const snap = await apiPost("/api/tap-batch", batchPayload);
+        let viewSnap = snap;
+        if (channel === "kanapa" && tvDelaySec > 0) {
+          try {
+            viewSnap = await fetch(`/api/state?delay_sec=${encodeURIComponent(tvDelaySec)}`).then((r) => r.json());
+          } catch (_) {
+            viewSnap = latestState || snap;
+          }
+        }
+        latestState = viewSnap;
+        renderFanState(viewSnap);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function handleImpulseTap(choice, btnEl, ev) {
+      selectedChoice = choice;
+      btnA.classList.toggle("selected", choice === "A");
+      btnB.classList.toggle("selected", choice === "B");
+
+      if (btnEl) {
+        btnEl.classList.remove("tap-pop");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("tap-pop");
+      }
+
+      userTapCount += 1;
+      updateUserTapCounterUI(true);
+      spawnTapSpark(choice, btnEl, ev);
+      showVoteConfirmBanner(choice);
+
+      if (pendingTapCount > 0 && pendingTapChoice && pendingTapChoice !== choice) {
+        flushTapBatch();
+      }
+      pendingTapChoice = choice;
+      pendingTapCount += 1;
+      if (!tapBatchTimer) {
+        tapBatchTimer = setTimeout(flushTapBatch, TAP_BATCH_MS);
+      }
+    }
+
+    async function sendSignal(choice, tapsCount = 0) {
+      selectedChoice = choice;
+      btnA.classList.toggle("selected", choice === "A");
+      btnB.classList.toggle("selected", choice === "B");
+      const payload = buildFanSignalPayload(choice, tapsCount);
       try {
         const snap = await apiPost("/api/vote", payload);
         let viewSnap = snap;
@@ -1896,15 +2071,7 @@
         }
         latestState = viewSnap;
         renderFanState(viewSnap);
-        if (statusBanner) {
-          const dict = I18N[currentUiLang] || I18N.pl;
-          const signalName =
-            currentUiLang === "pl" && viewSnap.moment
-              ? (choice === "A" ? viewSnap.moment.option_a.short : viewSnap.moment.option_b.short)
-              : (choice === "A" ? optATitle.textContent : optBTitle.textContent);
-          statusBanner.textContent = dict.voteSent(signalName);
-          statusBanner.classList.add("visible");
-        }
+        showVoteConfirmBanner(choice);
       } catch (err) {
         console.error(err);
       }
@@ -1919,8 +2086,11 @@
       }
     }
 
-    btnA.addEventListener("click", () => sendSignal("A"));
-    btnB.addEventListener("click", () => sendSignal("B"));
+    btnA.addEventListener("click", (ev) => handleImpulseTap("A", btnA, ev));
+    btnB.addEventListener("click", (ev) => handleImpulseTap("B", btnB, ev));
+    window.addEventListener("pagehide", () => {
+      if (pendingTapCount > 0) flushTapBatch();
+    });
 
     document.querySelectorAll("[data-support]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2480,12 +2650,18 @@
       const m = snap.moment;
       const modeChanged = currentMatchMode && currentMatchMode !== snap.match_mode;
       const momentChanged = currentMomentId && currentMomentId !== m.id;
-      if (modeChanged || momentChanged || snap.total_votes === 0) {
+      const countersReset = snap.total_votes === 0 && lastSeenTotalVotes > 0;
+      if (modeChanged || momentChanged || countersReset) {
         selectedChoice = null;
+        userTapCount = 0;
+        pendingTapCount = 0;
+        pendingTapChoice = null;
+        updateUserTapCounterUI(false);
         btnA.classList.remove("selected");
         btnB.classList.remove("selected");
         if (statusBanner) statusBanner.classList.remove("visible");
       }
+      lastSeenTotalVotes = snap.total_votes || 0;
       currentMomentId = m.id;
       currentMatchMode = snap.match_mode;
 
@@ -2577,6 +2753,7 @@
       title: document.getElementById("liveMomentTitle"),
       subtitle: document.getElementById("liveMomentSub"),
       totalVotes: document.getElementById("liveTotalVotes"),
+      totalTaps: document.getElementById("liveTotalTaps"),
       surgeCount: document.getElementById("liveSurgeCount"),
       signalHeadline: document.getElementById("liveSignalHeadline"),
       homeTeam: document.getElementById("liveHomeTeam"),
@@ -2644,6 +2821,7 @@
       stadionBpm: document.getElementById("stadionAvgBpm"),
       stadionPeak: document.getElementById("stadionPeakBpm"),
       stadionVotes: document.getElementById("stadionVotes"),
+      stadionTaps: document.getElementById("stadionTaps"),
       stadionOptALabel: document.getElementById("stadionOptALabel"),
       stadionOptBLabel: document.getElementById("stadionOptBLabel"),
       stadionBarA: document.getElementById("stadionBarA"),
@@ -2654,6 +2832,7 @@
       kanapaPlaceSplit: document.getElementById("kanapaPlaceSplit"),
       kanapaPlaces: document.getElementById("kanapaPlaces"),
       kanapaVotes: document.getElementById("kanapaVotes"),
+      kanapaTaps: document.getElementById("kanapaTaps"),
       kanapaOptALabel: document.getElementById("kanapaOptALabel"),
       kanapaOptBLabel: document.getElementById("kanapaOptBLabel"),
       kanapaBarA: document.getElementById("kanapaBarA"),
@@ -2729,6 +2908,15 @@
       statTacticalNames: document.getElementById("statTacticalNames"),
       statAvgPeakBpm: document.getElementById("statAvgPeakBpm"),
       statTopLocations: document.getElementById("statTopLocations"),
+      statUniqueTotal: document.getElementById("statUniqueTotal"),
+      statUniqueSplit: document.getElementById("statUniqueSplit"),
+      statUniqueChannels: document.getElementById("statUniqueChannels"),
+      statUniqueTeams: document.getElementById("statUniqueTeams"),
+      statTapTotal: document.getElementById("statTapTotal"),
+      statTapRate: document.getElementById("statTapRate"),
+      statTapSplit: document.getElementById("statTapSplit"),
+      statTapChannels: document.getElementById("statTapChannels"),
+      statTapTeams: document.getElementById("statTapTeams"),
       liveMatchStatsBadge: document.getElementById("liveMatchStatsBadge"),
       liveMatchStatsBars: document.getElementById("liveMatchStatsBars"),
       lblStatHomeTeam: document.getElementById("lblStatHomeTeam"),
@@ -3011,7 +3199,21 @@
         el.title.textContent = m.title;
         el.subtitle.textContent = m.subtitle;
       }
-      el.totalVotes.textContent = snap.total_votes.toLocaleString(isEn ? "en-US" : "pl-PL");
+      const numLocale = isEn ? "en-US" : "pl-PL";
+      const tapStats = snap.tap_stats || {
+        total_taps: 0,
+        taps_a: 0,
+        taps_b: 0,
+        taps_per_sec: 0,
+        taps_per_min: 0,
+        stadion: { total_taps: 0, taps_a: 0, taps_b: 0 },
+        kanapa: { total_taps: 0, taps_a: 0, taps_b: 0 },
+        by_team: { home: { total_taps: 0 }, away: { total_taps: 0 } },
+      };
+      el.totalVotes.textContent = (snap.unique_votes ?? snap.total_votes ?? 0).toLocaleString(numLocale);
+      if (el.totalTaps) {
+        el.totalTaps.textContent = (tapStats.total_taps || 0).toLocaleString(numLocale);
+      }
       el.surgeCount.textContent = String(snap.surge_count || 0);
 
       if (snap.match_info) {
@@ -3229,8 +3431,13 @@
       el.stadionBpm.innerHTML = `${s.avg_bpm}<small>BPM</small>`;
       el.stadionPeak.textContent = isEn ? `Peak: ${s.peak_bpm} BPM` : `Szczyt: ${s.peak_bpm} BPM`;
       el.stadionVotes.textContent = isEn
-        ? `${s.votes.toLocaleString("en-US")} signals`
-        : `${s.votes.toLocaleString("pl-PL")} sygnałów`;
+        ? `${s.votes.toLocaleString("en-US")} votes`
+        : `${s.votes.toLocaleString("pl-PL")} głosów`;
+      if (el.stadionTaps) {
+        el.stadionTaps.textContent = isEn
+          ? `🔥 ${(s.tap_count ?? tapStats.stadion?.total_taps ?? 0).toLocaleString("en-US")} taps`
+          : `🔥 ${(s.tap_count ?? tapStats.stadion?.total_taps ?? 0).toLocaleString("pl-PL")} tap.`;
+      }
       el.stadionOptALabel.textContent = `${optAShort}: ${s.pct_a}%`;
       el.stadionOptBLabel.textContent = `${optBShort}: ${s.pct_b}%`;
       el.stadionBarA.style.width = `${s.pct_a}%`;
@@ -3264,8 +3471,13 @@
         ? `Home: ${domBpm} • Pub: ${barBpm} • Fan zone: ${strefaBpm} BPM`
         : `Dom: ${domBpm} • Pub: ${barBpm} • Strefa: ${strefaBpm} BPM`;
       el.kanapaVotes.textContent = isEn
-        ? `${k.votes.toLocaleString("en-US")} signals`
-        : `${k.votes.toLocaleString("pl-PL")} sygnałów`;
+        ? `${k.votes.toLocaleString("en-US")} votes`
+        : `${k.votes.toLocaleString("pl-PL")} głosów`;
+      if (el.kanapaTaps) {
+        el.kanapaTaps.textContent = isEn
+          ? `🔥 ${(k.tap_count ?? tapStats.kanapa?.total_taps ?? 0).toLocaleString("en-US")} taps`
+          : `🔥 ${(k.tap_count ?? tapStats.kanapa?.total_taps ?? 0).toLocaleString("pl-PL")} tap.`;
+      }
       el.kanapaOptALabel.textContent = `${optAShort}: ${k.pct_a}%`;
       el.kanapaOptBLabel.textContent = `${optBShort}: ${k.pct_b}%`;
       el.kanapaBarA.style.width = `${k.pct_a}%`;
@@ -3354,6 +3566,55 @@
       }
       if (el.statAvgPeakBpm) {
         el.statAvgPeakBpm.textContent = `${eng.avg_bpm_overall ?? 0} / ${eng.peak_bpm_overall ?? 0} BPM`;
+      }
+      // Separated Dimensions: Unique Individual Votes vs Tap Energy
+      const hFlag = snap.match_info?.home_flag || "⚽";
+      const aFlag = snap.match_info?.away_flag || "⚽";
+      const hTeamLbl = snap.match_info?.home_team || (isEn ? "Home" : "Gospodarze");
+      const aTeamLbl = snap.match_info?.away_team || (isEn ? "Away" : "Goście");
+      const uniqTotal = eng.unique_votes ?? snap.unique_votes ?? snap.total_votes ?? 0;
+      const uniqA = eng.unique_count_a ?? ((s.count_a || 0) + (k.count_a || 0));
+      const uniqB = eng.unique_count_b ?? ((s.count_b || 0) + (k.count_b || 0));
+      const uniqPctA = eng.overall_pct_a ?? 0;
+      const uniqPctB = eng.overall_pct_b ?? 0;
+
+      if (el.statUniqueTotal) {
+        el.statUniqueTotal.textContent = uniqTotal.toLocaleString(numLocale);
+      }
+      if (el.statUniqueSplit) {
+        el.statUniqueSplit.textContent = `${optAShort}: ${uniqA.toLocaleString(numLocale)} (${uniqPctA}%) • ${optBShort}: ${uniqB.toLocaleString(numLocale)} (${uniqPctB}%)`;
+      }
+      if (el.statUniqueChannels) {
+        el.statUniqueChannels.textContent = isEn
+          ? `🏟️ Stands: ${(s.votes || 0).toLocaleString(numLocale)} • 🛋️ Couch: ${(k.votes || 0).toLocaleString(numLocale)}`
+          : `🏟️ Trybuny: ${(s.votes || 0).toLocaleString(numLocale)} • 🛋️ Kanapa: ${(k.votes || 0).toLocaleString(numLocale)}`;
+      }
+      if (el.statUniqueTeams) {
+        el.statUniqueTeams.textContent = `${hFlag} ${hTeamLbl}: ${(supAll.home?.votes || 0).toLocaleString(numLocale)} • ${aFlag} ${aTeamLbl}: ${(supAll.away?.votes || 0).toLocaleString(numLocale)}`;
+      }
+
+      if (el.statTapTotal) {
+        el.statTapTotal.textContent = (tapStats.total_taps || 0).toLocaleString(numLocale);
+      }
+      if (el.statTapRate) {
+        const tps = Number(tapStats.taps_per_sec || 0).toFixed(1);
+        const tpm = Number(tapStats.taps_per_min || 0).toLocaleString(numLocale);
+        el.statTapRate.textContent = `${tps}/s • ${tpm}/min`;
+      }
+      if (el.statTapSplit) {
+        el.statTapSplit.textContent = `${optAShort}: ${(tapStats.taps_a || 0).toLocaleString(numLocale)} • ${optBShort}: ${(tapStats.taps_b || 0).toLocaleString(numLocale)}`;
+      }
+      if (el.statTapChannels) {
+        const stadTaps = tapStats.stadion?.total_taps || 0;
+        const kanTaps = tapStats.kanapa?.total_taps || 0;
+        el.statTapChannels.textContent = isEn
+          ? `🏟️ Stands: ${stadTaps.toLocaleString(numLocale)} • 🛋️ Couch: ${kanTaps.toLocaleString(numLocale)}`
+          : `🏟️ Trybuny: ${stadTaps.toLocaleString(numLocale)} • 🛋️ Kanapa: ${kanTaps.toLocaleString(numLocale)}`;
+      }
+      if (el.statTapTeams) {
+        const hTaps = tapStats.by_team?.home?.total_taps || 0;
+        const aTaps = tapStats.by_team?.away?.total_taps || 0;
+        el.statTapTeams.textContent = `${hFlag} ${hTeamLbl}: ${hTaps.toLocaleString(numLocale)} • ${aFlag} ${aTeamLbl}: ${aTaps.toLocaleString(numLocale)}`;
       }
       if (el.statTopLocations) {
         const topS = eng.top_stand ? `${translateStand(eng.top_stand.name, lang)} (${eng.top_stand.votes})` : "—";

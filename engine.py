@@ -568,6 +568,7 @@ MOMENT_ORDER: tuple[str, ...] = ("28", "45", "84")
 VALID_MATCH_MODES: tuple[str, ...] = ("DEMO", "LIVE_MATCH")
 VALID_CLOCK_STATES: tuple[str, ...] = ("RUNNING", "PAUSED", "HALFTIME", "FINISHED")
 SUPPORTED_TEAMS: tuple[str, ...] = ("home", "away")
+MAX_TAPS_PER_SECOND: int = 10
 
 
 @dataclass
@@ -717,6 +718,16 @@ class MatchEngine:
         self._participants: dict[str, dict[str, ParticipantRecord]] = {
             mid: {} for mid in MOMENT_ORDER
         }
+        self._tap_buckets: dict[str, dict[tuple[str, str, str], int]] = {
+            mid: {} for mid in MOMENT_ORDER
+        }
+        self._fan_tap_totals: dict[str, dict[str, int]] = {
+            mid: {} for mid in MOMENT_ORDER
+        }
+        self._tap_events: dict[str, deque[tuple[float, int, str, str, str]]] = {
+            mid: deque() for mid in MOMENT_ORDER
+        }
+        self._fan_tap_window: dict[str, deque[tuple[float, int]]] = {}
         self._sub_votes: dict[str, dict[str, dict[str, Any]]] = {
             mid: {} for mid in MOMENT_ORDER
         }
@@ -755,6 +766,143 @@ class MatchEngine:
             self._key_moments = self._build_demo_key_moments_locked(self._active_moment_id)
             self._seed_peak_emotions_locked()
         self._commit_snapshot_locked(reset_history=True)
+
+    def _clear_taps_locked(self, moment_id: str | None = None) -> None:
+        if moment_id is None:
+            for mid in MOMENT_ORDER:
+                self._tap_buckets[mid].clear()
+                self._fan_tap_totals[mid].clear()
+                self._tap_events[mid].clear()
+            self._fan_tap_window.clear()
+        else:
+            self._tap_buckets[moment_id].clear()
+            self._fan_tap_totals[moment_id].clear()
+            self._tap_events[moment_id].clear()
+            self._fan_tap_window.clear()
+
+    def _apply_tap_rate_limit_locked(self, fan_id: str, requested_taps: int) -> tuple[int, int]:
+        req = max(0, int(requested_taps))
+        if req <= 0:
+            return 0, 0
+        now = float(self._time_fn())
+        win = self._fan_tap_window.setdefault(fan_id, deque())
+        while win and (now - win[0][0]) >= 1.0:
+            win.popleft()
+        used = sum(cnt for _, cnt in win)
+        allowed = max(0, MAX_TAPS_PER_SECOND - used)
+        accepted = min(req, allowed)
+        dropped = req - accepted
+        if accepted > 0:
+            win.append((now, accepted))
+        return accepted, dropped
+
+    def _record_taps_locked(
+        self,
+        *,
+        moment_id: str,
+        fan_id: str,
+        channel: str,
+        supported_team: str,
+        choice: str,
+        count: int,
+        enforce_limit: bool = True,
+    ) -> tuple[int, int]:
+        if enforce_limit:
+            accepted, dropped = self._apply_tap_rate_limit_locked(fan_id, count)
+        else:
+            accepted, dropped = max(0, int(count)), 0
+        if accepted > 0:
+            key = (channel, supported_team, choice)
+            self._tap_buckets[moment_id][key] = self._tap_buckets[moment_id].get(key, 0) + accepted
+            self._fan_tap_totals[moment_id][fan_id] = self._fan_tap_totals[moment_id].get(fan_id, 0) + accepted
+            now = float(self._time_fn())
+            evq = self._tap_events[moment_id]
+            evq.append((now, accepted, channel, supported_team, choice))
+            while evq and (now - evq[0][0]) > 60.0:
+                evq.popleft()
+        return accepted, dropped
+
+    def _compute_tap_stats_locked(
+        self, moment_id: str, home_team: str, away_team: str
+    ) -> dict[str, Any]:
+        buckets = self._tap_buckets.get(moment_id, {})
+
+        def sum_taps(ch: str | None = None, team: str | None = None, choice: str | None = None) -> int:
+            total = 0
+            for (b_ch, b_team, b_choice), cnt in buckets.items():
+                if ch is not None and b_ch != ch:
+                    continue
+                if team is not None and b_team != team:
+                    continue
+                if choice is not None and b_choice != choice:
+                    continue
+                total += cnt
+            return total
+
+        now = float(self._time_fn())
+        evq = self._tap_events.get(moment_id, deque())
+        while evq and (now - evq[0][0]) > 60.0:
+            evq.popleft()
+
+        def rate_for(ch: str | None = None) -> tuple[float, int]:
+            last_5s = 0
+            last_60s = 0
+            for ts, cnt, e_ch, _e_team, _e_choice in evq:
+                if ch is not None and e_ch != ch:
+                    continue
+                age = now - ts
+                if age <= 60.0:
+                    last_60s += cnt
+                    if age <= 5.0:
+                        last_5s += cnt
+            return round(last_5s / 5.0, 1), last_60s
+
+        all_tps, all_tpm = rate_for(None)
+        stad_tps, stad_tpm = rate_for("stadion")
+        kan_tps, kan_tpm = rate_for("kanapa")
+
+        return {
+            "total_taps": sum_taps(),
+            "taps_a": sum_taps(choice="A"),
+            "taps_b": sum_taps(choice="B"),
+            "taps_per_sec": all_tps,
+            "taps_per_min": all_tpm,
+            "rate_limit_per_sec": MAX_TAPS_PER_SECOND,
+            "stadion": {
+                "total_taps": sum_taps(ch="stadion"),
+                "taps_a": sum_taps(ch="stadion", choice="A"),
+                "taps_b": sum_taps(ch="stadion", choice="B"),
+                "taps_per_sec": stad_tps,
+                "taps_per_min": stad_tpm,
+            },
+            "kanapa": {
+                "total_taps": sum_taps(ch="kanapa"),
+                "taps_a": sum_taps(ch="kanapa", choice="A"),
+                "taps_b": sum_taps(ch="kanapa", choice="B"),
+                "taps_per_sec": kan_tps,
+                "taps_per_min": kan_tpm,
+            },
+            "by_team": {
+                "home": {
+                    "team": home_team,
+                    "flag": get_team_flag(home_team),
+                    "total_taps": sum_taps(team="home"),
+                    "taps_a": sum_taps(team="home", choice="A"),
+                    "taps_b": sum_taps(team="home", choice="B"),
+                    "stadion_taps": sum_taps(ch="stadion", team="home"),
+                    "kanapa_taps": sum_taps(ch="kanapa", team="home"),
+                },
+                "away": {
+                    "team": away_team,
+                    "flag": get_team_flag(away_team),
+                    "total_taps": sum_taps(team="away"),
+                    "taps_a": sum_taps(team="away", choice="A"),
+                    "taps_b": sum_taps(team="away", choice="B"),
+                    "stadion_taps": sum_taps(ch="stadion", team="away"),
+                    "kanapa_taps": sum_taps(ch="kanapa", team="away"),
+                },
+            },
+        }
 
     @staticmethod
     def _demo_stats_for_moment(moment_id: str) -> dict[str, dict[str, int]]:
@@ -1140,6 +1288,15 @@ class MatchEngine:
                 sector=sector,
                 supported_team=supported,
             )
+            self._record_taps_locked(
+                moment_id=moment_id,
+                fan_id=vid,
+                channel="stadion",
+                supported_team=supported,
+                choice=choice,
+                count=self._rng.randint(2, 7),
+                enforce_limit=False,
+            )
             if self._rng.random() < 0.35:
                 self._seed_sub_pair_locked(moment_id, vid, "stadion", supported)
 
@@ -1161,6 +1318,15 @@ class MatchEngine:
                 city=city,
                 place=place,
                 supported_team=supported,
+            )
+            self._record_taps_locked(
+                moment_id=moment_id,
+                fan_id=vid,
+                channel="kanapa",
+                supported_team=supported,
+                choice=choice,
+                count=self._rng.randint(1, 5),
+                enforce_limit=False,
             )
             if self._rng.random() < 0.35:
                 self._seed_sub_pair_locked(moment_id, vid, "kanapa", supported)
@@ -1201,6 +1367,7 @@ class MatchEngine:
         peak_bpm = max(bpms) if bpms else 0
         return {
             "votes": total,
+            "unique_votes": total,
             "count_a": count_a,
             "count_b": count_b,
             "pct_a": pct_a,
@@ -1580,6 +1747,26 @@ class MatchEngine:
         support_stats = self._compute_support_stats(
             records, stadion_recs, kanapa_recs, home_team, away_team
         )
+        tap_stats = self._compute_tap_stats_locked(mid, home_team, away_team)
+        stadion_stats["tap_count"] = tap_stats["stadion"]["total_taps"]
+        stadion_stats["taps_a"] = tap_stats["stadion"]["taps_a"]
+        stadion_stats["taps_b"] = tap_stats["stadion"]["taps_b"]
+        stadion_stats["taps_per_sec"] = tap_stats["stadion"]["taps_per_sec"]
+        stadion_stats["taps_per_min"] = tap_stats["stadion"]["taps_per_min"]
+        kanapa_stats["tap_count"] = tap_stats["kanapa"]["total_taps"]
+        kanapa_stats["taps_a"] = tap_stats["kanapa"]["taps_a"]
+        kanapa_stats["taps_b"] = tap_stats["kanapa"]["taps_b"]
+        kanapa_stats["taps_per_sec"] = tap_stats["kanapa"]["taps_per_sec"]
+        kanapa_stats["taps_per_min"] = tap_stats["kanapa"]["taps_per_min"]
+
+        for side in ("home", "away"):
+            support_stats["overall"][side]["unique_votes"] = support_stats["overall"][side]["votes"]
+            support_stats["overall"][side]["tap_count"] = tap_stats["by_team"][side]["total_taps"]
+            support_stats["stadion"][side]["unique_votes"] = support_stats["stadion"][side]["votes"]
+            support_stats["stadion"][side]["tap_count"] = tap_stats["by_team"][side]["stadion_taps"]
+            support_stats["kanapa"][side]["unique_votes"] = support_stats["kanapa"][side]["votes"]
+            support_stats["kanapa"][side]["tap_count"] = tap_stats["by_team"][side]["kanapa_taps"]
+
         substitution_stats = self._compute_substitution_stats(mid, home_team, away_team)
 
         if self._match_mode == "LIVE_MATCH":
@@ -1615,12 +1802,24 @@ class MatchEngine:
         engagement_stats = {
             "active_fans": len(records),
             "total_signals": len(records),
+            "unique_votes": len(records),
+            "unique_count_a": overall_stats["count_a"],
+            "unique_count_b": overall_stats["count_b"],
             "stadion_fans": stadion_stats["votes"],
             "kanapa_fans": kanapa_stats["votes"],
             "home_fans": support_stats["overall"]["home"]["votes"],
             "away_fans": support_stats["overall"]["away"]["votes"],
             "overall_pct_a": overall_stats["pct_a"],
             "overall_pct_b": overall_stats["pct_b"],
+            "total_taps": tap_stats["total_taps"],
+            "taps_a": tap_stats["taps_a"],
+            "taps_b": tap_stats["taps_b"],
+            "taps_per_sec": tap_stats["taps_per_sec"],
+            "taps_per_min": tap_stats["taps_per_min"],
+            "stadion_taps": tap_stats["stadion"]["total_taps"],
+            "kanapa_taps": tap_stats["kanapa"]["total_taps"],
+            "home_taps": tap_stats["by_team"]["home"]["total_taps"],
+            "away_taps": tap_stats["by_team"]["away"]["total_taps"],
             "avg_bpm_overall": avg_bpm_overall,
             "peak_bpm_overall": peak_bpm_overall,
             "top_stand": {"name": top_stand["name"], "votes": top_stand["votes"], "avg_bpm": top_stand["avg_bpm"]} if top_stand else None,
@@ -1695,6 +1894,8 @@ class MatchEngine:
             "custom_buttons": dict(cp),
             "custom_buttons_seq": self._custom_prompt_seq,
             "total_votes": len(records),
+            "unique_votes": len(records),
+            "tap_stats": tap_stats,
             "stadion": stadion_stats,
             "kanapa": kanapa_stats,
             "support_stats": support_stats,
@@ -1963,6 +2164,7 @@ class MatchEngine:
                     self._participants[mid].clear()
                     self._sub_votes[mid].clear()
                     self._timeline[mid].clear()
+                self._clear_taps_locked()
                 self._surge_count = 0
                 self._last_surge_at = 0.0
                 self._peak_emotions.clear()
@@ -2131,6 +2333,7 @@ class MatchEngine:
                     self._participants[mid].clear()
                     self._sub_votes[mid].clear()
                     self._timeline[mid].clear()
+                self._clear_taps_locked()
                 self._surge_count = 0
                 self._last_surge_at = 0.0
                 self._peak_emotions.clear()
@@ -2572,6 +2775,8 @@ class MatchEngine:
         sub_player_out: Any = None,
         sub_player_in: Any = None,
         voter_id: str | None = None,
+        fan_id: str | None = None,
+        taps: int = 1,
         moment_id: str | None = None,
     ) -> tuple[dict[str, Any], str]:
         if channel not in ("stadion", "kanapa"):
@@ -2588,7 +2793,7 @@ class MatchEngine:
 
         with self._lock:
             mid = moment_id if moment_id in MOMENTS else self._active_moment_id
-            vid = (voter_id or "").strip() or f"fan-{uuid.uuid4().hex[:12]}"
+            vid = (fan_id or voter_id or "").strip() or f"fan-{uuid.uuid4().hex[:12]}"
 
             match_stands = get_match_stands(self._match_feed["home_team"])
             raw_stand = stand or zone or fan_zone or sector
@@ -2620,6 +2825,17 @@ class MatchEngine:
                 place=clean_place,
                 supported_team=clean_support,
             )
+            req_taps = max(0, int(taps))
+            if req_taps > 0:
+                self._record_taps_locked(
+                    moment_id=mid,
+                    fan_id=vid,
+                    channel=channel,
+                    supported_team=clean_support,
+                    choice=choice,
+                    count=req_taps,
+                    enforce_limit=True,
+                )
             has_sub_out = sub_player_out is not None and str(sub_player_out).strip() != ""
             has_sub_in = sub_player_in is not None and str(sub_player_in).strip() != ""
             if has_sub_out or has_sub_in:
@@ -2662,6 +2878,161 @@ class MatchEngine:
             snap = self._commit_snapshot_locked()
         self._broadcast(snap)
         return snap, vid
+
+    def submit_tap_batch(
+        self,
+        *,
+        channel: str,
+        choice: str | None = None,
+        signal: str | None = None,
+        taps: int = 1,
+        fan_id: str | None = None,
+        voter_id: str | None = None,
+        bpm: int | float | None = None,
+        sector: str | None = None,
+        stand: str | None = None,
+        zone: str | None = None,
+        fan_zone: str | None = None,
+        city: str | None = None,
+        place: str | None = None,
+        supported_team: str | None = None,
+        sub_player_out: Any = None,
+        sub_player_in: Any = None,
+        moment_id: str | None = None,
+    ) -> tuple[dict[str, Any], str, dict[str, Any]]:
+        if channel not in ("stadion", "kanapa"):
+            raise ValueError("Invalid channel; expected 'stadion' or 'kanapa'")
+        resolved_choice = str(choice or signal or "").strip().upper()
+        if resolved_choice not in ("A", "B"):
+            raise ValueError("Invalid signal/choice; expected 'A' or 'B'")
+
+        try:
+            req_taps = max(1, min(1000, int(taps)))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Invalid taps count") from exc
+
+        with self._lock:
+            mid = moment_id if moment_id in MOMENTS else self._active_moment_id
+            vid = (fan_id or voter_id or "").strip() or f"fan-{uuid.uuid4().hex[:12]}"
+            existing = self._participants[mid].get(vid)
+
+            if supported_team is not None and str(supported_team).strip() != "":
+                norm_support = str(supported_team).strip().lower()
+                if norm_support not in SUPPORTED_TEAMS:
+                    raise ValueError("Invalid supported_team; expected 'home' or 'away'")
+                clean_support = norm_support
+            elif existing is not None:
+                clean_support = existing.supported_team
+            else:
+                clean_support = "home"
+
+            match_stands = get_match_stands(self._match_feed["home_team"])
+            raw_stand = stand or zone or fan_zone or sector
+            if channel == "stadion":
+                clean_sector = (
+                    normalize_stand(raw_stand, match_stands)
+                    or (existing.sector if existing and existing.channel == "stadion" else None)
+                    or match_stands[0]
+                )
+            else:
+                clean_sector = None
+
+            if channel == "kanapa":
+                team_for_city = (
+                    self._match_feed["home_team"]
+                    if clean_support == "home"
+                    else self._match_feed["away_team"]
+                )
+                fallback_cities = get_team_cities(team_for_city)
+                clean_city = (
+                    normalize_city(city)
+                    or (existing.city if existing and existing.channel == "kanapa" else None)
+                    or (fallback_cities[0] if fallback_cities else CITIES[0])
+                )
+                clean_place = (
+                    normalize_place(place)
+                    or (existing.place if existing and existing.channel == "kanapa" else None)
+                    or "dom"
+                )
+            else:
+                clean_city = None
+                clean_place = None
+
+            final_bpm = self._clamp_bpm(bpm) if bpm is not None else (existing.bpm if existing else None)
+            self._participants[mid][vid] = ParticipantRecord(
+                voter_id=vid,
+                channel=channel,
+                choice=resolved_choice,
+                bpm=final_bpm,
+                sector=clean_sector,
+                city=clean_city,
+                place=clean_place,
+                supported_team=clean_support,
+            )
+
+            accepted, dropped = self._record_taps_locked(
+                moment_id=mid,
+                fan_id=vid,
+                channel=channel,
+                supported_team=clean_support,
+                choice=resolved_choice,
+                count=req_taps,
+                enforce_limit=True,
+            )
+
+            has_sub_out = sub_player_out is not None and str(sub_player_out).strip() != ""
+            has_sub_in = sub_player_in is not None and str(sub_player_in).strip() != ""
+            if has_sub_out or has_sub_in:
+                squad = self._rosters[clean_support]
+                p_out_obj = None
+                if has_sub_out:
+                    p_out = self._resolve_player_in_pool(sub_player_out, squad["starting"])
+                    p_out_obj = {
+                        "number": p_out["number"],
+                        "name": p_out["name"],
+                        "label": self._format_player(p_out),
+                    }
+                p_in_obj = None
+                if has_sub_in:
+                    p_in = self._resolve_player_in_pool(sub_player_in, squad["bench"])
+                    p_in_obj = {
+                        "number": p_in["number"],
+                        "name": p_in["name"],
+                        "label": self._format_player(p_in),
+                    }
+                self._sub_votes[mid][vid] = {
+                    "channel": channel,
+                    "team": clean_support,
+                    "player_out": p_out_obj,
+                    "player_in": p_in_obj,
+                }
+
+            if existing is None or existing.choice != resolved_choice or accepted > 0:
+                self._append_timeline_point(mid)
+            if final_bpm is not None and final_bpm >= 135 and (existing is None or (existing.bpm or 0) < 135):
+                records_now = list(self._participants[mid].values())
+                stad_now = self._compute_group_stats([r for r in records_now if r.channel == "stadion"])
+                kan_now = self._compute_group_stats([r for r in records_now if r.channel == "kanapa"])
+                tens_now = self._compute_tension(stad_now, kan_now)
+                self._record_peak_emotion_locked(
+                    f"Skok emocji ({channel.upper()})",
+                    stad_now,
+                    kan_now,
+                    tens_now,
+                    len(records_now),
+                )
+
+            tap_meta = {
+                "requested_taps": req_taps,
+                "accepted_taps": accepted,
+                "dropped_taps": dropped,
+                "rate_limited": dropped > 0,
+                "max_taps_per_sec": MAX_TAPS_PER_SECOND,
+                "fan_total_taps": self._fan_tap_totals[mid].get(vid, 0),
+            }
+            snap = self._commit_snapshot_locked()
+        self._broadcast(snap)
+        return snap, vid, tap_meta
 
     def update_pulse(self, *, voter_id: str, bpm: int | float) -> dict[str, Any] | None:
         with self._lock:
@@ -2736,6 +3107,15 @@ class MatchEngine:
                     sector=sector,
                     supported_team=supported,
                 )
+                self._record_taps_locked(
+                    moment_id=mid,
+                    fan_id=vid,
+                    channel="stadion",
+                    supported_team=supported,
+                    choice=choice,
+                    count=self._rng.randint(3, 9),
+                    enforce_limit=False,
+                )
                 if self._rng.random() < 0.35:
                     self._seed_sub_pair_locked(mid, vid, "stadion", supported)
 
@@ -2757,6 +3137,15 @@ class MatchEngine:
                     city=city,
                     place=place,
                     supported_team=supported,
+                )
+                self._record_taps_locked(
+                    moment_id=mid,
+                    fan_id=vid,
+                    channel="kanapa",
+                    supported_team=supported,
+                    choice=choice,
+                    count=self._rng.randint(2, 6),
+                    enforce_limit=False,
                 )
                 if self._rng.random() < 0.35:
                     self._seed_sub_pair_locked(mid, vid, "kanapa", supported)
@@ -2784,6 +3173,7 @@ class MatchEngine:
             self._participants[mid].clear()
             self._sub_votes[mid].clear()
             self._timeline[mid].clear()
+            self._clear_taps_locked(mid)
             if reseed:
                 self._seed_moment(mid, count=180)
                 self._append_timeline_point(mid, label="Reset")
@@ -2800,6 +3190,7 @@ class MatchEngine:
         with self._lock:
             mid = self._active_moment_id
             self._participants[mid].clear()
+            self._clear_taps_locked(mid)
             if clear_substitutions:
                 self._sub_votes[mid].clear()
             self._timeline[mid].clear()

@@ -84,12 +84,12 @@
     <!-- STEP 2: Unlocked after selecting team -->
     <div class="fan-step2-content" id="fanStep2Content" hidden>
       <!-- 2 Quick Tactical Impulses -->
-      <section class="card">
+      <section class="card impulse-card-wrap">
         <div class="section-label">
           <span id="lblImpulsesTitle">KROK 2 • Wyślij 1 z 2 impulsów do zespołu</span>
           <span id="lblImpulsesTag">Trybuny na żywo</span>
         </div>
-        <div class="impulse-grid">
+        <div class="impulse-grid" id="impulseGrid">
           <button type="button" class="impulse-btn opt-a" id="btnOptA">
             <span class="impulse-key">1</span>
             <span class="impulse-body">
@@ -107,6 +107,14 @@
             </span>
             <span class="impulse-pct tabular" id="optBPct">0%</span>
           </button>
+        </div>
+        <div class="user-tap-bar" id="userTapCounterBox" aria-live="polite">
+          <div class="user-tap-main">
+            <span class="user-tap-flame" aria-hidden="true">🔥</span>
+            <span class="user-tap-caption" id="lblUserTapCaption">Twoje tapnięcia (energia dopingu):</span>
+            <strong class="user-tap-count tabular" id="userTapCount">0</strong>
+          </div>
+          <div class="user-tap-hint" id="lblUserTapHint">Tapuj szybko jak na TikTok Live! Twój wybór = 1 głos indywidualny, każde tapnięcie podbija energię trybun.</div>
         </div>
         <div class="status-banner" id="voteConfirm" style="margin-top: 10px;"></div>
       </section>

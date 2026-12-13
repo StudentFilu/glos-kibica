@@ -570,12 +570,117 @@ VALID_CLOCK_STATES: tuple[str, ...] = ("RUNNING", "PAUSED", "HALFTIME", "FINISHE
 SUPPORTED_TEAMS: tuple[str, ...] = ("home", "away")
 MAX_TAPS_PER_SECOND: int = 10
 
+VOTE_SCENARIOS: dict[str, dict[str, Any]] = {
+    "foul": {
+        "id": "foul",
+        "icon": "⚠️",
+        "label_pl": "Faul",
+        "label_en": "Foul",
+        "title": "Faul na boisku — co powinien zrobić sędzia?",
+        "title_en": "Foul on the pitch — what's the call?",
+        "subtitle": "Daj znać, co widzisz na boisku.",
+        "subtitle_en": "Tell us what you saw on the pitch.",
+        "option_a_title": "Nic (gramy dalej)",
+        "option_a_short": "Nic",
+        "option_a_desc": "Czysta walka bark w bark — gramy dalej",
+        "option_a_en": "Play on (no card)",
+        "option_a_desc_en": "Fair challenge — keep playing",
+        "option_b_title": "Żółta kartka",
+        "option_b_short": "Żółta kartka",
+        "option_b_desc": "Wyraźny faul — należy się żółta kartka",
+        "option_b_en": "Yellow card",
+        "option_b_desc_en": "Clear foul — book him",
+        "option_c_title": "Czerwona kartka",
+        "option_c_short": "Czerwona kartka",
+        "option_c_desc": "Brutalne wejście — wyrzucenie z boiska!",
+        "option_c_en": "Red card",
+        "option_c_desc_en": "Reckless tackle — send him off!",
+    },
+    "var": {
+        "id": "var",
+        "icon": "📺",
+        "label_pl": "Kontrowersja / VAR",
+        "label_en": "VAR / Penalty",
+        "title": "Kontrowersja w polu karnym — decyzja VAR!",
+        "title_en": "Box controversy — VAR decision!",
+        "subtitle": "Sędzia sprawdza akcję — jaka jest Twoja decyzja?",
+        "subtitle_en": "Ref is checking the monitor — what's your call?",
+        "option_a_title": "Brak karnego",
+        "option_a_short": "Brak karnego",
+        "option_a_desc": "Czysta interwencja — gramy dalej",
+        "option_a_en": "No penalty",
+        "option_a_desc_en": "Clean challenge in the box",
+        "option_b_title": "Rzut karny",
+        "option_b_short": "Rzut karny",
+        "option_b_desc": "Faul w szesnastce — wskazujemy na wapno!",
+        "option_b_en": "Penalty kick",
+        "option_b_desc_en": "Foul in the box — point to the spot!",
+        "option_c_title": "Spalony / Anuluj",
+        "option_c_short": "Spalony / Anuluj",
+        "option_c_desc": "Spalony lub faul w ataku — anulować akcję",
+        "option_c_en": "Offside / Disallow",
+        "option_c_desc_en": "Offside or attacking foul — cancel it",
+    },
+    "chance": {
+        "id": "chance",
+        "icon": "🎯",
+        "label_pl": "Sytuacja podbramkowa",
+        "label_en": "Big chance",
+        "title": "Gorąco pod bramką — co teraz?",
+        "title_en": "Big chance in the box — what next?",
+        "subtitle": "Podpowiedz drużynie w kluczowej akcji!",
+        "subtitle_en": "Call the play right now!",
+        "option_a_title": "Strzelaj od razu!",
+        "option_a_short": "Strzelaj",
+        "option_a_desc": "Uderzenie z pierwszej piłki na bramkę",
+        "option_a_en": "Shoot now!",
+        "option_a_desc_en": "First-time strike at goal",
+        "option_b_title": "Podaj na bok",
+        "option_b_short": "Podaj",
+        "option_b_desc": "Wyłóż koledze na czystą pozycję",
+        "option_b_en": "Square the ball",
+        "option_b_desc_en": "Pass to the open teammate",
+        "option_c_title": "Wrzutka w pole karne",
+        "option_c_short": "Wrzutka",
+        "option_c_desc": "Dośrodkowanie na głowę napastnika",
+        "option_c_en": "Cross into the box",
+        "option_c_desc_en": "Whip a cross for the striker",
+    },
+    "tactics": {
+        "id": "tactics",
+        "icon": "🧭",
+        "label_pl": "Zmiana taktyki (3 opcje)",
+        "label_en": "Tactical shift (3 options)",
+        "title": "Zmiana taktyki — jak gramy teraz?",
+        "title_en": "Tactical shift — how should we play?",
+        "subtitle": "Daj znać trenerowi, jaki plan na kolejne minuty.",
+        "subtitle_en": "Tell the coach the game plan for the next minutes.",
+        "option_a_title": "Pełna na przód",
+        "option_a_short": "Pełna na przód",
+        "option_a_desc": "Wysoki pressing i pełny atak na bramkę",
+        "option_a_en": "All out attack",
+        "option_a_desc_en": "High press and full offensive push",
+        "option_b_title": "Równowaga / Kontrola",
+        "option_b_short": "Równowaga",
+        "option_b_desc": "Spokojne utrzymanie piłki i kontrola tempa",
+        "option_b_en": "Balance / Control",
+        "option_b_desc_en": "Keep possession and control the tempo",
+        "option_c_title": "Autobus",
+        "option_c_short": "Autobus",
+        "option_c_desc": "Szczelna defensywa i obrona wyniku",
+        "option_c_en": "Park the bus",
+        "option_c_desc_en": "Compact defense and protect the score",
+    },
+}
+
+SCENARIO_ORDER: tuple[str, ...] = ("foul", "var", "chance", "tactics")
+
 
 @dataclass
 class ParticipantRecord:
     voter_id: str
     channel: str  # "stadion" | "kanapa"
-    choice: str  # "A" | "B"
+    choice: str  # "A" | "B" | "C"
     bpm: int | None
     sector: str | None = None
     city: str | None = None
@@ -737,6 +842,8 @@ class MatchEngine:
         }
         self._custom_prompt: dict[str, str] = {}
         self._custom_prompt_seq: int = 0
+        self._active_scenario_id: str = "default"
+        self._scenario_seq: int = 0
         self._timeline: dict[str, list[dict[str, Any]]] = {mid: [] for mid in MOMENT_ORDER}
         self._last_surge_at: float = 0.0
         self._surge_count: int = 0
@@ -865,6 +972,7 @@ class MatchEngine:
             "total_taps": sum_taps(),
             "taps_a": sum_taps(choice="A"),
             "taps_b": sum_taps(choice="B"),
+            "taps_c": sum_taps(choice="C"),
             "taps_per_sec": all_tps,
             "taps_per_min": all_tpm,
             "rate_limit_per_sec": MAX_TAPS_PER_SECOND,
@@ -872,6 +980,7 @@ class MatchEngine:
                 "total_taps": sum_taps(ch="stadion"),
                 "taps_a": sum_taps(ch="stadion", choice="A"),
                 "taps_b": sum_taps(ch="stadion", choice="B"),
+                "taps_c": sum_taps(ch="stadion", choice="C"),
                 "taps_per_sec": stad_tps,
                 "taps_per_min": stad_tpm,
             },
@@ -879,6 +988,7 @@ class MatchEngine:
                 "total_taps": sum_taps(ch="kanapa"),
                 "taps_a": sum_taps(ch="kanapa", choice="A"),
                 "taps_b": sum_taps(ch="kanapa", choice="B"),
+                "taps_c": sum_taps(ch="kanapa", choice="C"),
                 "taps_per_sec": kan_tps,
                 "taps_per_min": kan_tpm,
             },
@@ -889,6 +999,7 @@ class MatchEngine:
                     "total_taps": sum_taps(team="home"),
                     "taps_a": sum_taps(team="home", choice="A"),
                     "taps_b": sum_taps(team="home", choice="B"),
+                    "taps_c": sum_taps(team="home", choice="C"),
                     "stadion_taps": sum_taps(ch="stadion", team="home"),
                     "kanapa_taps": sum_taps(ch="kanapa", team="home"),
                 },
@@ -898,6 +1009,7 @@ class MatchEngine:
                     "total_taps": sum_taps(team="away"),
                     "taps_a": sum_taps(team="away", choice="A"),
                     "taps_b": sum_taps(team="away", choice="B"),
+                    "taps_c": sum_taps(team="away", choice="C"),
                     "stadion_taps": sum_taps(ch="stadion", team="away"),
                     "kanapa_taps": sum_taps(ch="kanapa", team="away"),
                 },
@@ -1356,12 +1468,28 @@ class MatchEngine:
             for q in dead:
                 self._subscribers.discard(q)
 
-    def _compute_group_stats(self, records: list[ParticipantRecord]) -> dict[str, Any]:
+    def _has_option_c_locked(self) -> bool:
+        return bool(self._custom_prompt.get("option_c_title"))
+
+    def _compute_group_stats(
+        self, records: list[ParticipantRecord], has_option_c: bool = False
+    ) -> dict[str, Any]:
         total = len(records)
         count_a = sum(1 for r in records if r.choice == "A")
-        count_b = total - count_a
-        pct_a = round((count_a / total) * 100, 1) if total else 0.0
-        pct_b = round(100.0 - pct_a, 1) if total else 0.0
+        count_b = sum(1 for r in records if r.choice == "B")
+        count_c = sum(1 for r in records if r.choice == "C")
+        if not total:
+            pct_a = 0.0
+            pct_b = 0.0
+            pct_c = 0.0
+        elif has_option_c or count_c > 0:
+            pct_a = round((count_a / total) * 100, 1)
+            pct_b = round((count_b / total) * 100, 1)
+            pct_c = round(max(0.0, 100.0 - pct_a - pct_b), 1)
+        else:
+            pct_a = round((count_a / total) * 100, 1)
+            pct_b = round(100.0 - pct_a, 1)
+            pct_c = 0.0
         bpms = [r.bpm for r in records if r.bpm is not None]
         avg_bpm = round(sum(bpms) / len(bpms), 1) if bpms else 0.0
         peak_bpm = max(bpms) if bpms else 0
@@ -1370,8 +1498,10 @@ class MatchEngine:
             "unique_votes": total,
             "count_a": count_a,
             "count_b": count_b,
+            "count_c": count_c,
             "pct_a": pct_a,
             "pct_b": pct_b,
+            "pct_c": pct_c,
             "avg_bpm": avg_bpm,
             "peak_bpm": peak_bpm,
             "bpm_samples": len(bpms),
@@ -1679,14 +1809,20 @@ class MatchEngine:
         opt_b_short: str,
         stadion_stats: dict[str, Any],
         kanapa_stats: dict[str, Any],
+        opt_c_short: str | None = None,
     ) -> dict[str, Any]:
-        s_is_a = stadion_stats["pct_a"] >= stadion_stats["pct_b"]
-        k_is_a = kanapa_stats["pct_a"] >= kanapa_stats["pct_b"]
+        def pick_leader(st: dict[str, Any]) -> tuple[str, int]:
+            candidates = [
+                (st["pct_a"], opt_a_short),
+                (st["pct_b"], opt_b_short),
+            ]
+            if opt_c_short:
+                candidates.append((st.get("pct_c", 0.0), opt_c_short))
+            best_pct, best_lbl = max(candidates, key=lambda x: x[0])
+            return best_lbl, round(best_pct)
 
-        s_label = opt_a_short if s_is_a else opt_b_short
-        k_label = opt_a_short if k_is_a else opt_b_short
-        s_pct = round(stadion_stats["pct_a"] if s_is_a else stadion_stats["pct_b"])
-        k_pct = round(kanapa_stats["pct_a"] if k_is_a else kanapa_stats["pct_b"])
+        s_label, s_pct = pick_leader(stadion_stats)
+        k_label, k_pct = pick_leader(kanapa_stats)
         s_bpm = round(stadion_stats["avg_bpm"])
         k_bpm = round(kanapa_stats["avg_bpm"])
 
@@ -1712,12 +1848,13 @@ class MatchEngine:
         stadion_recs = [r for r in records if r.channel == "stadion"]
         kanapa_recs = [r for r in records if r.channel == "kanapa"]
 
-        stadion_stats = self._compute_group_stats(stadion_recs)
-        kanapa_stats = self._compute_group_stats(kanapa_recs)
+        cp = self._custom_prompt
+        has_opt_c = bool(cp.get("option_c_title"))
+        stadion_stats = self._compute_group_stats(stadion_recs, has_option_c=has_opt_c)
+        kanapa_stats = self._compute_group_stats(kanapa_recs, has_option_c=has_opt_c)
         tension = self._compute_tension(stadion_stats, kanapa_stats)
         breakdowns = self._compute_breakdowns(records)
 
-        cp = self._custom_prompt
         opt_a_title = cp.get("option_a_title") or cfg.option_a_title
         opt_a_short = cp.get("option_a_short") or (
             cp["option_a_title"].split("—")[0].strip()[:24] if cp.get("option_a_title") else cfg.option_a_short
@@ -1729,8 +1866,23 @@ class MatchEngine:
         )
         opt_b_desc = cp.get("option_b_desc") or cfg.option_b_desc
 
+        opt_c_obj: dict[str, Any] | None = None
+        opt_c_short: str | None = None
+        if has_opt_c:
+            opt_c_title = cp["option_c_title"]
+            opt_c_short = cp.get("option_c_short") or opt_c_title.split("—")[0].strip()[:24]
+            opt_c_desc = cp.get("option_c_desc") or ""
+            opt_c_obj = {
+                "id": "C",
+                "short": opt_c_short,
+                "title": opt_c_title,
+                "title_en": cp.get("option_c_en") or "",
+                "desc": opt_c_desc,
+                "desc_en": cp.get("option_c_desc_en") or "",
+            }
+
         signal_summary = self._compute_signal_summary(
-            opt_a_short, opt_b_short, stadion_stats, kanapa_stats
+            opt_a_short, opt_b_short, stadion_stats, kanapa_stats, opt_c_short=opt_c_short
         )
 
         home_team = self._match_feed["home_team"]
@@ -1751,11 +1903,13 @@ class MatchEngine:
         stadion_stats["tap_count"] = tap_stats["stadion"]["total_taps"]
         stadion_stats["taps_a"] = tap_stats["stadion"]["taps_a"]
         stadion_stats["taps_b"] = tap_stats["stadion"]["taps_b"]
+        stadion_stats["taps_c"] = tap_stats["stadion"]["taps_c"]
         stadion_stats["taps_per_sec"] = tap_stats["stadion"]["taps_per_sec"]
         stadion_stats["taps_per_min"] = tap_stats["stadion"]["taps_per_min"]
         kanapa_stats["tap_count"] = tap_stats["kanapa"]["total_taps"]
         kanapa_stats["taps_a"] = tap_stats["kanapa"]["taps_a"]
         kanapa_stats["taps_b"] = tap_stats["kanapa"]["taps_b"]
+        kanapa_stats["taps_c"] = tap_stats["kanapa"]["taps_c"]
         kanapa_stats["taps_per_sec"] = tap_stats["kanapa"]["taps_per_sec"]
         kanapa_stats["taps_per_min"] = tap_stats["kanapa"]["taps_per_min"]
 
@@ -1779,7 +1933,7 @@ class MatchEngine:
                 moment_title = "Mecz na żywo — wyślij sygnał drużynie"
             moment_subtitle = (
                 f"Mecz {matchup} ({score_str}, {clock_snap['formatted']}). "
-                "Przekaż zespołowi i trenerowi swój impuls z trybun lub sprzed ekranu."
+                "Daj znać, co widzisz na boisku."
             )
         else:
             moment_minute = cfg.minute
@@ -1797,7 +1951,7 @@ class MatchEngine:
         active_stands = [s for s in breakdowns["stands"] if s["votes"] > 0]
         top_stand = active_stands[0] if active_stands else None
         top_city = breakdowns["cities"][0] if breakdowns["cities"] else None
-        overall_stats = self._compute_group_stats(records)
+        overall_stats = self._compute_group_stats(records, has_option_c=has_opt_c)
 
         engagement_stats = {
             "active_fans": len(records),
@@ -1805,21 +1959,26 @@ class MatchEngine:
             "unique_votes": len(records),
             "unique_count_a": overall_stats["count_a"],
             "unique_count_b": overall_stats["count_b"],
+            "unique_count_c": overall_stats["count_c"],
             "stadion_fans": stadion_stats["votes"],
             "kanapa_fans": kanapa_stats["votes"],
             "home_fans": support_stats["overall"]["home"]["votes"],
             "away_fans": support_stats["overall"]["away"]["votes"],
             "overall_pct_a": overall_stats["pct_a"],
             "overall_pct_b": overall_stats["pct_b"],
+            "overall_pct_c": overall_stats["pct_c"],
             "total_taps": tap_stats["total_taps"],
             "taps_a": tap_stats["taps_a"],
             "taps_b": tap_stats["taps_b"],
+            "taps_c": tap_stats["taps_c"],
             "taps_per_sec": tap_stats["taps_per_sec"],
             "taps_per_min": tap_stats["taps_per_min"],
             "stadion_taps": tap_stats["stadion"]["total_taps"],
             "kanapa_taps": tap_stats["kanapa"]["total_taps"],
             "home_taps": tap_stats["by_team"]["home"]["total_taps"],
             "away_taps": tap_stats["by_team"]["away"]["total_taps"],
+            "scenario_id": self._active_scenario_id,
+            "options_count": 3 if has_opt_c else 2,
             "avg_bpm_overall": avg_bpm_overall,
             "peak_bpm_overall": peak_bpm_overall,
             "top_stand": {"name": top_stand["name"], "votes": top_stand["votes"], "avg_bpm": top_stand["avg_bpm"]} if top_stand else None,
@@ -1827,8 +1986,28 @@ class MatchEngine:
             "peak_emotions": [dict(pe) for pe in self._peak_emotions],
         }
 
+        opt_a_obj = {
+            "id": "A",
+            "short": opt_a_short,
+            "title": opt_a_title,
+            "title_en": cp.get("option_a_en") or "",
+            "desc": opt_a_desc,
+            "desc_en": cp.get("option_a_desc_en") or "",
+        }
+        opt_b_obj = {
+            "id": "B",
+            "short": opt_b_short,
+            "title": opt_b_title,
+            "title_en": cp.get("option_b_en") or "",
+            "desc": opt_b_desc,
+            "desc_en": cp.get("option_b_desc_en") or "",
+        }
+        options_list = [opt_a_obj, opt_b_obj] + ([opt_c_obj] if opt_c_obj else [])
+
         return {
             "active_moment_id": mid,
+            "active_scenario_id": self._active_scenario_id,
+            "scenario_seq": self._scenario_seq,
             "match_mode": self._match_mode,
             "match_clock": clock_snap,
             "match_info": {
@@ -1847,25 +2026,18 @@ class MatchEngine:
             },
             "moment": {
                 "id": cfg.id,
+                "scenario_id": self._active_scenario_id,
+                "scenario_seq": self._scenario_seq,
                 "minute": moment_minute,
                 "title": moment_title,
                 "title_en": cp.get("title_en") or "",
                 "subtitle": moment_subtitle,
+                "subtitle_en": cp.get("subtitle_en") or "",
                 "customized": bool(cp),
-                "option_a": {
-                    "id": "A",
-                    "short": opt_a_short,
-                    "title": opt_a_title,
-                    "title_en": cp.get("option_a_en") or "",
-                    "desc": opt_a_desc,
-                },
-                "option_b": {
-                    "id": "B",
-                    "short": opt_b_short,
-                    "title": opt_b_title,
-                    "title_en": cp.get("option_b_en") or "",
-                    "desc": opt_b_desc,
-                },
+                "option_a": opt_a_obj,
+                "option_b": opt_b_obj,
+                "option_c": opt_c_obj,
+                "options": options_list,
             },
             "moments": [
                 {
@@ -1925,6 +2097,16 @@ class MatchEngine:
                 "teams": list(TEAMS),
                 "team_flags": dict(TEAM_FLAGS),
                 "team_languages": dict(TEAM_LANGUAGES),
+                "scenarios": [
+                    {
+                        "id": sid,
+                        "icon": VOTE_SCENARIOS[sid]["icon"],
+                        "label_pl": VOTE_SCENARIOS[sid]["label_pl"],
+                        "label_en": VOTE_SCENARIOS[sid]["label_en"],
+                        "options_count": 3,
+                    }
+                    for sid in SCENARIO_ORDER
+                ],
                 "matchup_presets": [
                     {
                         "home_team": h,
@@ -2665,32 +2847,49 @@ class MatchEngine:
         title: str | None = None,
         title_en: str | None = None,
         subtitle: str | None = None,
+        subtitle_en: str | None = None,
         option_a_title: str | None = None,
         option_a_short: str | None = None,
         option_a_desc: str | None = None,
         option_a_en: str | None = None,
+        option_a_desc_en: str | None = None,
         option_b_title: str | None = None,
         option_b_short: str | None = None,
         option_b_desc: str | None = None,
         option_b_en: str | None = None,
+        option_b_desc_en: str | None = None,
+        option_c_title: str | None = None,
+        option_c_short: str | None = None,
+        option_c_desc: str | None = None,
+        option_c_en: str | None = None,
+        option_c_desc_en: str | None = None,
         reset: bool = False,
     ) -> dict[str, Any]:
         with self._lock:
             if reset:
                 self._custom_prompt = {}
+                self._active_scenario_id = "default"
             else:
                 fields = {
                     "title": title,
                     "title_en": title_en,
                     "subtitle": subtitle,
+                    "subtitle_en": subtitle_en,
                     "option_a_title": option_a_title,
                     "option_a_short": option_a_short,
                     "option_a_desc": option_a_desc,
                     "option_a_en": option_a_en,
+                    "option_a_desc_en": option_a_desc_en,
                     "option_b_title": option_b_title,
                     "option_b_short": option_b_short,
                     "option_b_desc": option_b_desc,
                     "option_b_en": option_b_en,
+                    "option_b_desc_en": option_b_desc_en,
+                    "option_c_title": option_c_title,
+                    "option_c_short": option_c_short,
+                    "option_c_desc": option_c_desc,
+                    "option_c_en": option_c_en,
+                    "option_c_desc_en": option_c_desc_en,
                 }
                 updated: dict[str, str] = {}
                 for k, v in fields.items():
@@ -2699,8 +2898,51 @@ class MatchEngine:
                         if val:
                             updated[k] = val
                 self._custom_prompt = updated
+                self._active_scenario_id = "custom" if updated else "default"
             self._custom_prompt_seq += 1
+            self._scenario_seq += 1
             snap = self._commit_snapshot_locked()
+        self._broadcast(snap)
+        return snap
+
+    def apply_vote_scenario(
+        self,
+        scenario_id: str,
+        *,
+        reset_votes: bool = True,
+    ) -> dict[str, Any]:
+        norm_id = str(scenario_id or "").strip().lower()
+        if norm_id not in ("default", *VOTE_SCENARIOS.keys()):
+            raise ValueError(
+                f"Unknown scenario_id: {scenario_id}. Expected one of: default, {', '.join(SCENARIO_ORDER)}"
+            )
+        with self._lock:
+            mid = self._active_moment_id
+            if norm_id == "default":
+                self._custom_prompt = {}
+                self._active_scenario_id = "default"
+            else:
+                preset = VOTE_SCENARIOS[norm_id]
+                self._custom_prompt = {
+                    k: str(v)
+                    for k, v in preset.items()
+                    if k not in ("id", "icon", "label_pl", "label_en")
+                }
+                self._active_scenario_id = norm_id
+
+            if reset_votes:
+                self._participants[mid].clear()
+                self._clear_taps_locked(mid)
+                self._timeline[mid].clear()
+                self._surge_count = 0
+                self._last_surge_at = 0.0
+                clock_label = self._build_clock_snapshot_locked()["formatted"]
+                self._append_timeline_point(mid, label=clock_label)
+
+            self._custom_prompt_seq += 1
+            self._scenario_seq += 1
+            # Keep snapshot history intact so /kanapa TV delay buffer (tv_delay_sec) does NOT spoil new scenarios!
+            snap = self._commit_snapshot_locked(reset_history=False)
         self._broadcast(snap)
         return snap
 
@@ -2781,8 +3023,9 @@ class MatchEngine:
     ) -> tuple[dict[str, Any], str]:
         if channel not in ("stadion", "kanapa"):
             raise ValueError("Invalid channel; expected 'stadion' or 'kanapa'")
-        if choice not in ("A", "B"):
-            raise ValueError("Invalid choice; expected 'A' or 'B'")
+        clean_choice = str(choice or "").strip().upper()
+        if clean_choice not in ("A", "B", "C"):
+            raise ValueError("Invalid choice; expected 'A', 'B' or 'C'")
 
         clean_support = "home"
         if supported_team is not None and str(supported_team).strip() != "":
@@ -2792,6 +3035,8 @@ class MatchEngine:
             clean_support = norm_support
 
         with self._lock:
+            if clean_choice == "C" and not self._has_option_c_locked():
+                raise ValueError("Invalid choice; option C is only available in 3-option scenarios")
             mid = moment_id if moment_id in MOMENTS else self._active_moment_id
             vid = (fan_id or voter_id or "").strip() or f"fan-{uuid.uuid4().hex[:12]}"
 
@@ -2818,7 +3063,7 @@ class MatchEngine:
             self._participants[mid][vid] = ParticipantRecord(
                 voter_id=vid,
                 channel=channel,
-                choice=choice,
+                choice=clean_choice,
                 bpm=self._clamp_bpm(bpm),
                 sector=clean_sector,
                 city=clean_city,
@@ -2832,7 +3077,7 @@ class MatchEngine:
                     fan_id=vid,
                     channel=channel,
                     supported_team=clean_support,
-                    choice=choice,
+                    choice=clean_choice,
                     count=req_taps,
                     enforce_limit=True,
                 )
@@ -2903,8 +3148,8 @@ class MatchEngine:
         if channel not in ("stadion", "kanapa"):
             raise ValueError("Invalid channel; expected 'stadion' or 'kanapa'")
         resolved_choice = str(choice or signal or "").strip().upper()
-        if resolved_choice not in ("A", "B"):
-            raise ValueError("Invalid signal/choice; expected 'A' or 'B'")
+        if resolved_choice not in ("A", "B", "C"):
+            raise ValueError("Invalid signal/choice; expected 'A', 'B' or 'C'")
 
         try:
             req_taps = max(1, min(1000, int(taps)))
@@ -2912,6 +3157,8 @@ class MatchEngine:
             raise ValueError("Invalid taps count") from exc
 
         with self._lock:
+            if resolved_choice == "C" and not self._has_option_c_locked():
+                raise ValueError("Invalid signal/choice; option C is only available in 3-option scenarios")
             mid = moment_id if moment_id in MOMENTS else self._active_moment_id
             vid = (fan_id or voter_id or "").strip() or f"fan-{uuid.uuid4().hex[:12]}"
             existing = self._participants[mid].get(vid)

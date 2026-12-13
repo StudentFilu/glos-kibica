@@ -2616,3 +2616,118 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+/* ========================================================
+   COMPACT FAN PROFILE SUMMARY BAR & MOBILE CLARITY
+   ======================================================== */
+.fan-hero-card {
+  padding: 14px 16px;
+}
+
+.profile-summary-bar {
+  padding: 9px 12px;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.profile-summary-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profile-summary-text {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--white-90);
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.btn-compact {
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--white-90);
+}
+
+.btn-compact:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+/* ========================================================
+   3-OPTION PITCH SCENARIOS (FAN BUTTON C + ADMIN BAR)
+   ======================================================== */
+.impulse-btn.opt-c {
+  border-color: rgba(251, 191, 36, 0.42);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.86));
+}
+
+.impulse-btn.opt-c .impulse-key {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fde047;
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.impulse-btn.opt-c.selected,
+.impulse-btn.opt-c:hover {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.3), 0 8px 20px rgba(245, 158, 11, 0.22);
+}
+
+.split-fill-c {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  transition: width 0.35s ease;
+}
+
+.scenarios-admin-bar {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.09), rgba(15, 23, 42, 0.88));
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scenario-active-pill {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde047;
+}
+
+.scenarios-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scenario-btn {
+  font-size: 0.8rem;
+  padding: 7px 12px;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.scenario-btn:hover {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.scenario-btn.active-scenario {
+  border-color: #fbbf24;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(239, 35, 60, 0.18));
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35);
+}

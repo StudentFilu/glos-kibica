@@ -79,6 +79,24 @@
       </div>
     </section>
 
+    <!-- Quick Pitch Scenarios Bar (1-click 3-option fan decisions, TV-delay safe) -->
+    <section class="scenarios-admin-bar" id="adminScenariosBar" aria-label="Szybkie sytuacje boiskowe i scenariusze decyzji">
+      <div class="teams-admin-top">
+        <div class="demo-group">
+          <span class="teams-admin-badge" data-i18n="liveScenariosBadge">⚡ SZYBKIE SYTUACJE BOISKOWE / SCENARIUSZE DECYZJI</span>
+          <span class="scenario-active-pill" id="adminActiveScenarioBadge">Tryb domyślny (2 opcje)</span>
+        </div>
+        <span class="mode-hint" data-i18n="liveScenariosHint">Kliknięcie natychmiast zmienia pytanie i 3 opcje na telefonach (na /kanapa z zachowaniem opóźnienia TV).</span>
+      </div>
+      <div class="scenarios-btn-row" id="scenarioButtonsRow">
+        <button type="button" class="btn scenario-btn" data-scenario="foul" id="btnScenarioFoul" data-i18n="liveScenFoul">⚠️ Faul (Nic / Żółta / Czerwona)</button>
+        <button type="button" class="btn scenario-btn" data-scenario="var" id="btnScenarioVar" data-i18n="liveScenVar">📺 Kontrowersja / VAR</button>
+        <button type="button" class="btn scenario-btn" data-scenario="chance" id="btnScenarioChance" data-i18n="liveScenChance">🎯 Sytuacja podbramkowa</button>
+        <button type="button" class="btn scenario-btn" data-scenario="tactics" id="btnScenarioTactics" data-i18n="liveScenTactics">🧭 Zmiana taktyki (3 opcje)</button>
+        <button type="button" class="btn scenario-btn active-scenario" data-scenario="default" id="btnScenarioDefault" data-i18n="liveScenDefault">↺ Domyślny (2 opcje)</button>
+      </div>
+    </section>
+
     <!-- Admin Customization Panel (Buttons & Rosters — Active in DEMO & LIVE_MATCH) -->
     <section class="admin-customize-grid" id="adminCustomizePanel" aria-label="Edycja przycisków sygnału i składów zawodników">
       <div class="admin-customize-card">
@@ -97,6 +115,8 @@
           <input type="text" id="btnCfgOptAEn" class="text-input" placeholder="Button 1 EN (opcjonalnie)" aria-label="Napis przycisku A EN" />
           <input type="text" id="btnCfgOptB" class="text-input" placeholder="Przycisk 2 (PL / bieżący tekst)" aria-label="Napis przycisku B" />
           <input type="text" id="btnCfgOptBEn" class="text-input" placeholder="Button 2 EN (opcjonalnie)" aria-label="Napis przycisku B EN" />
+          <input type="text" id="btnCfgOptC" class="text-input" placeholder="Przycisk 3 PL (opcjonalnie — 3. decyzja)" aria-label="Napis przycisku C" />
+          <input type="text" id="btnCfgOptCEn" class="text-input" placeholder="Button 3 EN (optional)" aria-label="Napis przycisku C EN" />
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <label class="toggle-switch" style="font-size:0.78rem;">
@@ -339,10 +359,12 @@
               <div class="split-labels tabular">
                 <span id="stadionOptALabel" style="color:#ff8596;">PEŁNA NA PRZÓD: 0%</span>
                 <span id="stadionOptBLabel">AUTOBUS: 0%</span>
+                <span id="stadionOptCLabel" style="color:#fbbf24;" hidden></span>
               </div>
               <div class="split-bar">
                 <div class="split-fill-a" id="stadionBarA" style="width: 0%;"></div>
                 <div class="split-fill-b" id="stadionBarB" style="width: 0%;"></div>
+                <div class="split-fill-c" id="stadionBarC" style="width: 0%;" hidden></div>
               </div>
             </div>
             <div class="sub-col-label" style="margin-top: 2px;" data-i18n="liveStandsBreakdown">Trybuny / sektory na stadionie:</div>
@@ -366,10 +388,12 @@
               <div class="split-labels tabular">
                 <span id="kanapaOptALabel" style="color:#ff8596;">PEŁNA NA PRZÓD: 0%</span>
                 <span id="kanapaOptBLabel">AUTOBUS: 0%</span>
+                <span id="kanapaOptCLabel" style="color:#fbbf24;" hidden></span>
               </div>
               <div class="split-bar">
                 <div class="split-fill-a" id="kanapaBarA" style="width: 0%;"></div>
                 <div class="split-fill-b" id="kanapaBarB" style="width: 0%;"></div>
+                <div class="split-fill-c" id="kanapaBarC" style="width: 0%;" hidden></div>
               </div>
             </div>
             <div class="sub-col-label" style="margin-top: 2px;" data-i18n="liveCouchPlacesBreakdown">Miejsca kibicowania (kanapa):</div>

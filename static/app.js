@@ -191,58 +191,64 @@
     pl: {
       brandStadion: "GŁOS TRYBUN",
       brandKanapa: "GŁOS KANAPY",
-      tvHeroClockLabel: "ZEGAR SYNCHRONIZACJI TV",
+      tvHeroClockLabel: "TWÓJ ZEGAR TV",
       tvHeroLiveStadium: (t) => `Stadion: ${t}`,
-      tvHeroClockSub: (sec) => `Podgląd czasu na Twoim TV (bufor ${sec} s • wynik ukryty bez spoilerów)`,
-      tvHeroClockTyping: (t) => `Wpisywany czas z TV: ${t} — kliknij „Dopasuj do TV” lub „Zatwierdź”`,
-      tvGateClockLabel: (sec, t) => `Czas gry (bufor ${sec} s): ${t}`,
+      tvHeroClockSub: (sec) => `Czas na Twoim TV (opóźnienie ${sec} s • wynik ukryty)`,
+      tvHeroClockTyping: (t) => `Wpisywany czas: ${t} — kliknij „Dopasuj” lub „Dalej”`,
+      tvGateClockLabel: (sec, t) => `Czas gry (opóźnienie ${sec} s): ${t}`,
       tvMinCaption: "Minuta",
       tvSecCaption: "Sekunda",
-      fanHubTitle: "Centrum meczu",
-      fanHubLiveBadge: "🏟️ Na żywo (stadion)",
-      fanHubTvBadge: (sec) => `📺 Bufor TV: ${sec} s (bez spoilerów)`,
-      tabFanStats: "📊 Statystyki meczu",
-      tabFanReplays: "🎬 Kluczowe momenty i powtórki",
-      moodStandsLabel: "🏟️ Trybuny • Tętno & nastrój",
-      moodCouchLabel: "🛋️ Kanapa • Tętno & nastrój",
+      fanHubTitle: "Statystyki i powtórki",
+      fanHubLiveBadge: "🏟️ Na żywo",
+      fanHubTvBadge: (sec) => `📺 Opóźnienie TV: ${sec} s`,
+      tabFanStats: "📊 Statystyki",
+      tabFanReplays: "🎬 Powtórki",
+      moodStandsLabel: "🏟️ Trybuny • Tętno i nastrój",
+      moodCouchLabel: "🛋️ Kanapa • Tętno i nastrój",
       replayPlayBtn: "▶ Powtórka",
       replayCloseBtn: "✕ Zamknij",
-      replayAgainBtn: "↻ Odtwórz ponownie",
-      replayEmpty: "Brak zarejestrowanych kluczowych momentów w bieżącym oknie czasowym.",
+      replayAgainBtn: "↻ Jeszcze raz",
+      replayEmpty: "Brak powtórek w tym momencie meczu.",
       replayScoreLbl: "Wynik",
       replayPeakLbl: "Szczyt",
       replayZoneLbl: "Strefa",
-      userTapCaption: "Twoje tapnięcia (energia dopingu):",
-      userTapHintStadion: "Tapuj szybko jak na TikTok Live! Twój wybór = 1 głos indywidualny, każde tapnięcie podbija energię trybun.",
-      userTapHintKanapa: "Tapuj szybko jak na TikTok Live! Twój wybór = 1 głos indywidualny, każde tapnięcie podbija energię dopingu.",
+      userTapCaption: "Twoja energia dopingu:",
+      userTapHintStadion: "Tapuj szybko! Twój wybór = 1 głos, każde kliknięcie podkręca doping.",
+      userTapHintKanapa: "Tapuj szybko! Twój wybór = 1 głos, każde kliknięcie podkręca doping.",
+      supportingPrefix: "Kibicujesz:",
+      changeBtn: "Zmień",
+      stadionDoneBtn: "Gotowe — wróć do dopingu →",
     },
     en: {
       brandStadion: "STANDS VOICE",
       brandKanapa: "COUCH VOICE",
-      tvHeroClockLabel: "TV SYNC LIVE CLOCK",
+      tvHeroClockLabel: "YOUR TV CLOCK",
       tvHeroLiveStadium: (t) => `Stadium: ${t}`,
-      tvHeroClockSub: (sec) => `Your TV clock preview (${sec} s buffer • score hidden, spoiler-free)`,
-      tvHeroClockTyping: (t) => `Typing TV clock: ${t} — click “Sync to TV” or “Confirm”`,
-      tvGateClockLabel: (sec, t) => `Match clock (${sec} s buffer): ${t}`,
+      tvHeroClockSub: (sec) => `Your TV clock (${sec} s delay • score hidden)`,
+      tvHeroClockTyping: (t) => `Typing TV clock: ${t} — click “Sync” or “Next”`,
+      tvGateClockLabel: (sec, t) => `Match clock (${sec} s delay): ${t}`,
       tvMinCaption: "Minute",
       tvSecCaption: "Second",
-      fanHubTitle: "Match Center",
-      fanHubLiveBadge: "🏟️ Live (stadium)",
-      fanHubTvBadge: (sec) => `📺 TV Buffer: ${sec} s (spoiler-free)`,
-      tabFanStats: "📊 Match stats",
-      tabFanReplays: "🎬 Key moments & replays",
+      fanHubTitle: "Stats & replays",
+      fanHubLiveBadge: "🏟️ Live",
+      fanHubTvBadge: (sec) => `📺 TV delay: ${sec} s`,
+      tabFanStats: "📊 Stats",
+      tabFanReplays: "🎬 Replays",
       moodStandsLabel: "🏟️ Stands • Heart rate & mood",
       moodCouchLabel: "🛋️ Couch • Heart rate & mood",
       replayPlayBtn: "▶ Replay",
       replayCloseBtn: "✕ Close",
       replayAgainBtn: "↻ Replay again",
-      replayEmpty: "No key moments recorded in the current time window yet.",
+      replayEmpty: "No replays in this match window yet.",
       replayScoreLbl: "Score",
       replayPeakLbl: "Peak",
       replayZoneLbl: "Zone",
-      userTapCaption: "Your taps (cheering energy):",
-      userTapHintStadion: "Tap rapidly like TikTok Live! Your pick = 1 individual vote, every tap boosts stadium energy.",
-      userTapHintKanapa: "Tap rapidly like TikTok Live! Your pick = 1 individual vote, every tap boosts cheering energy.",
+      userTapCaption: "Your cheering energy:",
+      userTapHintStadion: "Tap fast! Your pick = 1 vote, every tap boosts the roar.",
+      userTapHintKanapa: "Tap fast! Your pick = 1 vote, every tap boosts the roar.",
+      supportingPrefix: "Supporting:",
+      changeBtn: "Change",
+      stadionDoneBtn: "Done — back to live action →",
     },
   };
 
@@ -254,19 +260,26 @@
     pl: {
       portalBrand: "GŁOS TRYBUN vs GŁOS KANAPY",
       mainTitle: "Powiedz trenerowi i zespołowi",
-      portalSubtitle: "Wyślij wspólny sygnał z trybun i sprzed ekranu w kluczowym momencie meczu. Zero instalacji aplikacji — wybierz swój widok:",
-      portalCard1Tag: "Widok mobilny 1",
-      portalCard1Title: "/stadion — Sygnał z Trybun",
-      portalCard1Desc: "Wyślij szybki impuls taktyczny dla drużyny z Twojego sektora i podziel się tętnem BPM z opaski sportowej.",
-      portalCard1Btn: "Przekaż sygnał z trybun →",
-      portalCard2Tag: "Widok mobilny 2",
-      portalCard2Title: "/kanapa — Sygnał sprzed Ekranu",
-      portalCard2Desc: "Przekaż impuls dla sztabu i zawodników z domu lub strefy kibica w Twoim mieście oraz opcjonalny puls BPM.",
-      portalCard2Btn: "Przekaż sygnał z kanapy →",
-      portalCard3Tag: "Ekran główny + DEMO / LIVE MATCH",
+      portalSubtitle: "Daj znać, co widzisz na boisku — bez instalacji aplikacji. Wybierz, skąd dziś kibicujesz:",
+      portalCard1Tag: "Na stadionie",
+      portalCard1Title: "/stadion — Jesteś na trybunach",
+      portalCard1Desc: "Wybierz trybunę, podkręć doping i wskaż zmiany prosto ze stadionu.",
+      portalCard1Btn: "Wejdź na trybuny →",
+      portalCard2Tag: "Przed ekranem",
+      portalCard2Title: "/kanapa — Oglądasz w TV lub pubie",
+      portalCard2Desc: "Ustaw czas z TV — gramy bez spoilerów. Kibicuj z domu, pubu lub strefy kibica.",
+      portalCard2Btn: "Kibicuj sprzed ekranu →",
+      portalCard3Tag: "Panel na żywo",
       portalCard3Title: "/live — Telebim & Sztab",
-      portalCard3Desc: "Przełącznik DEMO vs LIVE MATCH, naturalny zegar meczowy 1s, wykres (% impulsów + BPM), Strefa Napięcia, AI, kody QR i narzędzie +200 kibiców.",
-      portalCard3Btn: "Otwórz ekran /live →",
+      portalCard3Desc: "Ekran dla stadionu i sztabu: decyzje kibiców, emocje trybun, sytuacje boiskowe i statystyki meczu.",
+      portalCard3Btn: "Otwórz telebim /live →",
+      liveScenariosBadge: "⚡ SZYBKIE SYTUACJE BOISKOWE / SCENARIUSZE DECYZJI",
+      liveScenariosHint: "Kliknięcie natychmiast zmienia pytanie i 3 opcje na telefonach (na /kanapa z zachowaniem opóźnienia TV).",
+      liveScenFoul: "⚠️ Faul (Nic / Żółta / Czerwona)",
+      liveScenVar: "📺 Kontrowersja / VAR",
+      liveScenChance: "🎯 Sytuacja podbramkowa",
+      liveScenTactics: "🧭 Zmiana taktyki (3 opcje)",
+      liveScenDefault: "↺ Domyślny (2 opcje)",
       liveBrand: "POWIEDZ TRENEROWI I ZESPOŁOWI • TĘTNO MECZU",
       liveMatchModeLabel: "Tryb meczu",
       liveBtnModeDemo: "🧪 TRYB DEMO",
@@ -373,19 +386,26 @@
     en: {
       portalBrand: "STANDS VOICE vs COUCH VOICE",
       mainTitle: "Tell the coach and the team",
-      portalSubtitle: "Send a unified signal from the stands and from the couch at key moments of the match. No app install required — choose your view:",
-      portalCard1Tag: "Mobile view 1",
-      portalCard1Title: "/stadion — Signal from the Stands",
-      portalCard1Desc: "Send a fast tactical impulse to the team from your stadium stand and share live BPM from your sports band.",
-      portalCard1Btn: "Send signal from stands →",
-      portalCard2Tag: "Mobile view 2",
-      portalCard2Title: "/kanapa — Signal from the Couch",
-      portalCard2Desc: "Sync your TV delay (spoiler-free), pick your viewing spot and city, and send your impulse & BPM to the staff.",
-      portalCard2Btn: "Send signal from couch →",
-      portalCard3Tag: "Main screen + DEMO / LIVE MATCH",
-      portalCard3Title: "/live — Jumbotron & Coaching Staff",
-      portalCard3Desc: "DEMO vs LIVE MATCH switcher, 1s backend match clock, live chart (% impulses + BPM), Tension Zone, AI commentary, QR codes and +200 crowd simulator.",
+      portalSubtitle: "Tell the pitch what you see — no app install needed. Choose where you're watching from:",
+      portalCard1Tag: "At the stadium",
+      portalCard1Title: "/stadion — You're in the stands",
+      portalCard1Desc: "Pick your stand, boost the roar and call substitutions live from the stadium.",
+      portalCard1Btn: "Enter the stands →",
+      portalCard2Tag: "At home or pub",
+      portalCard2Title: "/kanapa — Watching on TV",
+      portalCard2Desc: "Sync your TV clock — spoiler-free. Cheer from home, a pub or a fan zone.",
+      portalCard2Btn: "Cheer from the couch →",
+      portalCard3Tag: "Live dashboard",
+      portalCard3Title: "/live — Jumbotron & Staff",
+      portalCard3Desc: "Stadium & staff screen: fan decisions, crowd energy, quick pitch scenarios and live match stats.",
       portalCard3Btn: "Open /live screen →",
+      liveScenariosBadge: "⚡ QUICK PITCH SITUATIONS / DECISION SCENARIOS",
+      liveScenariosHint: "One click switches the active question & 3 options on fan phones (respecting /kanapa TV delay).",
+      liveScenFoul: "⚠️ Foul (Play on / Yellow / Red)",
+      liveScenVar: "📺 Box Controversy / VAR",
+      liveScenChance: "🎯 Big chance",
+      liveScenTactics: "🧭 Tactical shift (3 options)",
+      liveScenDefault: "↺ Default (2 options)",
       liveBrand: "TELL THE COACH & TEAM • MATCH HEARTBEAT",
       liveMatchModeLabel: "Match mode",
       liveBtnModeDemo: "🧪 DEMO MODE",
@@ -556,82 +576,82 @@
     pl: {
       roleStadion: "STADION",
       roleKanapa: "KANAPA",
-      connLiveWs: "NA ŻYWO • WS",
-      connLiveSse: "NA ŻYWO • SSE",
-      connReconnecting: "PONOWNE ŁĄCZENIE…",
+      connLiveWs: "NA ŻYWO",
+      connLiveSse: "NA ŻYWO",
+      connReconnecting: "ŁĄCZENIE…",
       modeDemo: "TRYB DEMO",
-      modeLive: "LIVE MATCH",
-      channelStadion: "STADION • SYGNAŁ NA BOISKO",
-      channelKanapa: "KANAPA • SYGNAŁ DO SZTABU",
-      mainTitle: "Powiedz trenerowi i zespołowi",
-      step1Stadion: "KROK 1 • Komu kibicujesz i na jakiej trybunie siedzisz?",
-      step1Kanapa: "KROK 2 • Komu kibicujesz i skąd oglądasz?",
-      step1TagStadion: "Drużyna + trybuna",
-      step1TagKanapa: "Drużyna + miejsce",
-      step1TagDone: "Zmień w dowolnej chwili",
-      teamPromptStadion: "Najpierw wskaż drużynę, której kibicujesz, oraz swoją trybunę lub sektor na stadionie, aby odblokować sygnały dla zespołu i wybór zmian.",
-      teamPromptKanapa: "Wskaż drużynę, której kibicujesz, miejsce oglądania oraz swoje miasto, aby odblokować sygnały, zmiany i wynik z uwzględnieniem opóźnienia TV.",
-      needStandHint: (teamLabel) => `✓ Drużyna: ${teamLabel} — wybierz teraz swoją trybunę / sektor poniżej, aby przejść do sygnałów.`,
-      needTeamHint: (standLabel) => `✓ Trybuna: ${standLabel} — wybierz jeszcze drużynę powyżej, aby przejść do sygnałów.`,
-      selectedStadionHint: (teamLabel, standLabel) => `✓ Wybrano: ${teamLabel} • ${standLabel} — możesz zmienić drużynę lub trybunę w dowolnej chwili.`,
-      needPlaceHint: (teamLabel) => `✓ Drużyna: ${teamLabel} — wskaż jeszcze miejsce oglądania i miasto poniżej.`,
-      needTeamKanapaHint: (placeLabel) => `✓ Miejsce: ${placeLabel} — wybierz jeszcze drużynę powyżej.`,
-      readyKanapaHint: (teamLabel, placeLabel, cityLabel) => `✓ Gotowe: ${teamLabel} • ${placeLabel} • ${cityLabel} — zatwierdź poniżej, aby odsłonić sygnały i wynik.`,
-      step2Stadion: "KROK 2 • Wyślij 1 z 2 impulsów do zespołu",
-      step2Kanapa: "KROK 3 • Twój impuls sprzed ekranu dla drużyny",
-      tagStadion: "Trybuny na żywo",
-      tagKanapa: "Głos Kanapy",
-      subTitle: "Kto schodzi / Kto wchodzi z ławki?",
+      modeLive: "MECZ NA ŻYWO",
+      channelStadion: "NA STADIONIE • NA ŻYWO",
+      channelKanapa: "PRZED EKRANEM • BEZ SPOILERÓW",
+      mainTitle: "Daj znać, co widzisz na boisku",
+      step1Stadion: "1. Komu kibicujesz?",
+      step1Kanapa: "2. Komu kibicujesz?",
+      step1TagStadion: "Drużyna i trybuna",
+      step1TagKanapa: "Drużyna i miejsce",
+      step1TagDone: "Gotowe",
+      teamPromptStadion: "Wybierz drużynę i swoją trybunę — od razu przejdziesz do dopingu na żywo.",
+      teamPromptKanapa: "Wybierz drużynę, miejsce oglądania i miasto — zaraz przejdziesz do meczu na żywo.",
+      needStandHint: (teamLabel) => `✓ ${teamLabel} — wybierz jeszcze swoją trybunę poniżej.`,
+      needTeamHint: (standLabel) => `✓ ${standLabel} — wybierz jeszcze drużynę powyżej.`,
+      selectedStadionHint: (teamLabel, standLabel) => `✓ ${teamLabel} • ${standLabel}`,
+      needPlaceHint: (teamLabel) => `✓ ${teamLabel} — wskaż miejsce oglądania poniżej.`,
+      needTeamKanapaHint: (placeLabel) => `✓ ${placeLabel} — wybierz jeszcze drużynę powyżej.`,
+      readyKanapaHint: (teamLabel, placeLabel, cityLabel) => `✓ ${teamLabel} • ${placeLabel} / ${cityLabel}`,
+      step2Stadion: "Podkręć doping",
+      step2Kanapa: "Podkręć doping",
+      tagStadion: "Akcja na żywo",
+      tagKanapa: "Akcja na żywo",
+      subTitle: "Kogo zmieniamy?",
       subTag: "Zmiana",
-      subStepA: "Kto ma zejść z boiska (wyjściowa 11 — opcjonalnie):",
-      subStepB: () => "Kto ma wejść z ławki rezerwowych (opcjonalnie):",
-      subConfirmOut: (outLbl) => `Do zejścia: ${outLbl} (możesz też wskazać zmiennika)`,
-      subConfirmIn: (inLbl) => `Na wejście z ławki: ${inLbl} (możesz też wskazać, kto schodzi)`,
-      subConfirm: (outLbl, inLbl) => `Propozycja zmiany: ${outLbl} → ${inLbl}`,
-      sectorTitle: "Twoja trybuna / sektor na stadionie",
-      sectorTag: "Wymagane",
+      subStepA: "Schodzi z boiska:",
+      subStepB: () => "Wchodzi z ławki:",
+      subConfirmOut: (outLbl) => `Schodzi: ${outLbl}`,
+      subConfirmIn: (inLbl) => `Wchodzi: ${inLbl}`,
+      subConfirm: (outLbl, inLbl) => `Zmiana: ${outLbl} → ${inLbl}`,
+      sectorTitle: "Twoja trybuna / sektor",
+      sectorTag: "Wybierz",
       sectorTagDone: "Wybrano",
-      placeTitle: "Skąd oglądasz mecz?",
-      placeTag: "Wymagane",
+      placeTitle: "Skąd oglądasz?",
+      placeTag: "Wybierz",
       placeTagDone: "Wybrano",
-      placeDom: "🏠 Dom / kanapa",
-      placeBar: "🍻 Pub / sport bar",
-      placeStrefa: "🎉 Strefa kibica / znajomi",
-      cityTitle: "Miasto (gospodarze, goście lub własne)",
-      cityGroupGeneral: "🇵🇱 Ogólnopolskie / pozostałe",
+      placeDom: "🏠 Dom",
+      placeBar: "🍻 Pub / bar",
+      placeStrefa: "🎉 Strefa kibica",
+      cityTitle: "Twoje miasto",
+      cityGroupGeneral: "🇵🇱 Pozostałe miasta",
       cityCustomOption: "Inne / własne miasto…",
       cityCustomPlaceholder: "Wpisz nazwę swojego miasta…",
-      kanapaConfirmSetupBtn: "Przejdź do sygnałów, zmian i wyniku meczu →",
-      kanapaOpenProfileBtn: "⚙ Zmień drużynę / miejsce",
-      kanapaStep2Title: "Wybierz drużynę, miejsce i miasto",
-      kanapaStep2Subtitle: "Zatwierdź swój wybór, aby odblokować sygnały taktyczne, zmiany zawodników i wynik z buforem TV.",
-      tvDelay: "Opóźnienie transmisji TV / streamu",
-      tvDelayStep0: "KROK 1 • Opóźnienie transmisji TV / streamu",
-      tvGateBadge: "KALIBRACJA TV",
-      tvGateTitle: "Kalibracja czasu gry z telewizora",
-      tvGateSubtitle: "Dopasuj opóźnienie transmisji TV, aby uniknąć spoilerów wyniku przed wejściem na mecz.",
-      tvGateHint: "Aby nie zdradzić aktualnego wyniku ze stadionu, najpierw ustaw opóźnienie swojego ekranu TV lub wpisz czas z transmisji.",
-      tvConfirmBtn: "Zatwierdź opóźnienie i przejdź do wyboru drużyny i miejsca →",
-      tvOpenCalibration: "⚙ Zmień opóźnienie TV",
-      tvSummaryText: (sec) => `📺 Bufor opóźnienia TV: ${sec} s (bez spoilerów)`,
-      tvClockSync: "Dopasuj do zegara na ekranie TV",
-      tvClockHint: "Wpisz minutę i sekundę widoczną na Twoim telewizorze — automatycznie wyliczymy opóźnienie względem stadionu.",
-      tvSyncBtn: "Dopasuj do TV",
-      tvBufferBadge: (sec) => `Bufor: ${sec} s (bez spoilerów)`,
-      tvSyncedMsg: (tvStr, sec) => `Dopasowano do TV (${tvStr}) → bufor opóźnienia: ${sec} s`,
-      bpmTitleStadion: "Opaska sportowa (opcjonalnie)",
-      bpmTitleKanapa: "Symulacja tętna (opcjonalnie)",
-      bpmToggleStadion: "Przekaż tętno kibica na telebim",
-      bpmToggleKanapa: "Przekaż puls BPM przed ekranem",
-      autoSim: "Auto-symulacja żywego pulsu",
+      kanapaConfirmSetupBtn: "Gotowe — przejdź do meczu →",
+      kanapaOpenProfileBtn: "Zmień",
+      kanapaStep2Title: "Wybierz drużynę i miejsce",
+      kanapaStep2Subtitle: "Zatwierdź swój wybór, aby wejść w akcję na żywo.",
+      tvDelay: "Czas z TV",
+      tvDelayStep0: "1. Ustaw czas z TV",
+      tvGateBadge: "CZAS TV",
+      tvGateTitle: "Ustaw czas z TV — gramy bez spoilerów",
+      tvGateSubtitle: "Dopasuj zegar do swojego ekranu, a wynik pokażemy w idealnym momencie.",
+      tvGateHint: "Wpisz czas ze swojego ekranu lub ustaw opóźnienie — gramy bez spoilerów.",
+      tvConfirmBtn: "Dalej — wybierz drużynę →",
+      tvOpenCalibration: "Zmień",
+      tvSummaryText: (sec) => `📺 Czas TV: opóźnienie ${sec} s`,
+      tvClockSync: "Wpisz czas ze swojego TV",
+      tvClockHint: "Wpisz minutę i sekundę z transmisji albo dopasuj strzałkami ▲/▼.",
+      tvSyncBtn: "Dopasuj",
+      tvBufferBadge: (sec) => `Opóźnienie: ${sec} s`,
+      tvSyncedMsg: (tvStr, sec) => `Zsynchronizowano (${tvStr}) → opóźnienie ${sec} s`,
+      bpmTitleStadion: "Twoje tętno (opcjonalnie)",
+      bpmTitleKanapa: "Twoje tętno (opcjonalnie)",
+      bpmToggleStadion: "Pokaż moje tętno na telebimie",
+      bpmToggleKanapa: "Pokaż moje tętno na żywo",
+      autoSim: "Symuluj żywy puls",
       bpmLow: "Spokój",
       bpmMid: "Napięcie",
       bpmHigh: "Ekstaza",
-      previewTitle: "Sygnał dla zespołu teraz",
-      previewTag: "Strefa Napięcia",
-      trybunySay: "Trybuny mówią",
-      kanapaSay: "Kanapa mówi",
-      voteSent: (signalName) => `Sygnał „${signalName}” dotarł do zespołu i sztabu!`,
+      previewTitle: "Co mówią kibice teraz",
+      previewTag: "Trybuny vs Kanapa",
+      trybunySay: "Trybuny",
+      kanapaSay: "Kanapa",
+      voteSent: (signalName) => `Twój głos „${signalName}” poszedł na żywo!`,
     },
     sv: {
       roleStadion: "ARENA",
@@ -876,82 +896,82 @@
     en: {
       roleStadion: "STADIUM",
       roleKanapa: "COUCH",
-      connLiveWs: "LIVE • WS",
-      connLiveSse: "LIVE • SSE",
-      connReconnecting: "RECONNECTING…",
+      connLiveWs: "LIVE",
+      connLiveSse: "LIVE",
+      connReconnecting: "CONNECTING…",
       modeDemo: "DEMO MODE",
       modeLive: "LIVE MATCH",
-      channelStadion: "STADIUM • PITCH SIGNAL",
-      channelKanapa: "COUCH • COACH SIGNAL",
-      mainTitle: "Tell the coach and the team",
-      step1Stadion: "STEP 1 • Which team & which stand?",
-      step1Kanapa: "STEP 2 • Which team & where are you watching?",
-      step1TagStadion: "Team + stand",
-      step1TagKanapa: "Team + place",
-      step1TagDone: "Switch anytime",
-      teamPromptStadion: "First choose the team you support and your stadium stand/sector to unlock signals and substitution picks.",
-      teamPromptKanapa: "Choose your team, viewing spot and city to unlock signals, substitutions and your TV-delayed score.",
-      needStandHint: (teamLabel) => `✓ Team: ${teamLabel} — now pick your stadium stand/sector below.`,
-      needTeamHint: (standLabel) => `✓ Stand: ${standLabel} — now pick your team above.`,
-      selectedStadionHint: (teamLabel, standLabel) => `✓ Selected: ${teamLabel} • ${standLabel} — tap above to switch anytime.`,
-      needPlaceHint: (teamLabel) => `✓ Team: ${teamLabel} — pick your viewing spot and city below.`,
-      needTeamKanapaHint: (placeLabel) => `✓ Spot: ${placeLabel} — now pick your team above.`,
-      readyKanapaHint: (teamLabel, placeLabel, cityLabel) => `✓ Ready: ${teamLabel} • ${placeLabel} • ${cityLabel} — confirm below.`,
-      step2Stadion: "STEP 2 • Send 1 of 2 impulses to the team",
-      step2Kanapa: "STEP 3 • Your couch impulse for the team",
-      tagStadion: "Stands live",
-      tagKanapa: "Couch Voice",
-      subTitle: "Who comes off / Who comes on from bench?",
+      channelStadion: "AT THE STADIUM • LIVE",
+      channelKanapa: "WATCHING ON TV • SPOILER-FREE",
+      mainTitle: "Tell the pitch what you see",
+      step1Stadion: "1. Who are you backing?",
+      step1Kanapa: "2. Who are you backing?",
+      step1TagStadion: "Team & stand",
+      step1TagKanapa: "Team & spot",
+      step1TagDone: "Ready",
+      teamPromptStadion: "Pick your team and stand — you'll jump straight into live reactions.",
+      teamPromptKanapa: "Pick your team, viewing spot and city to join the match live.",
+      needStandHint: (teamLabel) => `✓ ${teamLabel} — now pick your stand below.`,
+      needTeamHint: (standLabel) => `✓ ${standLabel} — now pick your team above.`,
+      selectedStadionHint: (teamLabel, standLabel) => `✓ ${teamLabel} • ${standLabel}`,
+      needPlaceHint: (teamLabel) => `✓ ${teamLabel} — pick where you're watching below.`,
+      needTeamKanapaHint: (placeLabel) => `✓ ${placeLabel} — now pick your team above.`,
+      readyKanapaHint: (teamLabel, placeLabel, cityLabel) => `✓ ${teamLabel} • ${placeLabel} / ${cityLabel}`,
+      step2Stadion: "Boost the roar",
+      step2Kanapa: "Boost the roar",
+      tagStadion: "Live action",
+      tagKanapa: "Live action",
+      subTitle: "Who should come off & on?",
       subTag: "Sub",
-      subStepA: "Who should come off (Starting XI — optional):",
-      subStepB: () => "Who should come on from bench (optional):",
-      subConfirmOut: (outLbl) => `Off: ${outLbl} (optional: also pick bench sub)`,
-      subConfirmIn: (inLbl) => `On from bench: ${inLbl} (optional: also pick who comes off)`,
-      subConfirm: (outLbl, inLbl) => `Suggested change: ${outLbl} → ${inLbl}`,
-      sectorTitle: "Your stadium stand / sector",
-      sectorTag: "Required",
+      subStepA: "Coming off:",
+      subStepB: () => "Coming on from bench:",
+      subConfirmOut: (outLbl) => `Off: ${outLbl}`,
+      subConfirmIn: (inLbl) => `On: ${inLbl}`,
+      subConfirm: (outLbl, inLbl) => `Sub: ${outLbl} → ${inLbl}`,
+      sectorTitle: "Your stand / sector",
+      sectorTag: "Pick one",
       sectorTagDone: "Selected",
-      placeTitle: "Where are you watching from?",
-      placeTag: "Required",
+      placeTitle: "Where are you watching?",
+      placeTag: "Pick one",
       placeTagDone: "Selected",
-      placeDom: "🏠 Home / couch",
-      placeBar: "🍻 Pub / sport bar",
-      placeStrefa: "🎉 Fan zone / friends",
-      cityTitle: "City (home, away or custom)",
+      placeDom: "🏠 Home",
+      placeBar: "🍻 Pub / bar",
+      placeStrefa: "🎉 Fan zone",
+      cityTitle: "Your city",
       cityGroupGeneral: "Other cities",
       cityCustomOption: "Other / custom city…",
-      cityCustomPlaceholder: "Enter your city name…",
-      kanapaConfirmSetupBtn: "Continue to signals, subs & delayed score →",
-      kanapaOpenProfileBtn: "⚙ Change team / place",
-      kanapaStep2Title: "Choose team, spot & city",
-      kanapaStep2Subtitle: "Confirm your selection to unlock tactical signals, substitution picks and your TV-buffered score.",
-      tvDelay: "TV / stream delay",
-      tvDelayStep0: "STEP 1 • TV / stream delay",
-      tvGateBadge: "TV CALIBRATION",
-      tvGateTitle: "Sync match clock with your TV",
-      tvGateSubtitle: "Set your TV delay first so live goals do not spoil your broadcast.",
-      tvGateHint: "Enter your TV screen clock or pick a delay before seeing the current score and team selection.",
-      tvConfirmBtn: "Confirm delay & choose team + place →",
-      tvOpenCalibration: "⚙ Change TV delay",
-      tvSummaryText: (sec) => `📺 TV buffer: ${sec} s (spoiler-free)`,
-      tvClockSync: "Match your TV screen clock",
-      tvClockHint: "Enter the minute and second shown on your TV to calculate your delay automatically.",
-      tvSyncBtn: "Sync to TV",
-      tvBufferBadge: (sec) => `Buffer: ${sec} s (spoiler-free)`,
-      tvSyncedMsg: (tvStr, sec) => `Synced to TV (${tvStr}) → buffer delay: ${sec} s`,
-      bpmTitleStadion: "Sports band (optional)",
-      bpmTitleKanapa: "Pulse simulation (optional)",
-      bpmToggleStadion: "Share fan heart rate to screen",
-      bpmToggleKanapa: "Share BPM pulse from couch",
-      autoSim: "Auto-simulate live pulse",
+      cityCustomPlaceholder: "Enter your city…",
+      kanapaConfirmSetupBtn: "Done — join the match →",
+      kanapaOpenProfileBtn: "Change",
+      kanapaStep2Title: "Pick your team & spot",
+      kanapaStep2Subtitle: "Confirm to unlock live reactions and your TV-synced score.",
+      tvDelay: "TV clock",
+      tvDelayStep0: "1. Sync your TV clock",
+      tvGateBadge: "TV CLOCK",
+      tvGateTitle: "Sync your TV clock — spoiler-free",
+      tvGateSubtitle: "Match the clock on your screen so goals never spoil your broadcast.",
+      tvGateHint: "Enter your TV clock or pick a delay — we play spoiler-free.",
+      tvConfirmBtn: "Next — pick your team →",
+      tvOpenCalibration: "Change",
+      tvSummaryText: (sec) => `📺 TV clock: ${sec} s delay`,
+      tvClockSync: "Enter your TV clock",
+      tvClockHint: "Type the minute and second on your TV or tap ▲/▼.",
+      tvSyncBtn: "Sync",
+      tvBufferBadge: (sec) => `Delay: ${sec} s`,
+      tvSyncedMsg: (tvStr, sec) => `Synced (${tvStr}) → ${sec} s delay`,
+      bpmTitleStadion: "Your heart rate (optional)",
+      bpmTitleKanapa: "Your heart rate (optional)",
+      bpmToggleStadion: "Share my heart rate on the screen",
+      bpmToggleKanapa: "Share my heart rate live",
+      autoSim: "Simulate live pulse",
       bpmLow: "Calm",
       bpmMid: "Tension",
       bpmHigh: "Peak",
-      previewTitle: "Team signal right now",
-      previewTag: "Tension Zone",
-      trybunySay: "Stands say",
-      kanapaSay: "Couch says",
-      voteSent: (signalName) => `Signal “${signalName}” delivered to coach and team!`,
+      previewTitle: "What fans say now",
+      previewTag: "Stands vs Couch",
+      trybunySay: "Stands",
+      kanapaSay: "Couch",
+      voteSent: (signalName) => `Your call “${signalName}” is live!`,
     },
   };
 
@@ -1332,6 +1352,9 @@
     let tvCalibrationOpen = channel === "kanapa";
     let kanapaSetupConfirmed = channel !== "kanapa";
     let kanapaProfileOpen = false;
+    let stadionSetupConfirmed = false;
+    let stadionProfileOpen = channel === "stadion";
+    let currentScenarioSeq = null;
     let lastStandListKey = "";
     let lastCityListKey = "";
     let tvClockInputsTouched = false;
@@ -1362,6 +1385,10 @@
     const kanapaProfileSummaryText = document.getElementById("kanapaProfileSummaryText");
     const btnOpenKanapaProfile = document.getElementById("btnOpenKanapaProfile");
     const btnConfirmKanapaSetup = document.getElementById("btnConfirmKanapaSetup");
+    const stadionProfileSummaryBar = document.getElementById("stadionProfileSummaryBar");
+    const stadionProfileSummaryText = document.getElementById("stadionProfileSummaryText");
+    const btnOpenStadionProfile = document.getElementById("btnOpenStadionProfile");
+    const btnConfirmStadionSetup = document.getElementById("btnConfirmStadionSetup");
     const tvGateTeamsLabel = document.getElementById("tvGateTeamsLabel");
     const tvGateClockLabel = document.getElementById("tvGateClockLabel");
     const btnOpenTvCalibration = document.getElementById("btnOpenTvCalibration");
@@ -1412,8 +1439,12 @@
     const optBTitle = document.getElementById("optBTitle");
     const optBDesc = document.getElementById("optBDesc");
     const optBPct = document.getElementById("optBPct");
+    const optCTitle = document.getElementById("optCTitle");
+    const optCDesc = document.getElementById("optCDesc");
+    const optCPct = document.getElementById("optCPct");
     const btnA = document.getElementById("btnOptA");
     const btnB = document.getElementById("btnOptB");
+    const btnC = document.getElementById("btnOptC");
     const statusBanner = document.getElementById("voteConfirm");
     const userTapCountEl = document.getElementById("userTapCount");
     const lblUserTapCaption = document.getElementById("lblUserTapCaption");
@@ -1478,8 +1509,14 @@
             teamSelectedHint.hidden = true;
           }
         }
+        const extra = getFanExtra(lang || currentUiLang);
+        if (stadionProfileSummaryText && selectedSupport && selectedSector) {
+          stadionProfileSummaryText.textContent = `${extra.supportingPrefix} ${teamLabel || selectedSupport} • ${standLabel}`;
+        }
       } else {
+        const extra = getFanExtra(lang || currentUiLang);
         const placeLabel = selectedPlace ? getPlaceDisplayLabel(selectedPlace, lang || currentUiLang) : "";
+        const placeClean = placeLabel.replace(/^[^\p{L}\p{N}]+/u, "").trim() || placeLabel;
         const cityLabel = getResolvedCity();
         if (teamSelectedHint) {
           if (!tvCalibrated) {
@@ -1487,7 +1524,7 @@
           } else if (selectedSupport && selectedPlace) {
             teamSelectedHint.textContent = dict.readyKanapaHint(
               teamLabel || selectedSupport,
-              placeLabel,
+              placeClean,
               cityLabel
             );
             teamSelectedHint.hidden = false;
@@ -1495,14 +1532,14 @@
             teamSelectedHint.textContent = dict.needPlaceHint(teamLabel || selectedSupport);
             teamSelectedHint.hidden = false;
           } else if (selectedPlace) {
-            teamSelectedHint.textContent = dict.needTeamKanapaHint(placeLabel);
+            teamSelectedHint.textContent = dict.needTeamKanapaHint(placeClean);
             teamSelectedHint.hidden = false;
           } else {
             teamSelectedHint.hidden = true;
           }
         }
         if (kanapaProfileSummaryText && selectedSupport && selectedPlace) {
-          kanapaProfileSummaryText.textContent = `${teamLabel || selectedSupport} • ${placeLabel} • ${cityLabel}`;
+          kanapaProfileSummaryText.textContent = `${extra.supportingPrefix} ${teamLabel || selectedSupport} • ${placeClean} / ${cityLabel}`;
         }
       }
     }
@@ -1528,6 +1565,14 @@
         }
       } else {
         const stadionReady = Boolean(selectedSupport && selectedSector);
+        if (stadionReady && !stadionSetupConfirmed) {
+          stadionSetupConfirmed = true;
+          stadionProfileOpen = false;
+        }
+        const showStadionSetup = !stadionReady || stadionProfileOpen;
+        if (teamStepCard) teamStepCard.hidden = !showStadionSetup;
+        if (stadionProfileSummaryBar) stadionProfileSummaryBar.hidden = !stadionReady || stadionProfileOpen;
+        if (btnConfirmStadionSetup) btnConfirmStadionSetup.hidden = !(stadionReady && stadionProfileOpen);
         if (fanStep2Content) fanStep2Content.hidden = !stadionReady;
       }
       updateStepHints(latestState, currentUiLang);
@@ -1735,6 +1780,8 @@
       setText("lblCityTitle", dict.cityTitle);
       setText("btnConfirmKanapaSetup", dict.kanapaConfirmSetupBtn);
       setText("btnOpenKanapaProfile", dict.kanapaOpenProfileBtn);
+      setText("btnOpenStadionProfile", extra.changeBtn);
+      setText("btnConfirmStadionSetup", extra.stadionDoneBtn);
       if (customCityInput) {
         customCityInput.placeholder = dict.cityCustomPlaceholder;
       }
@@ -1941,7 +1988,9 @@
     function spawnTapSpark(choice, btnEl, ev) {
       const icons = choice === "A"
         ? ["🔥", "⚡", "⚽", "💥", "❤️", "📣"]
-        : ["🛡️", "⚡", "🧱", "💙", "📣", "✨"];
+        : choice === "C"
+          ? ["🟥", "⚡", "🔥", "⚖️", "💥", "📣"]
+          : ["🟨", "🛡️", "⚡", "💙", "📣", "✨"];
       const rect = btnEl ? btnEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 120, height: 60 };
       const hasCoords = ev && typeof ev.clientX === "number" && (ev.clientX > 0 || ev.clientY > 0);
       const baseX = hasCoords ? ev.clientX : rect.left + rect.width * (0.3 + Math.random() * 0.4);
@@ -1977,10 +2026,16 @@
     function showVoteConfirmBanner(choice) {
       if (!statusBanner) return;
       const dict = I18N[currentUiLang] || I18N.pl;
-      const signalName =
-        currentUiLang === "pl" && latestState && latestState.moment
-          ? (choice === "A" ? latestState.moment.option_a.short : latestState.moment.option_b.short)
-          : (choice === "A" ? optATitle.textContent : optBTitle.textContent);
+      let signalName = "";
+      if (currentUiLang === "pl" && latestState && latestState.moment) {
+        if (choice === "A") signalName = latestState.moment.option_a.short;
+        else if (choice === "C" && latestState.moment.option_c) signalName = latestState.moment.option_c.short;
+        else signalName = latestState.moment.option_b.short;
+      } else {
+        if (choice === "A") signalName = optATitle.textContent;
+        else if (choice === "C" && optCTitle) signalName = optCTitle.textContent;
+        else signalName = optBTitle.textContent;
+      }
       statusBanner.textContent = dict.voteSent(signalName);
       statusBanner.classList.add("visible");
     }
@@ -2032,6 +2087,7 @@
       selectedChoice = choice;
       btnA.classList.toggle("selected", choice === "A");
       btnB.classList.toggle("selected", choice === "B");
+      if (btnC) btnC.classList.toggle("selected", choice === "C");
 
       if (btnEl) {
         btnEl.classList.remove("tap-pop");
@@ -2058,6 +2114,7 @@
       selectedChoice = choice;
       btnA.classList.toggle("selected", choice === "A");
       btnB.classList.toggle("selected", choice === "B");
+      if (btnC) btnC.classList.toggle("selected", choice === "C");
       const payload = buildFanSignalPayload(choice, tapsCount);
       try {
         const snap = await apiPost("/api/vote", payload);
@@ -2088,6 +2145,9 @@
 
     btnA.addEventListener("click", (ev) => handleImpulseTap("A", btnA, ev));
     btnB.addEventListener("click", (ev) => handleImpulseTap("B", btnB, ev));
+    if (btnC) {
+      btnC.addEventListener("click", (ev) => handleImpulseTap("C", btnC, ev));
+    }
     window.addEventListener("pagehide", () => {
       if (pendingTapCount > 0) flushTapBatch();
     });
@@ -2402,6 +2462,23 @@
           });
         });
       }
+      if (btnOpenStadionProfile) {
+        btnOpenStadionProfile.addEventListener("click", () => {
+          stadionProfileOpen = true;
+          updateSupportButtonsUI();
+          if (teamStepCard) {
+            teamStepCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+      }
+      if (btnConfirmStadionSetup) {
+        btnConfirmStadionSetup.addEventListener("click", () => {
+          if (!selectedSupport || !selectedSector) return;
+          stadionSetupConfirmed = true;
+          stadionProfileOpen = false;
+          updateSupportButtonsUI();
+        });
+      }
     }
 
     if (bpmToggle) {
@@ -2650,8 +2727,10 @@
       const m = snap.moment;
       const modeChanged = currentMatchMode && currentMatchMode !== snap.match_mode;
       const momentChanged = currentMomentId && currentMomentId !== m.id;
+      const scenarioSeq = m.scenario_seq ?? snap.scenario_seq ?? 0;
+      const scenarioChanged = currentScenarioSeq !== null && currentScenarioSeq !== scenarioSeq;
       const countersReset = snap.total_votes === 0 && lastSeenTotalVotes > 0;
-      if (modeChanged || momentChanged || countersReset) {
+      if (modeChanged || momentChanged || scenarioChanged || countersReset) {
         selectedChoice = null;
         userTapCount = 0;
         pendingTapCount = 0;
@@ -2659,28 +2738,28 @@
         updateUserTapCounterUI(false);
         btnA.classList.remove("selected");
         btnB.classList.remove("selected");
+        if (btnC) btnC.classList.remove("selected");
         if (statusBanner) statusBanner.classList.remove("visible");
       }
       lastSeenTotalVotes = snap.total_votes || 0;
       currentMomentId = m.id;
       currentMatchMode = snap.match_mode;
+      currentScenarioSeq = scenarioSeq;
 
       minuteEl.textContent = formatHeroMinute(snap);
 
       const momentKey = snap.match_mode === "LIVE_MATCH" ? "live" : m.id;
       const langMoments = MOMENT_I18N[currentUiLang] || MOMENT_I18N.en;
       const trMoment = currentUiLang === "pl" ? null : (langMoments[momentKey] || langMoments["28"]);
+      const isNonPl = currentUiLang !== "pl";
 
       if (m.customized) {
-        titleEl.textContent =
-          currentUiLang !== "pl" && m.title_en ? m.title_en : m.title;
-        subEl.textContent = m.subtitle;
-        optATitle.textContent =
-          currentUiLang !== "pl" && m.option_a.title_en ? m.option_a.title_en : m.option_a.title;
-        optADesc.textContent = m.option_a.desc;
-        optBTitle.textContent =
-          currentUiLang !== "pl" && m.option_b.title_en ? m.option_b.title_en : m.option_b.title;
-        optBDesc.textContent = m.option_b.desc;
+        titleEl.textContent = isNonPl && m.title_en ? m.title_en : m.title;
+        subEl.textContent = isNonPl && m.subtitle_en ? m.subtitle_en : m.subtitle;
+        optATitle.textContent = isNonPl && m.option_a.title_en ? m.option_a.title_en : m.option_a.title;
+        optADesc.textContent = isNonPl && m.option_a.desc_en ? m.option_a.desc_en : m.option_a.desc;
+        optBTitle.textContent = isNonPl && m.option_b.title_en ? m.option_b.title_en : m.option_b.title;
+        optBDesc.textContent = isNonPl && m.option_b.desc_en ? m.option_b.desc_en : m.option_b.desc;
       } else if (trMoment) {
         titleEl.textContent = trMoment.title;
         subEl.textContent = trMoment.subtitle || `${snap.match_info?.matchup || ""} (${snap.match_info?.score || ""})`;
@@ -2700,6 +2779,23 @@
       const own = channel === "stadion" ? snap.stadion : snap.kanapa;
       optAPct.textContent = `${own.pct_a}%`;
       optBPct.textContent = `${own.pct_b}%`;
+      if (btnC) {
+        if (m.option_c) {
+          btnC.hidden = false;
+          if (optCTitle) {
+            optCTitle.textContent = isNonPl && m.option_c.title_en ? m.option_c.title_en : m.option_c.title;
+          }
+          if (optCDesc) {
+            optCDesc.textContent = isNonPl && m.option_c.desc_en ? m.option_c.desc_en : (m.option_c.desc || "");
+          }
+          if (optCPct) {
+            optCPct.textContent = `${own.pct_c ?? 0}%`;
+          }
+        } else {
+          btnC.hidden = true;
+          btnC.classList.remove("selected");
+        }
+      }
 
       renderSubstitutionList(snap, currentUiLang);
       renderFanMatchHub(snap, currentUiLang);
@@ -2803,6 +2899,9 @@
       btnCfgOptAEn: document.getElementById("btnCfgOptAEn"),
       btnCfgOptB: document.getElementById("btnCfgOptB"),
       btnCfgOptBEn: document.getElementById("btnCfgOptBEn"),
+      btnCfgOptC: document.getElementById("btnCfgOptC"),
+      btnCfgOptCEn: document.getElementById("btnCfgOptCEn"),
+      adminActiveScenarioBadge: document.getElementById("adminActiveScenarioBadge"),
       btnSaveButtons: document.getElementById("btnSaveButtons"),
       btnResetButtons: document.getElementById("btnResetButtons"),
       btnResetAttitude: document.getElementById("btnResetAttitude"),
@@ -2824,8 +2923,10 @@
       stadionTaps: document.getElementById("stadionTaps"),
       stadionOptALabel: document.getElementById("stadionOptALabel"),
       stadionOptBLabel: document.getElementById("stadionOptBLabel"),
+      stadionOptCLabel: document.getElementById("stadionOptCLabel"),
       stadionBarA: document.getElementById("stadionBarA"),
       stadionBarB: document.getElementById("stadionBarB"),
+      stadionBarC: document.getElementById("stadionBarC"),
       stadionSectors: document.getElementById("stadionSectors"),
 
       kanapaBpm: document.getElementById("kanapaAvgBpm"),
@@ -2835,8 +2936,10 @@
       kanapaTaps: document.getElementById("kanapaTaps"),
       kanapaOptALabel: document.getElementById("kanapaOptALabel"),
       kanapaOptBLabel: document.getElementById("kanapaOptBLabel"),
+      kanapaOptCLabel: document.getElementById("kanapaOptCLabel"),
       kanapaBarA: document.getElementById("kanapaBarA"),
       kanapaBarB: document.getElementById("kanapaBarB"),
+      kanapaBarC: document.getElementById("kanapaBarC"),
       kanapaCities: document.getElementById("kanapaCities"),
 
       tensionIndex: document.getElementById("tensionIndex"),
@@ -3409,6 +3512,28 @@
         if (el.btnCfgOptBEn && document.activeElement !== el.btnCfgOptBEn) {
           el.btnCfgOptBEn.value = cb.option_b_en || "";
         }
+        if (el.btnCfgOptC && document.activeElement !== el.btnCfgOptC) {
+          el.btnCfgOptC.value = cb.option_c_title || "";
+        }
+        if (el.btnCfgOptCEn && document.activeElement !== el.btnCfgOptCEn) {
+          el.btnCfgOptCEn.value = cb.option_c_en || "";
+        }
+      }
+
+      const activeScenId = snap.active_scenario_id || m.scenario_id || "default";
+      document.querySelectorAll("[data-scenario]").forEach((btn) => {
+        btn.classList.toggle("active-scenario", btn.dataset.scenario === activeScenId);
+      });
+      if (el.adminActiveScenarioBadge) {
+        const scenNames = {
+          default: isEn ? "Default (2 options)" : "Tryb domyślny (2 opcje)",
+          foul: isEn ? "⚠️ Foul (3 options)" : "⚠️ Faul (3 opcje)",
+          var: isEn ? "📺 VAR / Box (3 options)" : "📺 Kontrowersja / VAR (3 opcje)",
+          chance: isEn ? "🎯 Big chance (3 options)" : "🎯 Sytuacja podbramkowa (3 opcje)",
+          tactics: isEn ? "🧭 Tactical shift (3 options)" : "🧭 Zmiana taktyki (3 opcje)",
+          custom: isEn ? "✏️ Custom" : "✏️ Własny",
+        };
+        el.adminActiveScenarioBadge.textContent = scenNames[activeScenId] || activeScenId;
       }
 
       if (el.signalHeadline && snap.signal_summary) {
@@ -3419,12 +3544,16 @@
         btn.classList.toggle("active-moment", btn.dataset.moment === m.id);
       });
 
-        const optAShort = m.customized
+      const optAShort = m.customized
         ? (isEn && m.option_a.title_en ? m.option_a.title_en : (m.option_a.short || m.option_a.title))
         : (trEn ? trEn.optATitle : (m.option_a.short || m.option_a.title));
       const optBShort = m.customized
         ? (isEn && m.option_b.title_en ? m.option_b.title_en : (m.option_b.short || m.option_b.title))
         : (trEn ? trEn.optBTitle : (m.option_b.short || m.option_b.title));
+      const hasOptC = Boolean(m.option_c);
+      const optCShort = hasOptC
+        ? (isEn && m.option_c.title_en ? m.option_c.title_en : (m.option_c.short || m.option_c.title))
+        : "";
 
       // Stadion
       const s = snap.stadion;
@@ -3442,6 +3571,14 @@
       el.stadionOptBLabel.textContent = `${optBShort}: ${s.pct_b}%`;
       el.stadionBarA.style.width = `${s.pct_a}%`;
       el.stadionBarB.style.width = `${s.pct_b}%`;
+      if (el.stadionOptCLabel && el.stadionBarC) {
+        el.stadionOptCLabel.hidden = !hasOptC;
+        el.stadionBarC.hidden = !hasOptC;
+        if (hasOptC) {
+          el.stadionOptCLabel.textContent = `${optCShort}: ${s.pct_c ?? 0}%`;
+          el.stadionBarC.style.width = `${s.pct_c ?? 0}%`;
+        }
+      }
 
       if (el.stadionSectors) {
         const allStands = snap.breakdowns?.stands || snap.breakdowns?.sectors || [];
@@ -3482,6 +3619,14 @@
       el.kanapaOptBLabel.textContent = `${optBShort}: ${k.pct_b}%`;
       el.kanapaBarA.style.width = `${k.pct_a}%`;
       el.kanapaBarB.style.width = `${k.pct_b}%`;
+      if (el.kanapaOptCLabel && el.kanapaBarC) {
+        el.kanapaOptCLabel.hidden = !hasOptC;
+        el.kanapaBarC.hidden = !hasOptC;
+        if (hasOptC) {
+          el.kanapaOptCLabel.textContent = `${optCShort}: ${k.pct_c ?? 0}%`;
+          el.kanapaBarC.style.width = `${k.pct_c ?? 0}%`;
+        }
+      }
 
       if (el.kanapaPlaces) {
         el.kanapaPlaces.innerHTML = [
@@ -3559,10 +3704,14 @@
         }
       }
       if (el.statTacticalSplit) {
-        el.statTacticalSplit.textContent = `${eng.overall_pct_a ?? 0}% / ${eng.overall_pct_b ?? 0}%`;
+        el.statTacticalSplit.textContent = hasOptC
+          ? `${eng.overall_pct_a ?? 0}% / ${eng.overall_pct_b ?? 0}% / ${eng.overall_pct_c ?? 0}%`
+          : `${eng.overall_pct_a ?? 0}% / ${eng.overall_pct_b ?? 0}%`;
       }
       if (el.statTacticalNames) {
-        el.statTacticalNames.textContent = `${optAShort} vs ${optBShort}`;
+        el.statTacticalNames.textContent = hasOptC
+          ? `${optAShort} • ${optBShort} • ${optCShort}`
+          : `${optAShort} vs ${optBShort}`;
       }
       if (el.statAvgPeakBpm) {
         el.statAvgPeakBpm.textContent = `${eng.avg_bpm_overall ?? 0} / ${eng.peak_bpm_overall ?? 0} BPM`;
@@ -3575,14 +3724,18 @@
       const uniqTotal = eng.unique_votes ?? snap.unique_votes ?? snap.total_votes ?? 0;
       const uniqA = eng.unique_count_a ?? ((s.count_a || 0) + (k.count_a || 0));
       const uniqB = eng.unique_count_b ?? ((s.count_b || 0) + (k.count_b || 0));
+      const uniqC = eng.unique_count_c ?? ((s.count_c || 0) + (k.count_c || 0));
       const uniqPctA = eng.overall_pct_a ?? 0;
       const uniqPctB = eng.overall_pct_b ?? 0;
+      const uniqPctC = eng.overall_pct_c ?? 0;
 
       if (el.statUniqueTotal) {
         el.statUniqueTotal.textContent = uniqTotal.toLocaleString(numLocale);
       }
       if (el.statUniqueSplit) {
-        el.statUniqueSplit.textContent = `${optAShort}: ${uniqA.toLocaleString(numLocale)} (${uniqPctA}%) • ${optBShort}: ${uniqB.toLocaleString(numLocale)} (${uniqPctB}%)`;
+        el.statUniqueSplit.textContent = hasOptC
+          ? `${optAShort}: ${uniqA.toLocaleString(numLocale)} (${uniqPctA}%) • ${optBShort}: ${uniqB.toLocaleString(numLocale)} (${uniqPctB}%) • ${optCShort}: ${uniqC.toLocaleString(numLocale)} (${uniqPctC}%)`
+          : `${optAShort}: ${uniqA.toLocaleString(numLocale)} (${uniqPctA}%) • ${optBShort}: ${uniqB.toLocaleString(numLocale)} (${uniqPctB}%)`;
       }
       if (el.statUniqueChannels) {
         el.statUniqueChannels.textContent = isEn
@@ -3602,7 +3755,9 @@
         el.statTapRate.textContent = `${tps}/s • ${tpm}/min`;
       }
       if (el.statTapSplit) {
-        el.statTapSplit.textContent = `${optAShort}: ${(tapStats.taps_a || 0).toLocaleString(numLocale)} • ${optBShort}: ${(tapStats.taps_b || 0).toLocaleString(numLocale)}`;
+        el.statTapSplit.textContent = hasOptC
+          ? `${optAShort}: ${(tapStats.taps_a || 0).toLocaleString(numLocale)} • ${optBShort}: ${(tapStats.taps_b || 0).toLocaleString(numLocale)} • ${optCShort}: ${(tapStats.taps_c || 0).toLocaleString(numLocale)}`
+          : `${optAShort}: ${(tapStats.taps_a || 0).toLocaleString(numLocale)} • ${optBShort}: ${(tapStats.taps_b || 0).toLocaleString(numLocale)}`;
       }
       if (el.statTapChannels) {
         const stadTaps = tapStats.stadion?.total_taps || 0;
@@ -4073,6 +4228,31 @@
       });
     }
 
+    document.querySelectorAll("[data-scenario]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const scenarioId = btn.dataset.scenario;
+        if (!scenarioId) return;
+        btn.disabled = true;
+        try {
+          const snap = await apiPost("/api/match/scenario", {
+            scenario_id: scenarioId,
+            reset_votes: true,
+          });
+          buttonsFormDirty = false;
+          latestState = snap;
+          renderLiveState(snap);
+          if (el.adminAttitudeStatus) {
+            const opts = (snap.moment?.options || []).map((o) => o.short).join(" / ");
+            el.adminAttitudeStatus.textContent = `✓ Aktywny scenariusz: ${opts}`;
+          }
+        } catch (err) {
+          console.error(err);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
     async function saveCustomButtonsNow() {
       const payload = {
         title: el.btnCfgQuestion ? el.btnCfgQuestion.value : "",
@@ -4081,6 +4261,8 @@
         option_a_en: el.btnCfgOptAEn ? el.btnCfgOptAEn.value : "",
         option_b_title: el.btnCfgOptB ? el.btnCfgOptB.value : "",
         option_b_en: el.btnCfgOptBEn ? el.btnCfgOptBEn.value : "",
+        option_c_title: el.btnCfgOptC ? el.btnCfgOptC.value : "",
+        option_c_en: el.btnCfgOptCEn ? el.btnCfgOptCEn.value : "",
       };
       if (el.btnSaveButtons) el.btnSaveButtons.disabled = true;
       try {
@@ -4094,7 +4276,8 @@
         latestState = snap;
         renderLiveState(snap);
         if (el.adminAttitudeStatus) {
-          el.adminAttitudeStatus.textContent = `✓ Zastosowano przyciski: ${snap.moment.option_a.short} / ${snap.moment.option_b.short}`;
+          const opts = (snap.moment?.options || []).map((o) => o.short).join(" / ");
+          el.adminAttitudeStatus.textContent = `✓ Zastosowano przyciski: ${opts}`;
         }
       } catch (err) {
         console.error(err);
@@ -4110,6 +4293,8 @@
       el.btnCfgOptAEn,
       el.btnCfgOptB,
       el.btnCfgOptBEn,
+      el.btnCfgOptC,
+      el.btnCfgOptCEn,
     ].forEach((inp) => {
       if (!inp) return;
       inp.addEventListener("input", () => {

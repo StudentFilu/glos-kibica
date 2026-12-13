@@ -32,54 +32,54 @@
 
   <main class="mobile-shell">
     <!-- Active Match Moment & Direct Call-to-Action -->
-    <section class="card card-accent-white">
+    <section class="card card-accent-white fan-hero-card">
       <div class="moment-header">
         <span class="minute-badge tabular" id="momentMinute">28'</span>
         <span class="scoreboard-pill tabular" id="fanScoreboard">🇵🇱 Polska vs Holandia 🇳🇱</span>
       </div>
-      <div class="channel-tag" id="fanChannelTag" style="margin-bottom:4px;">KANAPA • SYGNAŁ DO SZTABU</div>
-      <h1 class="moment-title" id="fanMainTitle">Powiedz trenerowi i zespołowi</h1>
-      <p class="moment-subtitle" style="color:var(--white-80); font-weight:600; margin-bottom:6px;" id="momentTitle">
-        Kalibracja czasu gry z telewizora
+      <div class="channel-tag" id="fanChannelTag" style="margin-bottom:4px;">PRZED EKRANEM • BEZ SPOILERÓW</div>
+      <h1 class="moment-title" id="fanMainTitle">Daj znać, co widzisz na boisku</h1>
+      <p class="moment-subtitle" style="color:var(--white-80); font-weight:700; margin-bottom:2px;" id="momentTitle">
+        Ustaw czas z TV — gramy bez spoilerów
       </p>
       <p class="moment-subtitle" id="momentSubtitle">
-        Dopasuj opóźnienie transmisji TV, aby zobaczyć wynik bez spoilerów.
+        Dopasuj zegar do swojego ekranu, a wynik pokażemy dopiero w odpowiedniej sekundzie.
       </p>
     </section>
 
     <!-- Compact Reopen Bar (shown after calibration) -->
-    <section class="card tv-summary-bar" id="tvDelaySummaryBar" hidden>
-      <div class="tv-summary-inner">
-        <span class="tabular" id="tvDelaySummaryText">📺 Bufor opóźnienia TV: 15 s (bez spoilerów)</span>
-        <button type="button" class="btn" id="btnOpenTvCalibration">⚙ Zmień opóźnienie TV</button>
+    <section class="card profile-summary-bar tv-summary-bar" id="tvDelaySummaryBar" hidden>
+      <div class="profile-summary-inner tv-summary-inner">
+        <span class="profile-summary-text tabular" id="tvDelaySummaryText">📺 Czas TV: opóźnienie 15 s</span>
+        <button type="button" class="btn btn-compact" id="btnOpenTvCalibration">Zmień</button>
       </div>
     </section>
 
     <!-- Compact Profile Bar (shown after team + place/city confirmed) -->
-    <section class="card tv-summary-bar" id="kanapaProfileSummaryBar" hidden>
-      <div class="tv-summary-inner">
-        <span class="tabular" id="kanapaProfileSummaryText">🇵🇱 Polska • 🏠 Dom / kanapa • Warszawa</span>
-        <button type="button" class="btn" id="btnOpenKanapaProfile">⚙ Zmień drużynę / miejsce</button>
+    <section class="card profile-summary-bar tv-summary-bar" id="kanapaProfileSummaryBar" hidden>
+      <div class="profile-summary-inner tv-summary-inner">
+        <span class="profile-summary-text tabular" id="kanapaProfileSummaryText">Kibicujesz: 🇵🇱 Polska • Dom / Warszawa</span>
+        <button type="button" class="btn btn-compact" id="btnOpenKanapaProfile">Zmień</button>
       </div>
     </section>
 
     <!-- STEP 1 (Initial Gate on /kanapa): TV Time Calibration & Delay Buffer -->
     <section class="card" id="tvCalibrationCard">
       <div class="section-label">
-        <span id="lblTvDelay">KROK 1 • Opóźnienie transmisji TV / streamu</span>
+        <span id="lblTvDelay">1. Ustaw czas z TV</span>
         <span class="tabular" id="tvDelayVal">15 s</span>
       </div>
       <p class="moment-subtitle" id="lblTvGateHint" style="margin-bottom: 8px;">
-        Aby nie zdradzić aktualnego wyniku ze stadionu, najpierw ustaw opóźnienie swojego ekranu TV lub wpisz czas z transmisji.
+        Wpisz czas ze swojego ekranu lub ustaw opóźnienie — gramy bez spoilerów.
       </p>
       <div class="tv-hero-clock-box" id="tvHeroClockBox">
         <div class="tv-hero-clock-top">
-          <span class="tv-hero-clock-label" id="lblTvHeroClock">ZEGAR SYNCHRONIZACJI TV</span>
+          <span class="tv-hero-clock-label" id="lblTvHeroClock">TWÓJ ZEGAR TV</span>
           <span class="tv-hero-clock-pill tabular" id="tvHeroLiveStadium">Stadion: 28:00</span>
         </div>
         <div class="tv-hero-clock-time tabular" id="tvHeroClock">27:45</div>
         <div class="tv-hero-clock-sub tabular" id="tvHeroClockSub">
-          Podgląd czasu na Twoim TV (bufor 15 s • wynik ukryty bez spoilerów)
+          Czas na Twoim TV (opóźnienie 15 s • wynik ukryty)
         </div>
       </div>
 
@@ -104,11 +104,11 @@
 
       <div class="tv-sync-box" id="tvSyncBox">
         <div class="section-label" style="margin-bottom: 6px;">
-          <span id="lblTvClockSync">Dopasuj do zegara na ekranie TV</span>
-          <span class="tabular tv-buffer-tag" id="tvBufferBadge">Bufor: 15 s (bez spoilerów)</span>
+          <span id="lblTvClockSync">Wpisz czas ze swojego TV</span>
+          <span class="tabular tv-buffer-tag" id="tvBufferBadge">Opóźnienie: 15 s</span>
         </div>
         <p class="moment-subtitle" id="lblTvClockHint" style="margin-bottom: 8px;">
-          Wpisz minutę i sekundę widoczną na Twoim telewizorze lub kliknij strzałki ▲/▼ — podczas wpisywania zegar nie nadpisze Twoich cyfr.
+          Wpisz minutę i sekundę z transmisji albo dopasuj strzałkami ▲/▼.
         </p>
         <div class="tv-clock-row tv-clock-steppers">
           <div class="tv-stepper-group">
@@ -128,24 +128,24 @@
               <button type="button" class="tv-step-btn" id="btnTvSecUp" data-tv-field-step="sec:1" aria-label="Zwiększ sekundę">▲</button>
             </div>
           </div>
-          <button type="button" class="btn btn-white" id="btnSyncTvClock">Dopasuj do TV</button>
+          <button type="button" class="btn btn-white" id="btnSyncTvClock">Dopasuj</button>
         </div>
         <div class="status-banner" id="tvSyncStatus" style="margin-top: 8px;"></div>
       </div>
 
       <button type="button" class="btn btn-white" id="btnConfirmTvDelay" style="width:100%; justify-content:center; margin-top:12px;">
-        Zatwierdź opóźnienie i przejdź do wyboru drużyny →
+        Dalej — wybierz drużynę →
       </button>
     </section>
 
     <!-- STEP 2: Team Support + Couch Place & City Selection - Hidden until TV calibration confirmed -->
     <section class="card" id="teamStepCard" hidden>
       <div class="section-label">
-        <span id="lblStep1">KROK 2 • Komu kibicujesz i skąd oglądasz?</span>
-        <span id="lblStep1Tag">Drużyna + miejsce</span>
+        <span id="lblStep1">2. Komu kibicujesz?</span>
+        <span id="lblStep1Tag">Drużyna i miejsce</span>
       </div>
       <p class="moment-subtitle" id="lblTeamPrompt" style="margin-bottom: 10px;">
-        Wskaż drużynę, której kibicujesz, miejsce oglądania oraz swoje miasto, aby odblokować sygnały, zmiany i wynik z uwzględnieniem opóźnienia TV.
+        Wybierz drużynę, miejsce oglądania i miasto — zaraz przejdziesz do meczu na żywo.
       </p>
       <div class="support-segmented" role="group" aria-label="Komu kibicujesz?">
         <button type="button" class="pill-btn support-btn" data-support="home" id="btnSupportHome">🇵🇱 Polska</button>
@@ -154,17 +154,17 @@
 
       <div class="step-subbox" id="kanapaLocationBox">
         <div class="section-label" style="margin-bottom: 8px;">
-          <span id="lblPlaceTitle">Skąd oglądasz mecz?</span>
-          <span id="lblPlaceTag">Wymagane</span>
+          <span id="lblPlaceTitle">Skąd oglądasz?</span>
+          <span id="lblPlaceTag">Wybierz</span>
         </div>
         <div class="segmented segmented-3" role="group" aria-label="Miejsce kibicowania">
-          <button type="button" class="pill-btn" data-place="dom" id="btnPlaceDom">🏠 Dom / kanapa</button>
-          <button type="button" class="pill-btn" data-place="bar" id="btnPlaceBar">🍻 Pub / sport bar</button>
-          <button type="button" class="pill-btn" data-place="strefa" id="btnPlaceStrefa">🎉 Strefa kibica / znajomi</button>
+          <button type="button" class="pill-btn" data-place="dom" id="btnPlaceDom">🏠 Dom</button>
+          <button type="button" class="pill-btn" data-place="bar" id="btnPlaceBar">🍻 Pub / bar</button>
+          <button type="button" class="pill-btn" data-place="strefa" id="btnPlaceStrefa">🎉 Strefa kibica</button>
         </div>
 
         <div class="section-label" style="margin-top: 10px; margin-bottom: 6px;">
-          <span id="lblCityTitle">Miasto (gospodarze, goście lub własne)</span>
+          <span id="lblCityTitle">Twoje miasto</span>
         </div>
         <select id="citySelect" class="select-input" aria-label="Wybór miasta">
           <optgroup label="🇵🇱 Polska">
@@ -199,17 +199,17 @@
 
       <div class="team-selected-hint" id="teamSelectedHint" hidden></div>
       <button type="button" class="btn btn-white" id="btnConfirmKanapaSetup" style="width:100%; justify-content:center; margin-top:12px;" disabled>
-        Przejdź do sygnałów, zmian i wyniku meczu →
+        Gotowe — przejdź do meczu →
       </button>
     </section>
 
     <!-- STEP 3: Unlocked after TV sync AND selecting team + place/city -->
     <div class="fan-step2-content" id="fanStep2Content" hidden>
-      <!-- 2 Quick Tactical Impulses -->
+      <!-- Quick Live Reactions / Decisions (2 or 3 options depending on pitch scenario) -->
       <section class="card impulse-card-wrap">
         <div class="section-label">
-          <span id="lblImpulsesTitle">KROK 3 • Twój impuls sprzed ekranu dla drużyny</span>
-          <span id="lblImpulsesTag">Głos Kanapy</span>
+          <span id="lblImpulsesTitle">Podkręć doping</span>
+          <span id="lblImpulsesTag">Akcja na żywo</span>
         </div>
         <div class="impulse-grid" id="impulseGrid">
           <button type="button" class="impulse-btn opt-a" id="btnOptA">
@@ -229,14 +229,23 @@
             </span>
             <span class="impulse-pct tabular" id="optBPct">0%</span>
           </button>
+
+          <button type="button" class="impulse-btn opt-c" id="btnOptC" hidden>
+            <span class="impulse-key">3</span>
+            <span class="impulse-body">
+              <div class="impulse-name" id="optCTitle">—</div>
+              <div class="impulse-desc" id="optCDesc">—</div>
+            </span>
+            <span class="impulse-pct tabular" id="optCPct">0%</span>
+          </button>
         </div>
         <div class="user-tap-bar" id="userTapCounterBox" aria-live="polite">
           <div class="user-tap-main">
             <span class="user-tap-flame" aria-hidden="true">🔥</span>
-            <span class="user-tap-caption" id="lblUserTapCaption">Twoje tapnięcia (energia dopingu):</span>
+            <span class="user-tap-caption" id="lblUserTapCaption">Twoja energia dopingu:</span>
             <strong class="user-tap-count tabular" id="userTapCount">0</strong>
           </div>
-          <div class="user-tap-hint" id="lblUserTapHint">Tapuj szybko jak na TikTok Live! Twój wybór = 1 głos indywidualny, każde tapnięcie podbija energię dopingu.</div>
+          <div class="user-tap-hint" id="lblUserTapHint">Tapuj szybko! Twój wybór = 1 głos, każde kliknięcie podkręca doping.</div>
         </div>
         <div class="status-banner" id="voteConfirm" style="margin-top: 10px;"></div>
       </section>
@@ -244,14 +253,14 @@
       <!-- Independent Player Substitution Picks: Starting XI OUT & Bench IN -->
       <section class="card" id="subCard">
         <div class="section-label">
-          <span id="lblSubTitle">Kto schodzi / Kto wchodzi z ławki?</span>
+          <span id="lblSubTitle">Kogo zmieniamy?</span>
           <span id="lblSubTag">Zmiana</span>
         </div>
-        <div class="sub-step-label" id="lblSubStepA">Kto ma zejść z boiska (wyjściowa 11 — opcjonalnie):</div>
+        <div class="sub-step-label" id="lblSubStepA">Schodzi z boiska:</div>
         <div class="player-grid" id="subOutList"></div>
 
         <div class="sub-bench-box" id="subBenchBox">
-          <div class="sub-step-label" id="lblSubStepB">Kto ma wejść z ławki rezerwowych (opcjonalnie):</div>
+          <div class="sub-step-label" id="lblSubStepB">Wchodzi z ławki:</div>
           <div class="player-grid" id="subInList"></div>
         </div>
         <div class="status-banner" id="subConfirm" style="margin-top: 10px;"></div>
@@ -261,10 +270,10 @@
       <section class="card">
         <div class="bpm-header">
           <div>
-            <div class="section-label" id="lblBpmTitle" style="margin-bottom: 4px;">Symulacja tętna (opcjonalnie)</div>
+            <div class="section-label" id="lblBpmTitle" style="margin-bottom: 4px;">Twoje tętno (opcjonalnie)</div>
             <label class="toggle-switch">
               <input type="checkbox" id="bpmEnabled" checked />
-              <span id="lblBpmToggle">Przekaż puls BPM przed ekranem</span>
+              <span id="lblBpmToggle">Pokaż moje tętno na żywo</span>
             </label>
           </div>
           <div class="bpm-readout">
@@ -283,7 +292,7 @@
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="autoSimToggle" />
-            <span id="lblAutoSim">Auto-symulacja pulsu na kanapie</span>
+            <span id="lblAutoSim">Symuluj żywy puls</span>
           </label>
         </div>
       </section>
@@ -291,19 +300,19 @@
       <!-- Live Team Signal Preview -->
       <section class="card">
         <div class="section-label">
-          <span id="lblPreviewTitle">Sygnał dla zespołu teraz</span>
-          <span id="lblPreviewTag">Strefa Napięcia</span>
+          <span id="lblPreviewTitle">Co mówią kibice teraz</span>
+          <span id="lblPreviewTag">Trybuny vs Kanapa</span>
         </div>
         <p class="moment-subtitle" id="miniSignalHeadline" style="margin-bottom: 10px; color: var(--white-80); font-weight: 600;">
-          Ładowanie przekazu z trybun i kanapy…
+          Zbieramy głosy z trybun i kanapy…
         </p>
         <div class="mini-compare">
           <div class="mini-stat">
-            <div class="mini-stat-label" id="lblTrybunySay" style="color:#ff8596;">Trybuny mówią</div>
+            <div class="mini-stat-label" id="lblTrybunySay" style="color:#ff8596;">Trybuny</div>
             <div class="mini-stat-val tabular" id="miniStadionBpm">— BPM</div>
           </div>
           <div class="mini-stat">
-            <div class="mini-stat-label" id="lblKanapaSay">Kanapa mówi</div>
+            <div class="mini-stat-label" id="lblKanapaSay">Kanapa</div>
             <div class="mini-stat-val tabular" id="miniKanapaBpm">— BPM</div>
           </div>
         </div>
@@ -312,12 +321,12 @@
       <!-- Match Stats & Key Moments / Replays Hub (TV-Delay Synchronized) -->
       <section class="card" id="fanMatchHubCard">
         <div class="section-label" style="margin-bottom: 8px;">
-          <span id="lblFanHubTitle">Centrum meczu</span>
-          <span class="tabular tv-buffer-tag" id="fanHubDelayBadge">📺 Bufor TV: 15 s</span>
+          <span id="lblFanHubTitle">Statystyki i powtórki</span>
+          <span class="tabular tv-buffer-tag" id="fanHubDelayBadge">📺 Opóźnienie TV: 15 s</span>
         </div>
         <div class="fan-hub-tabs" role="tablist" aria-label="Statystyki meczu i powtórki">
-          <button type="button" class="pill-btn active-white" id="tabFanStats" data-fan-tab="stats" role="tab" aria-selected="true">📊 Statystyki meczu</button>
-          <button type="button" class="pill-btn" id="tabFanReplays" data-fan-tab="replays" role="tab" aria-selected="false">🎬 Kluczowe momenty i powtórki</button>
+          <button type="button" class="pill-btn active-white" id="tabFanStats" data-fan-tab="stats" role="tab" aria-selected="true">📊 Statystyki</button>
+          <button type="button" class="pill-btn" id="tabFanReplays" data-fan-tab="replays" role="tab" aria-selected="false">🎬 Powtórki</button>
         </div>
 
         <!-- Tab 1: Live Match Stats -->

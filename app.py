@@ -426,15 +426,28 @@ def create_handler(ctx: AppContext):
                                         title=msg.get("title"),
                                         title_en=msg.get("title_en"),
                                         subtitle=msg.get("subtitle"),
+                                        subtitle_en=msg.get("subtitle_en"),
                                         option_a_title=msg.get("option_a_title") or msg.get("option_a"),
                                         option_a_short=msg.get("option_a_short"),
                                         option_a_desc=msg.get("option_a_desc"),
                                         option_a_en=msg.get("option_a_en"),
+                                        option_a_desc_en=msg.get("option_a_desc_en"),
                                         option_b_title=msg.get("option_b_title") or msg.get("option_b"),
                                         option_b_short=msg.get("option_b_short"),
                                         option_b_desc=msg.get("option_b_desc"),
                                         option_b_en=msg.get("option_b_en"),
+                                        option_b_desc_en=msg.get("option_b_desc_en"),
+                                        option_c_title=msg.get("option_c_title") or msg.get("option_c"),
+                                        option_c_short=msg.get("option_c_short"),
+                                        option_c_desc=msg.get("option_c_desc"),
+                                        option_c_en=msg.get("option_c_en"),
+                                        option_c_desc_en=msg.get("option_c_desc_en"),
                                         reset=bool(msg.get("reset", False)),
+                                    )
+                                elif isinstance(msg, dict) and msg.get("type") == "set_scenario":
+                                    ctx.engine.apply_vote_scenario(
+                                        scenario_id=str(msg.get("scenario_id") or msg.get("scenario") or ""),
+                                        reset_votes=bool(msg.get("reset_votes", True)),
                                     )
                                 elif isinstance(msg, dict) and msg.get("type") == "reset_attitude":
                                     ctx.engine.reset_attitude(
@@ -833,16 +846,37 @@ def create_handler(ctx: AppContext):
                     title=body.get("title"),
                     title_en=body.get("title_en"),
                     subtitle=body.get("subtitle"),
+                    subtitle_en=body.get("subtitle_en"),
                     option_a_title=body.get("option_a_title") or body.get("option_a"),
                     option_a_short=body.get("option_a_short"),
                     option_a_desc=body.get("option_a_desc"),
                     option_a_en=body.get("option_a_en"),
+                    option_a_desc_en=body.get("option_a_desc_en"),
                     option_b_title=body.get("option_b_title") or body.get("option_b"),
                     option_b_short=body.get("option_b_short"),
                     option_b_desc=body.get("option_b_desc"),
                     option_b_en=body.get("option_b_en"),
+                    option_b_desc_en=body.get("option_b_desc_en"),
+                    option_c_title=body.get("option_c_title") or body.get("option_c"),
+                    option_c_short=body.get("option_c_short"),
+                    option_c_desc=body.get("option_c_desc"),
+                    option_c_en=body.get("option_c_en"),
+                    option_c_desc_en=body.get("option_c_desc_en"),
                     reset=bool(body.get("reset", False)),
                 )
+                snap = ctx.refresh_ai_commentary()
+                snap["network"] = ctx.network_info(self.headers.get("Host"))
+                self._send_json(HTTPStatus.OK, snap)
+                return
+
+            if path in ("/api/match/scenario", "/api/admin/scenario"):
+                scenario_id = str(body.get("scenario_id") or body.get("scenario") or "").strip()
+                reset_votes = bool(body.get("reset_votes", True))
+                try:
+                    ctx.engine.apply_vote_scenario(scenario_id=scenario_id, reset_votes=reset_votes)
+                except ValueError as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                    return
                 snap = ctx.refresh_ai_commentary()
                 snap["network"] = ctx.network_info(self.headers.get("Host"))
                 self._send_json(HTTPStatus.OK, snap)

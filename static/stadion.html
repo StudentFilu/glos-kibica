@@ -32,29 +32,37 @@
 
   <main class="mobile-shell">
     <!-- Active Match Moment & Direct Call-to-Action -->
-    <section class="card card-accent-red">
+    <section class="card card-accent-red fan-hero-card">
       <div class="moment-header">
         <span class="minute-badge tabular" id="momentMinute">28'</span>
         <span class="scoreboard-pill tabular" id="fanScoreboard">Polska 1 : 1 Holandia</span>
       </div>
-      <div class="channel-tag" id="fanChannelTag" style="margin-bottom:4px;">STADION • SYGNAŁ NA BOISKO</div>
-      <h1 class="moment-title" id="fanMainTitle">Powiedz trenerowi i zespołowi</h1>
-      <p class="moment-subtitle" style="color:var(--white-80); font-weight:600; margin-bottom:6px;" id="momentTitle">
+      <div class="channel-tag" id="fanChannelTag" style="margin-bottom:4px;">NA STADIONIE • NA ŻYWO</div>
+      <h1 class="moment-title" id="fanMainTitle">Daj znać, co widzisz na boisku</h1>
+      <p class="moment-subtitle" style="color:var(--white-80); font-weight:700; margin-bottom:2px;" id="momentTitle">
         Rzut wolny na 22. metrze
       </p>
       <p class="moment-subtitle" id="momentSubtitle">
-        Wyślij wspólny sygnał z trybun i sprzed ekranu w kluczowym momencie meczu
+        Podkręć doping i przekaż drużynie swoją podpowiedź.
       </p>
     </section>
 
-    <!-- STEP 1: Team Support & Stadium Stand Selection ("Komu kibicujesz?" + Trybuna) -->
+    <!-- Compact Profile Bar (shown after team + stand confirmed) -->
+    <section class="card profile-summary-bar" id="stadionProfileSummaryBar" hidden>
+      <div class="profile-summary-inner">
+        <span class="profile-summary-text tabular" id="stadionProfileSummaryText">Kibicujesz: 🇵🇱 Polska • Trybuna Północna</span>
+        <button type="button" class="btn btn-compact" id="btnOpenStadionProfile">Zmień</button>
+      </div>
+    </section>
+
+    <!-- STEP 1: Team Support & Stadium Stand Selection -->
     <section class="card" id="teamStepCard">
       <div class="section-label">
-        <span id="lblStep1">KROK 1 • Komu kibicujesz i na jakiej trybunie siedzisz?</span>
-        <span id="lblStep1Tag">Drużyna + trybuna</span>
+        <span id="lblStep1">1. Komu kibicujesz?</span>
+        <span id="lblStep1Tag">Drużyna i trybuna</span>
       </div>
       <p class="moment-subtitle" id="lblTeamPrompt" style="margin-bottom: 10px;">
-        Najpierw wskaż drużynę, której kibicujesz, oraz swoją trybunę lub sektor na stadionie, aby odblokować sygnały dla zespołu i wybór zmian.
+        Wybierz drużynę i swoją trybunę — od razu przejdziesz do dopingu na żywo.
       </p>
       <div class="support-segmented" role="group" aria-label="Komu kibicujesz?">
         <button type="button" class="pill-btn support-btn" data-support="home" id="btnSupportHome">🇵🇱 Polska</button>
@@ -63,8 +71,8 @@
 
       <div class="step-subbox" id="stadionStandBox">
         <div class="section-label" style="margin-bottom: 8px;">
-          <span id="lblSectorTitle">Twoja trybuna / sektor na stadionie</span>
-          <span id="lblSectorTag">Wymagane</span>
+          <span id="lblSectorTitle">Twoja trybuna / sektor</span>
+          <span id="lblSectorTag">Wybierz</span>
         </div>
         <div class="pill-group" id="standPickerGroup" role="group" aria-label="Wybór trybuny lub sektora">
           <button type="button" class="pill-btn" data-sector="Trybuna Północna" data-stand="Trybuna Północna">Trybuna Północna</button>
@@ -79,15 +87,18 @@
       </div>
 
       <div class="team-selected-hint" id="teamSelectedHint" hidden></div>
+      <button type="button" class="btn btn-red" id="btnConfirmStadionSetup" style="width:100%; justify-content:center; margin-top:10px;" hidden>
+        Gotowe — wróć do dopingu →
+      </button>
     </section>
 
-    <!-- STEP 2: Unlocked after selecting team -->
+    <!-- STEP 2: Unlocked after selecting team & stand -->
     <div class="fan-step2-content" id="fanStep2Content" hidden>
-      <!-- 2 Quick Tactical Impulses -->
+      <!-- Quick Live Reactions / Decisions (2 or 3 options depending on pitch scenario) -->
       <section class="card impulse-card-wrap">
         <div class="section-label">
-          <span id="lblImpulsesTitle">KROK 2 • Wyślij 1 z 2 impulsów do zespołu</span>
-          <span id="lblImpulsesTag">Trybuny na żywo</span>
+          <span id="lblImpulsesTitle">2. Podkręć doping</span>
+          <span id="lblImpulsesTag">Akcja na żywo</span>
         </div>
         <div class="impulse-grid" id="impulseGrid">
           <button type="button" class="impulse-btn opt-a" id="btnOptA">
@@ -107,14 +118,23 @@
             </span>
             <span class="impulse-pct tabular" id="optBPct">0%</span>
           </button>
+
+          <button type="button" class="impulse-btn opt-c" id="btnOptC" hidden>
+            <span class="impulse-key">3</span>
+            <span class="impulse-body">
+              <div class="impulse-name" id="optCTitle">—</div>
+              <div class="impulse-desc" id="optCDesc">—</div>
+            </span>
+            <span class="impulse-pct tabular" id="optCPct">0%</span>
+          </button>
         </div>
         <div class="user-tap-bar" id="userTapCounterBox" aria-live="polite">
           <div class="user-tap-main">
             <span class="user-tap-flame" aria-hidden="true">🔥</span>
-            <span class="user-tap-caption" id="lblUserTapCaption">Twoje tapnięcia (energia dopingu):</span>
+            <span class="user-tap-caption" id="lblUserTapCaption">Twoja energia dopingu:</span>
             <strong class="user-tap-count tabular" id="userTapCount">0</strong>
           </div>
-          <div class="user-tap-hint" id="lblUserTapHint">Tapuj szybko jak na TikTok Live! Twój wybór = 1 głos indywidualny, każde tapnięcie podbija energię trybun.</div>
+          <div class="user-tap-hint" id="lblUserTapHint">Tapuj szybko! Twój wybór = 1 głos, każde kliknięcie podkręca doping.</div>
         </div>
         <div class="status-banner" id="voteConfirm" style="margin-top: 10px;"></div>
       </section>
@@ -122,14 +142,14 @@
       <!-- Independent Player Substitution Picks: Starting XI OUT & Bench IN -->
       <section class="card" id="subCard">
         <div class="section-label">
-          <span id="lblSubTitle">Kto schodzi / Kto wchodzi z ławki?</span>
+          <span id="lblSubTitle">Kogo zmieniamy?</span>
           <span id="lblSubTag">Zmiana</span>
         </div>
-        <div class="sub-step-label" id="lblSubStepA">Kto ma zejść z boiska (wyjściowa 11 — opcjonalnie):</div>
+        <div class="sub-step-label" id="lblSubStepA">Schodzi z boiska:</div>
         <div class="player-grid" id="subOutList"></div>
 
         <div class="sub-bench-box" id="subBenchBox">
-          <div class="sub-step-label" id="lblSubStepB">Kto ma wejść z ławki rezerwowych (opcjonalnie):</div>
+          <div class="sub-step-label" id="lblSubStepB">Wchodzi z ławki:</div>
           <div class="player-grid" id="subInList"></div>
         </div>
         <div class="status-banner" id="subConfirm" style="margin-top: 10px;"></div>
@@ -139,10 +159,10 @@
       <section class="card">
         <div class="bpm-header">
           <div>
-            <div class="section-label" id="lblBpmTitle" style="margin-bottom: 4px;">Opaska sportowa (opcjonalnie)</div>
+            <div class="section-label" id="lblBpmTitle" style="margin-bottom: 4px;">Twoje tętno (opcjonalnie)</div>
             <label class="toggle-switch">
               <input type="checkbox" id="bpmEnabled" checked />
-              <span id="lblBpmToggle">Przekaż tętno kibica na telebim</span>
+              <span id="lblBpmToggle">Pokaż moje tętno na telebimie</span>
             </label>
           </div>
           <div class="bpm-readout">
@@ -161,7 +181,7 @@
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="autoSimToggle" />
-            <span id="lblAutoSim">Auto-symulacja żywego pulsu z opaski</span>
+            <span id="lblAutoSim">Symuluj żywy puls</span>
           </label>
         </div>
       </section>
@@ -169,19 +189,19 @@
       <!-- Live Team Signal Preview -->
       <section class="card">
         <div class="section-label">
-          <span id="lblPreviewTitle">Sygnał dla zespołu teraz</span>
-          <span id="lblPreviewTag">Strefa Napięcia</span>
+          <span id="lblPreviewTitle">Co mówią kibice teraz</span>
+          <span id="lblPreviewTag">Trybuny vs Kanapa</span>
         </div>
         <p class="moment-subtitle" id="miniSignalHeadline" style="margin-bottom: 10px; color: var(--white-80); font-weight: 600;">
-          Ładowanie przekazu z trybun i kanapy…
+          Zbieramy głosy z trybun i kanapy…
         </p>
         <div class="mini-compare">
           <div class="mini-stat">
-            <div class="mini-stat-label" id="lblTrybunySay" style="color:#ff8596;">Trybuny mówią</div>
+            <div class="mini-stat-label" id="lblTrybunySay" style="color:#ff8596;">Trybuny</div>
             <div class="mini-stat-val tabular" id="miniStadionBpm">— BPM</div>
           </div>
           <div class="mini-stat">
-            <div class="mini-stat-label" id="lblKanapaSay">Kanapa mówi</div>
+            <div class="mini-stat-label" id="lblKanapaSay">Kanapa</div>
             <div class="mini-stat-val tabular" id="miniKanapaBpm">— BPM</div>
           </div>
         </div>
@@ -190,12 +210,12 @@
       <!-- Match Stats & Key Moments / Replays Hub (Live Stadium) -->
       <section class="card" id="fanMatchHubCard">
         <div class="section-label" style="margin-bottom: 8px;">
-          <span id="lblFanHubTitle">Centrum meczu</span>
-          <span class="tabular" id="fanHubDelayBadge">🏟️ Na żywo (stadion)</span>
+          <span id="lblFanHubTitle">3. Statystyki i powtórki</span>
+          <span class="tabular" id="fanHubDelayBadge">🏟️ Na żywo</span>
         </div>
         <div class="fan-hub-tabs" role="tablist" aria-label="Statystyki meczu i powtórki">
-          <button type="button" class="pill-btn active" id="tabFanStats" data-fan-tab="stats" role="tab" aria-selected="true">📊 Statystyki meczu</button>
-          <button type="button" class="pill-btn" id="tabFanReplays" data-fan-tab="replays" role="tab" aria-selected="false">🎬 Kluczowe momenty i powtórki</button>
+          <button type="button" class="pill-btn active" id="tabFanStats" data-fan-tab="stats" role="tab" aria-selected="true">📊 Statystyki</button>
+          <button type="button" class="pill-btn" id="tabFanReplays" data-fan-tab="replays" role="tab" aria-selected="false">🎬 Powtórki</button>
         </div>
 
         <!-- Tab 1: Live Match Stats -->

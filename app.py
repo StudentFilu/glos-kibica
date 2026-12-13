@@ -411,6 +411,22 @@ def create_handler(ctx: AppContext):
                                     self.connection.sendall(ws_encode_frame(0x1, ack))
                                     if snap["total_votes"] > 0 and snap["total_votes"] % 5 == 0:
                                         ctx.refresh_ai_commentary()
+                                elif isinstance(msg, dict) and msg.get("type") in ("reaction", "reaction_batch"):
+                                    snap, vid, rx_meta = ctx.engine.submit_reaction_batch(
+                                        channel=str(msg.get("channel", "")),
+                                        reaction=str(msg.get("reaction") or msg.get("reaction_id") or ""),
+                                        taps=int(msg.get("taps", msg.get("count", 1)) or 1),
+                                        fan_id=msg.get("fan_id"),
+                                        voter_id=msg.get("voter_id"),
+                                        supported_team=msg.get("supported_team"),
+                                        tv_delay_sec=msg.get("tv_delay_sec", client_delay_sec),
+                                        match_seconds=msg.get("match_seconds"),
+                                    )
+                                    ack = json.dumps(
+                                        {"type": "reaction_ack", "fan_id": vid, "reaction_result": rx_meta},
+                                        ensure_ascii=False,
+                                    ).encode("utf-8")
+                                    self.connection.sendall(ws_encode_frame(0x1, ack))
                                 elif isinstance(msg, dict) and msg.get("type") == "pulse":
                                     vid = str(msg.get("voter_id", "")).strip()
                                     if vid and msg.get("bpm") is not None:
@@ -631,6 +647,27 @@ def create_handler(ctx: AppContext):
                 snap["voter_id"] = fan_id
                 snap["fan_id"] = fan_id
                 snap["tap_result"] = tap_meta
+                self._send_json(HTTPStatus.OK, snap)
+                return
+
+            if path in ("/api/reaction", "/api/reactions"):
+                try:
+                    snap, fan_id, rx_meta = ctx.engine.submit_reaction_batch(
+                        channel=str(body.get("channel", "")),
+                        reaction=str(body.get("reaction") or body.get("reaction_id") or ""),
+                        taps=int(body.get("taps", body.get("count", 1)) or 1),
+                        fan_id=body.get("fan_id"),
+                        voter_id=body.get("voter_id"),
+                        supported_team=body.get("supported_team"),
+                        tv_delay_sec=body.get("tv_delay_sec"),
+                        match_seconds=body.get("match_seconds"),
+                    )
+                except (ValueError, TypeError) as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                    return
+                snap["voter_id"] = fan_id
+                snap["fan_id"] = fan_id
+                snap["reaction_result"] = rx_meta
                 self._send_json(HTTPStatus.OK, snap)
                 return
 

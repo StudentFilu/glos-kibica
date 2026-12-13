@@ -2731,3 +2731,175 @@ select {
   color: #fff;
   box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35);
 }
+
+/* ========================================================
+   DYNAMIC 2-OPTION VS 3-OPTION LAYOUT + PERMANENT EMOTION REACTIONS
+   ======================================================== */
+.impulse-btn[hidden],
+.split-labels span[hidden],
+.split-bar div[hidden] {
+  display: none !important;
+}
+
+.impulse-grid.cols-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.impulse-grid.cols-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 540px) {
+  .impulse-grid.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .impulse-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .impulse-grid.cols-3 .impulse-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px;
+  }
+  .impulse-grid.cols-3 .impulse-pct {
+    margin-left: 0;
+    align-self: flex-end;
+  }
+}
+
+.emotion-reactions-card {
+  border-color: rgba(56, 189, 248, 0.28);
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.9), rgba(10, 14, 24, 0.94));
+}
+
+.emotion-reactions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.reaction-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--white-100);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.82rem;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reaction-btn:active,
+.reaction-btn.tap-pop {
+  transform: scale(0.95);
+}
+
+.reaction-btn.react-goal {
+  border-color: rgba(52, 211, 153, 0.42);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.78));
+}
+.reaction-btn.react-boo {
+  border-color: rgba(248, 113, 113, 0.42);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(15, 23, 42, 0.78));
+}
+.reaction-btn.react-gasp {
+  border-color: rgba(251, 191, 36, 0.42);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.78));
+}
+.reaction-btn.react-cheer {
+  border-color: rgba(56, 189, 248, 0.42);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(15, 23, 42, 0.78));
+}
+
+.reaction-emoji {
+  font-size: 1.25rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.reaction-lbl {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.reaction-count {
+  font-size: 0.76rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--white-90);
+  flex-shrink: 0;
+}
+
+.admin-reactions-strip {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 15, 26, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.admin-reactions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.admin-reaction-chip {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.78rem;
+}
+
+.admin-reaction-chip strong {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #38bdf8;
+}
+
+.admin-reaction-chip small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.moment-spike-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: rgba(249, 115, 22, 0.22);
+  border: 1px solid rgba(251, 146, 60, 0.48);
+  color: #fdba74;
+  vertical-align: middle;
+}
+
+@media (max-width: 720px) {
+  .admin-reactions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

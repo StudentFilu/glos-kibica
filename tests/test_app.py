@@ -460,8 +460,9 @@ class TestMatchEngineAndAI(unittest.TestCase):
 
             reset_btn_snap = engine.set_custom_buttons(reset=True)
             self.assertFalse(reset_btn_snap["moment"]["customized"])
-            self.assertEqual(reset_btn_snap["moment"]["option_a"]["short"], "PEŁNA NA PRZÓD")
-            self.assertEqual(reset_btn_snap["moment"]["option_b"]["short"], "AUTOBUS")
+            self.assertEqual(reset_btn_snap["moment"]["option_a"]["short"], "Atak")
+            self.assertEqual(reset_btn_snap["moment"]["option_b"]["short"], "Kontrola")
+            self.assertEqual(reset_btn_snap["moment"]["option_c"]["short"], "Autobus")
 
             # Niezależny wybór tylko player_out, tylko player_in oraz pary player_out + player_in
             engine.submit_substitution(
@@ -866,13 +867,29 @@ class TestMatchEngineAndAI(unittest.TestCase):
         fake_now = [3000.0]
         engine = MatchEngine(seed_on_init=False, time_fn=lambda: fake_now[0])
         try:
-            # Stan początkowy w t=3000.0: domyślny tryb taktyczny (2 opcje)
+            # Stan początkowy w t=3000.0: domyślny układ 3 decyzji: Atak, Kontrola, Autobus
             snap_init = engine.get_snapshot(delay_sec=0, now=3000.0)
             self.assertEqual(snap_init["active_scenario_id"], "default")
-            self.assertIsNone(snap_init["moment"]["option_c"])
-            self.assertEqual(len(snap_init["moment"]["options"]), 2)
+            self.assertEqual(len(snap_init["moment"]["options"]), 3)
+            self.assertEqual(snap_init["moment"]["option_a"]["title"], "Atak")
+            self.assertEqual(snap_init["moment"]["option_b"]["title"], "Kontrola")
+            self.assertEqual(snap_init["moment"]["option_c"]["title"], "Autobus")
+            self.assertEqual(snap_init["moment"]["option_a"]["title_en"], "Attack")
+            self.assertEqual(snap_init["moment"]["option_b"]["title_en"], "Control")
+            self.assertEqual(snap_init["moment"]["option_c"]["title_en"], "Bus")
+
+            # Scenariusz 2-opcjowy ("yesno" = Tak / Nie) ukrywa 3. przycisk (option_c = None) i odrzuca wybór "C"
+            snap_2opt = engine.apply_vote_scenario("yesno", reset_votes=True)
+            self.assertEqual(snap_2opt["active_scenario_id"], "yesno")
+            self.assertEqual(len(snap_2opt["moment"]["options"]), 2)
+            self.assertEqual(snap_2opt["moment"]["option_a"]["title"], "Tak")
+            self.assertEqual(snap_2opt["moment"]["option_b"]["title"], "Nie")
+            self.assertIsNone(snap_2opt["moment"]["option_c"])
             with self.assertRaises(ValueError):
                 engine.submit_vote(channel="stadion", choice="C", voter_id="fan-bad")
+
+            # Powrót do domyślnego 3-opcjowego przed testem opóźnienia TV
+            engine.apply_vote_scenario("default", reset_votes=True)
 
             # W t=3010.0 admin przełącza sytuację boiskową na "foul" (Faul -> 3 opcje)
             fake_now[0] = 3010.0
@@ -893,7 +910,7 @@ class TestMatchEngineAndAI(unittest.TestCase):
             # Widz na /kanapa z opóźnieniem TV 25s w t=3010.0 NIE dostaje jeszcze pytania o faul (zero spoilerów!)
             snap_kan_early = engine.get_snapshot(delay_sec=25, now=3010.0)
             self.assertEqual(snap_kan_early["active_scenario_id"], "default")
-            self.assertIsNone(snap_kan_early["moment"]["option_c"])
+            self.assertEqual(snap_kan_early["moment"]["option_c"]["title"], "Autobus")
 
             # W t=3036.0 (26s później) /kanapa z buforem 25s widzi już scenariusz "foul" z 3 opcjami
             snap_kan_synced = engine.get_snapshot(delay_sec=25, now=3036.0)
@@ -923,21 +940,107 @@ class TestMatchEngineAndAI(unittest.TestCase):
             self.assertEqual(snap_3["tap_stats"]["taps_c"], 6)
             self.assertEqual(snap_3["tap_stats"]["total_taps"], 12)
 
-            # Scenariusze VAR i Zmiana taktyki (3 opcje) oraz powrót do default (2 opcje)
+            # Scenariusze VAR i powrót do domyślnego 3-opcjowego (Atak / Kontrola / Autobus)
             snap_var = engine.apply_vote_scenario("var", reset_votes=True)
             self.assertEqual(snap_var["moment"]["option_a"]["title"], "Brak karnego")
             self.assertEqual(snap_var["moment"]["option_b"]["title"], "Rzut karny")
             self.assertEqual(snap_var["moment"]["option_c"]["title"], "Spalony / Anuluj")
 
-            snap_tac = engine.apply_vote_scenario("tactics", reset_votes=True)
-            self.assertEqual(snap_tac["moment"]["option_a"]["title"], "Pełna na przód")
-            self.assertEqual(snap_tac["moment"]["option_b"]["title"], "Równowaga / Kontrola")
-            self.assertEqual(snap_tac["moment"]["option_c"]["title"], "Autobus")
-
             snap_def = engine.apply_vote_scenario("default", reset_votes=True)
             self.assertEqual(snap_def["active_scenario_id"], "default")
-            self.assertIsNone(snap_def["moment"]["option_c"])
-            self.assertEqual(snap_def["moment"]["option_b"]["short"], "AUTOBUS")
+            self.assertEqual(len(snap_def["moment"]["options"]), 3)
+            self.assertEqual(snap_def["moment"]["option_a"]["short"], "Atak")
+            self.assertEqual(snap_def["moment"]["option_b"]["short"], "Kontrola")
+            self.assertEqual(snap_def["moment"]["option_c"]["short"], "Autobus")
+        finally:
+            engine.stop()
+
+    def test_emotional_reactions_timestamps_and_auto_replay_spikes(self) -> None:
+        fake_now = [4000.0]
+        engine = MatchEngine(seed_on_init=False, time_fn=lambda: fake_now[0])
+        try:
+            engine.set_match_mode(
+                mode="LIVE_MATCH",
+                reset_counters=True,
+                reset_score=True,
+                initial_seconds=28 * 60 + 15,
+                clock_state="PAUSED",
+            )
+            self.assertEqual(engine.get_snapshot(now=4000.0)["key_moments"], [])
+
+            # Pojedyncza reakcja z /kanapa z tv_delay_sec=20 zapisuje efektywny czas meczu 27:55 (bez skoku powtórki)
+            fake_now[0] = 4005.0
+            snap_r1, _, meta_r1 = engine.submit_reaction_batch(
+                channel="kanapa",
+                reaction="boo",
+                taps=3,
+                fan_id="rx-kan-1",
+                supported_team="home",
+                tv_delay_sec=20,
+            )
+            self.assertEqual(meta_r1["accepted_taps"], 3)
+            self.assertEqual(meta_r1["match_clock"], "27:55")
+            self.assertEqual(meta_r1["event_ts"], 4005.0)
+            self.assertFalse(meta_r1["spike_triggered"])
+            self.assertEqual(snap_r1["reaction_stats"]["totals"]["boo"]["kanapa"], 3)
+            self.assertEqual(len(snap_r1["reaction_stats"]["recent_events"]), 1)
+            self.assertEqual(snap_r1["reaction_stats"]["recent_events"][0]["match_clock"], "27:55")
+
+            # Nagły skok reakcji "boo" z /stadion (6 tapnięć -> łącznie 9 w oknie 15s >= próg 8):
+            # automatycznie tworzy kandydata do powtórki z timestampem 28:15!
+            fake_now[0] = 4008.0
+            snap_r2, _, meta_r2 = engine.submit_reaction_batch(
+                channel="stadion",
+                reaction="boo",
+                taps=6,
+                fan_id="rx-stad-1",
+                supported_team="home",
+            )
+            self.assertTrue(meta_r2["spike_triggered"])
+            self.assertIsNotNone(meta_r2["replay_moment_id"])
+            self.assertEqual(meta_r2["match_clock"], "28:15")
+            spike_kms = [km for km in snap_r2["key_moments"] if km.get("source") == "reaction_spike"]
+            self.assertEqual(len(spike_kms), 1)
+            self.assertEqual(spike_kms[0]["reaction_type"], "boo")
+            self.assertEqual(spike_kms[0]["clock"], "28:15")
+            self.assertEqual(spike_kms[0]["reaction_count"], 9)
+            self.assertIn("Buczenie / Faul!", spike_kms[0]["title"])
+            self.assertIn("Boo / Foul!", spike_kms[0]["title_en"])
+
+            # Kolejna fala tej samej reakcji w ciągu 25s podbija istniejący kandydat (nie dubluje karty)
+            fake_now[0] = 4010.0
+            snap_r3, _, meta_r3 = engine.submit_reaction_batch(
+                channel="stadion",
+                reaction="boo",
+                taps=5,
+                fan_id="rx-stad-2",
+                supported_team="away",
+            )
+            self.assertTrue(meta_r3["spike_triggered"])
+            self.assertEqual(meta_r3["replay_moment_id"], meta_r2["replay_moment_id"])
+            spike_kms_after = [km for km in snap_r3["key_moments"] if km.get("source") == "reaction_spike"]
+            self.assertEqual(len(spike_kms_after), 1)
+            self.assertEqual(spike_kms_after[0]["reaction_count"], 14)
+
+            # Widz /kanapa z buforem 30s w t=4010.0 NIE widzi jeszcze kandydata na powtórkę (anty-spoiler!)
+            snap_kan_delayed = engine.get_snapshot(delay_sec=30, now=4010.0)
+            self.assertEqual(snap_kan_delayed["key_moments"], [])
+
+            # W t=4042.0 (>30s później) widz /kanapa widzi już wygenerowaną powtórkę ze skoku reakcji
+            snap_kan_later = engine.get_snapshot(delay_sec=30, now=4042.0)
+            self.assertTrue(any(km.get("source") == "reaction_spike" for km in snap_kan_later["key_moments"]))
+
+            # Ochrona anty-botowa dla reakcji (maks. 10/s na jedno fan_id)
+            fake_now[0] = 4050.0
+            _, _, meta_bot = engine.submit_reaction_batch(
+                channel="stadion",
+                reaction="goal",
+                taps=18,
+                fan_id="rx-bot-1",
+            )
+            self.assertEqual(meta_bot["accepted_taps"], 10)
+            self.assertEqual(meta_bot["dropped_taps"], 8)
+            self.assertTrue(meta_bot["rate_limited"])
         finally:
             engine.stop()
 
@@ -1584,8 +1687,14 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
             self.assertIn("subOutList", fan_content)
             self.assertIn("subInList", fan_content)
             self.assertIn('id="subBenchBox">', fan_content)
-            self.assertIn("PEŁNA NA PRZÓD", fan_content)
-            self.assertIn("AUTOBUS", fan_content)
+            self.assertIn("Atak", fan_content)
+            self.assertIn("Kontrola", fan_content)
+            self.assertIn("Autobus", fan_content)
+            self.assertIn("emotionReactionsCard", fan_content)
+            self.assertIn("btnReactGoal", fan_content)
+            self.assertIn("btnReactBoo", fan_content)
+            self.assertIn("btnReactGasp", fan_content)
+            self.assertIn("btnReactCheer", fan_content)
             self.assertIn("fanRoleBadge", fan_content)
             self.assertIn(expected_role, fan_content)
             # Brak przełączników i linków między widokami na stronach kibica
@@ -1692,10 +1801,9 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         self.assertIn("adminCustomizePanel", live_content)
         self.assertIn("btnResetAttitude", live_content)
         self.assertIn("Zastosuj przyciski", live_content)
-        self.assertIn("PEŁNA NA PRZÓD", live_content)
-        self.assertIn("AUTOBUS", live_content)
-        self.assertIn("PEŁNA NA PRZÓD: 0%", live_content)
-        self.assertIn("AUTOBUS: 0%", live_content)
+        self.assertIn("Atak: 0%", live_content)
+        self.assertIn("Kontrola: 0%", live_content)
+        self.assertIn("Autobus: 0%", live_content)
         self.assertIn('id="supBarHome" style="width: 0%;"', live_content)
         self.assertIn("liveSubCard", live_content)
         self.assertIn("liveSubOutHomeList", live_content)
@@ -1741,14 +1849,22 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
             "btnScenarioFoul",
             "btnScenarioVar",
             "btnScenarioChance",
-            "btnScenarioTactics",
+            "btnScenarioYesNo",
             "btnScenarioDefault",
             "adminActiveScenarioBadge",
             "btnCfgOptC",
             "stadionOptCLabel",
             "kanapaOptCLabel",
+            "adminReactionsPanel",
+            "statReactGoal",
+            "statReactBoo",
+            "statReactGasp",
+            "statReactCheer",
         ):
             self.assertIn(admin_stat_id, live_content)
+        styles_css = (static_dir / "styles.css").read_text(encoding="utf-8")
+        self.assertIn(".impulse-btn[hidden]", styles_css)
+        self.assertIn("display: none !important;", styles_css)
         app_js = (static_dir / "app.js").read_text(encoding="utf-8")
         for lang_key in ("pl:", "sv:", "de:", "es:", "en:"):
             self.assertIn(lang_key, app_js)
@@ -1778,11 +1894,17 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         self.assertIn("spawnTapSpark", app_js)
         self.assertIn("flushTapBatch", app_js)
         self.assertIn("/api/tap-batch", app_js)
-        # Zwijanie profilu na /stadion oraz obsługa szybkich scenariuszy boiskowych (/api/match/scenario)
+        # Zwijanie profilu na /stadion, ukrywanie 3. przycisku przy 2 opcjach, scenariusze i reakcje emocjonalne
         self.assertIn("stadionProfileOpen", app_js)
         self.assertIn("stadionSetupConfirmed", app_js)
         self.assertIn("currentScenarioSeq", app_js)
         self.assertIn("/api/match/scenario", app_js)
+        self.assertIn('btnC.style.display = "none"', app_js)
+        self.assertIn("impulseGrid.classList.toggle(\"cols-2\", !hasOptC)", app_js)
+        self.assertIn("handleEmotionReaction", app_js)
+        self.assertIn("flushReactionBatch", app_js)
+        self.assertIn("/api/reaction", app_js)
+        self.assertIn('type: "reaction_batch"', app_js)
 
     def test_http_pitch_scenarios_and_delayed_kanapa_state(self) -> None:
         s_m, _, _ = self._dispatch(
@@ -1834,11 +1956,11 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         self.assertEqual(jtap["stadion"]["pct_c"], 100.0)
         self.assertEqual(jtap["tap_stats"]["taps_c"], 5)
 
-        # /kanapa z buforem TV 30s NIE otrzymuje przedwcześnie pytania o faul
+        # /kanapa z buforem TV 30s NIE otrzymuje przedwcześnie pytania o faul (nadal widzi domyślne Atak/Kontrola/Autobus)
         _, _, b_del = self._dispatch("GET", "/api/state?delay_sec=30")
         jdel = json.loads(b_del)
         self.assertEqual(jdel["active_scenario_id"], "default")
-        self.assertIsNone(jdel["moment"]["option_c"])
+        self.assertEqual(jdel["moment"]["option_c"]["title"], "Autobus")
 
         # /stadion (0s) widzi scenariusz "foul" i wynik 100% na C od razu
         _, _, b_live = self._dispatch("GET", "/api/state?delay_sec=0")
@@ -1846,9 +1968,64 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         self.assertEqual(jlive["active_scenario_id"], "foul")
         self.assertEqual(jlive["stadion"]["pct_c"], 100.0)
 
+        # Przełączenie na scenariusz 2-opcjowy ("yesno" = Tak / Nie) ukrywa 3. opcję (option_c = None)
+        s_yn, _, b_yn = self._dispatch("POST", "/api/match/scenario", {"scenario_id": "yesno", "reset_votes": True})
+        self.assertEqual(s_yn, 200)
+        jyn = json.loads(b_yn)
+        self.assertEqual(len(jyn["moment"]["options"]), 2)
+        self.assertIsNone(jyn["moment"]["option_c"])
+        self.assertEqual(jyn["moment"]["option_a"]["title"], "Tak")
+        self.assertEqual(jyn["moment"]["option_b"]["title"], "Nie")
+
         # Nieznany scenariusz zwraca 400
         s_bad, _, _ = self._dispatch("POST", "/api/match/scenario", {"scenario_id": "nieznany"})
         self.assertEqual(s_bad, 400)
+
+    def test_http_emotional_reactions_and_replay_candidates(self) -> None:
+        s_m, _, _ = self._dispatch(
+            "POST",
+            "/api/match/mode",
+            {
+                "mode": "LIVE_MATCH",
+                "reset_counters": True,
+                "reset_score": True,
+                "initial_seconds": 32 * 60 + 10,
+                "clock_state": "PAUSED",
+                "home_team": "Polska",
+                "away_team": "Holandia",
+            },
+        )
+        self.assertEqual(s_m, 200)
+        time.sleep(0.05)
+
+        # Fala reakcji "goal" (9 tapnięć od 2 kibiców) generuje kandydata do powtórki z timestampem 32:10
+        s1, _, b1 = self._dispatch(
+            "POST",
+            "/api/reaction",
+            {"channel": "stadion", "reaction": "goal", "taps": 5, "fan_id": "http-rx-1", "supported_team": "home"},
+        )
+        self.assertEqual(s1, 200)
+        j1 = json.loads(b1)
+        self.assertEqual(j1["reaction_result"]["match_clock"], "32:10")
+        self.assertFalse(j1["reaction_result"]["spike_triggered"])
+
+        s2, _, b2 = self._dispatch(
+            "POST",
+            "/api/reaction",
+            {"channel": "kanapa", "reaction": "goal", "taps": 4, "fan_id": "http-rx-2", "supported_team": "home", "tv_delay_sec": 15},
+        )
+        self.assertEqual(s2, 200)
+        j2 = json.loads(b2)
+        self.assertEqual(j2["reaction_result"]["match_clock"], "31:55")
+        self.assertTrue(j2["reaction_result"]["spike_triggered"])
+        self.assertEqual(j2["reaction_stats"]["totals"]["goal"]["total"], 9)
+        self.assertEqual(len(j2["reaction_stats"]["replay_candidates"]), 1)
+
+        # Na żywo (0s) powtórka jest widoczna od razu, a na /kanapa (30s) jest ukryta przed spoilerem
+        _, _, b_live = self._dispatch("GET", "/api/state?delay_sec=0")
+        self.assertTrue(any(km.get("source") == "reaction_spike" for km in json.loads(b_live)["key_moments"]))
+        _, _, b_del = self._dispatch("GET", "/api/state?delay_sec=30")
+        self.assertEqual(json.loads(b_del)["key_moments"], [])
 
     def test_http_tap_batch_endpoint_and_rate_limit(self) -> None:
         s_mode, _, _ = self._dispatch(

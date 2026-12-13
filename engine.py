@@ -518,6 +518,9 @@ class MomentConfig:
     option_b_short: str
     option_b_title: str
     option_b_desc: str
+    option_c_short: str
+    option_c_title: str
+    option_c_desc: str
     # Surge behavioral priors: (stadion_prob_a, kanapa_prob_a, stadion_bpm_mu, kanapa_bpm_mu)
     surge_profile: tuple[float, float, float, float]
 
@@ -527,40 +530,49 @@ MOMENTS: dict[str, MomentConfig] = {
         id="28",
         minute="28'",
         title="Rzut wolny na 22. metrze",
-        subtitle_template="Mecz {matchup} ({score}). Faul tuż przed polem karnym rywala — jaki sygnał wysyłamy strzelcowi i sztabowi?",
-        option_a_short="PEŁNA NA PRZÓD",
-        option_a_title="PEŁNA NA PRZÓD",
-        option_a_desc="Impuls dla wykonawcy: pełne ryzyko, atak i uderzenie na bramkę!",
-        option_b_short="AUTOBUS",
-        option_b_title="AUTOBUS",
-        option_b_desc="Impuls dla zespołu: zero ryzyka, zabezpieczamy wynik i tyły",
-        surge_profile=(0.74, 0.42, 126.0, 96.0),
+        subtitle_template="Mecz {matchup} ({score}). Faul tuż przed polem karnym — jak gramy teraz?",
+        option_a_short="Atak",
+        option_a_title="Atak",
+        option_a_desc="Wysoki pressing i pełny atak na bramkę!",
+        option_b_short="Kontrola",
+        option_b_title="Kontrola",
+        option_b_desc="Spokojne utrzymanie piłki i kontrola tempa",
+        option_c_short="Autobus",
+        option_c_title="Autobus",
+        option_c_desc="Szczelna obrona wyniku, zero ryzyka",
+        surge_profile=(0.64, 0.36, 126.0, 96.0),
     ),
     "45": MomentConfig(
         id="45",
         minute="45'",
         title="Przerwa — odprawa w szatni",
-        subtitle_template="Do przerwy {matchup} ({score}). Co trener i drużyna powinni usłyszeć przed drugą połową?",
-        option_a_short="PEŁNA NA PRZÓD",
-        option_a_title="PEŁNA NA PRZÓD",
-        option_a_desc="Sygnał dla sztabu: wysoki pressing od 46. minuty i ofensywna gra!",
-        option_b_short="AUTOBUS",
-        option_b_title="AUTOBUS",
-        option_b_desc="Sygnał dla zespołu: szczelna defensywa i kontrola przed kontrą",
-        surge_profile=(0.71, 0.36, 108.0, 84.0),
+        subtitle_template="Do przerwy {matchup} ({score}). Jaki plan na drugą połowę?",
+        option_a_short="Atak",
+        option_a_title="Atak",
+        option_a_desc="Wysoki pressing od 46. minuty i ofensywa!",
+        option_b_short="Kontrola",
+        option_b_title="Kontrola",
+        option_b_desc="Mądre rozgrywanie i kontrola środka pola",
+        option_c_short="Autobus",
+        option_c_title="Autobus",
+        option_c_desc="Szczelna defensywa i pilnowanie wyniku",
+        surge_profile=(0.58, 0.32, 108.0, 84.0),
     ),
     "84": MomentConfig(
         id="84",
         minute="84'",
         title="Końcówka meczu — 6 minut do końca!",
-        subtitle_template="W 84. minucie {matchup} ({score}). Przekaż drużynie, czy idziemy po wygraną, czy pilnujemy wyniku.",
-        option_a_short="PEŁNA NA PRZÓD",
-        option_a_title="PEŁNA NA PRZÓD",
-        option_a_desc="Wezwanie na boisko: pełna ofensywa i walka o pełną pulę do końca!",
-        option_b_short="AUTOBUS",
-        option_b_title="AUTOBUS",
-        option_b_desc="Sygnał dla drużyny: parkujemy autobus, zero ryzyka i pilnujemy wyniku",
-        surge_profile=(0.84, 0.40, 142.0, 106.0),
+        subtitle_template="W 84. minucie {matchup} ({score}). Idziemy po wygraną czy bronimy wyniku?",
+        option_a_short="Atak",
+        option_a_title="Atak",
+        option_a_desc="Pełna ofensywa i walka o zwycięskiego gola!",
+        option_b_short="Kontrola",
+        option_b_title="Kontrola",
+        option_b_desc="Utrzymanie piłki z dala od własnej bramki",
+        option_c_short="Autobus",
+        option_c_title="Autobus",
+        option_c_desc="Parkujemy autobus, zero ryzyka do końcowego gwizdka",
+        surge_profile=(0.72, 0.34, 142.0, 106.0),
     ),
 }
 
@@ -569,6 +581,50 @@ VALID_MATCH_MODES: tuple[str, ...] = ("DEMO", "LIVE_MATCH")
 VALID_CLOCK_STATES: tuple[str, ...] = ("RUNNING", "PAUSED", "HALFTIME", "FINISHED")
 SUPPORTED_TEAMS: tuple[str, ...] = ("home", "away")
 MAX_TAPS_PER_SECOND: int = 10
+REACTION_SPIKE_WINDOW_SEC: float = 15.0
+REACTION_SPIKE_THRESHOLD: int = 8
+REACTION_SPIKE_COOLDOWN_SEC: float = 25.0
+
+EMOTION_REACTIONS: dict[str, dict[str, str]] = {
+    "goal": {
+        "id": "goal",
+        "icon": "⚽",
+        "label_pl": "Gol! / Gratulacje",
+        "label_en": "Goal! / Congrats",
+        "moment_type": "goal",
+        "spike_title_pl": "Fala radości: Gol! / Gratulacje",
+        "spike_title_en": "Crowd surge: Goal! / Congrats",
+    },
+    "boo": {
+        "id": "boo",
+        "icon": "👎",
+        "label_pl": "Buczenie / Faul!",
+        "label_en": "Boo / Foul!",
+        "moment_type": "card",
+        "spike_title_pl": "Protest kibiców: Buczenie / Faul!",
+        "spike_title_en": "Crowd protest: Boo / Foul!",
+    },
+    "gasp": {
+        "id": "gasp",
+        "icon": "😱",
+        "label_pl": "O krok od gola!",
+        "label_en": "So close!",
+        "moment_type": "shot",
+        "spike_title_pl": "Gorąco pod bramką: O krok od gola!",
+        "spike_title_en": "Heart-stopping chance: So close!",
+    },
+    "cheer": {
+        "id": "cheer",
+        "icon": "🔥",
+        "label_pl": "Jedziemy!",
+        "label_en": "Let's go!",
+        "moment_type": "bpm_spike",
+        "spike_title_pl": "Wybuch dopingu: Jedziemy!",
+        "spike_title_en": "Roar of support: Let's go!",
+    },
+}
+
+REACTION_ORDER: tuple[str, ...] = ("goal", "boo", "gasp", "cheer")
 
 VOTE_SCENARIOS: dict[str, dict[str, Any]] = {
     "foul": {
@@ -649,31 +705,51 @@ VOTE_SCENARIOS: dict[str, dict[str, Any]] = {
     "tactics": {
         "id": "tactics",
         "icon": "🧭",
-        "label_pl": "Zmiana taktyki (3 opcje)",
-        "label_en": "Tactical shift (3 options)",
+        "label_pl": "Taktyka: Atak / Kontrola / Autobus",
+        "label_en": "Tactics: Attack / Control / Bus",
         "title": "Zmiana taktyki — jak gramy teraz?",
         "title_en": "Tactical shift — how should we play?",
         "subtitle": "Daj znać trenerowi, jaki plan na kolejne minuty.",
         "subtitle_en": "Tell the coach the game plan for the next minutes.",
-        "option_a_title": "Pełna na przód",
-        "option_a_short": "Pełna na przód",
+        "option_a_title": "Atak",
+        "option_a_short": "Atak",
         "option_a_desc": "Wysoki pressing i pełny atak na bramkę",
-        "option_a_en": "All out attack",
-        "option_a_desc_en": "High press and full offensive push",
-        "option_b_title": "Równowaga / Kontrola",
-        "option_b_short": "Równowaga",
+        "option_a_en": "Attack",
+        "option_a_desc_en": "High press and full attack",
+        "option_b_title": "Kontrola",
+        "option_b_short": "Kontrola",
         "option_b_desc": "Spokojne utrzymanie piłki i kontrola tempa",
-        "option_b_en": "Balance / Control",
+        "option_b_en": "Control",
         "option_b_desc_en": "Keep possession and control the tempo",
         "option_c_title": "Autobus",
         "option_c_short": "Autobus",
         "option_c_desc": "Szczelna defensywa i obrona wyniku",
-        "option_c_en": "Park the bus",
-        "option_c_desc_en": "Compact defense and protect the score",
+        "option_c_en": "Bus",
+        "option_c_desc_en": "Park the bus and protect the score",
+    },
+    "yesno": {
+        "id": "yesno",
+        "icon": "⚖️",
+        "label_pl": "Szybka decyzja: Tak / Nie (2 opcje)",
+        "label_en": "Quick call: Yes / No (2 options)",
+        "title": "Szybka decyzja kibiców — Tak czy Nie?",
+        "title_en": "Quick fan call — Yes or No?",
+        "subtitle": "Wybierz jedną z 2 opcji — trzeci przycisk znika automatycznie.",
+        "subtitle_en": "Pick one of 2 options — the 3rd button hides automatically.",
+        "option_a_title": "Tak",
+        "option_a_short": "Tak",
+        "option_a_desc": "Zdecydowanie tak — słuszna decyzja",
+        "option_a_en": "Yes",
+        "option_a_desc_en": "Definitely yes — right call",
+        "option_b_title": "Nie",
+        "option_b_short": "Nie",
+        "option_b_desc": "Nie zgadzam się — inna decyzja",
+        "option_b_en": "No",
+        "option_b_desc_en": "No way — wrong call",
     },
 }
 
-SCENARIO_ORDER: tuple[str, ...] = ("foul", "var", "chance", "tactics")
+SCENARIO_ORDER: tuple[str, ...] = ("foul", "var", "chance", "tactics", "yesno")
 
 
 @dataclass
@@ -833,6 +909,13 @@ class MatchEngine:
             mid: deque() for mid in MOMENT_ORDER
         }
         self._fan_tap_window: dict[str, deque[tuple[float, int]]] = {}
+        self._reaction_events: list[dict[str, Any]] = []
+        self._reaction_totals: dict[str, dict[str, int]] = {
+            rid: {"total": 0, "stadion": 0, "kanapa": 0} for rid in REACTION_ORDER
+        }
+        self._reaction_window: deque[tuple[float, str, int, str, int, str]] = deque()
+        self._reaction_rate_window: dict[str, deque[tuple[float, int]]] = {}
+        self._reaction_spike_moments: dict[str, tuple[float, str]] = {}
         self._sub_votes: dict[str, dict[str, dict[str, Any]]] = {
             mid: {} for mid in MOMENT_ORDER
         }
@@ -886,6 +969,86 @@ class MatchEngine:
             self._fan_tap_totals[moment_id].clear()
             self._tap_events[moment_id].clear()
             self._fan_tap_window.clear()
+
+    def _clear_reactions_locked(self) -> None:
+        self._reaction_events.clear()
+        for rid in REACTION_ORDER:
+            self._reaction_totals[rid] = {"total": 0, "stadion": 0, "kanapa": 0}
+        self._reaction_window.clear()
+        self._reaction_rate_window.clear()
+        self._reaction_spike_moments.clear()
+
+    def _apply_reaction_rate_limit_locked(self, fan_id: str, requested_taps: int) -> tuple[int, int]:
+        req = max(0, int(requested_taps))
+        if req <= 0:
+            return 0, 0
+        now = float(self._time_fn())
+        win = self._reaction_rate_window.setdefault(fan_id, deque())
+        while win and (now - win[0][0]) >= 1.0:
+            win.popleft()
+        used = sum(cnt for _, cnt in win)
+        allowed = max(0, MAX_TAPS_PER_SECOND - used)
+        accepted = min(req, allowed)
+        dropped = req - accepted
+        if accepted > 0:
+            win.append((now, accepted))
+        return accepted, dropped
+
+    def _compute_reaction_stats_locked(self) -> dict[str, Any]:
+        now = float(self._time_fn())
+        while self._reaction_window and (now - self._reaction_window[0][0]) > REACTION_SPIKE_WINDOW_SEC:
+            self._reaction_window.popleft()
+
+        recent_counts: dict[str, int] = {rid: 0 for rid in REACTION_ORDER}
+        for _ts, rid, cnt, _ch, _ms, _mc in self._reaction_window:
+            if rid in recent_counts:
+                recent_counts[rid] += cnt
+
+        totals_out: dict[str, dict[str, Any]] = {}
+        total_all = 0
+        stad_all = 0
+        kan_all = 0
+        for rid in REACTION_ORDER:
+            meta = EMOTION_REACTIONS[rid]
+            t = self._reaction_totals[rid]
+            total_all += t["total"]
+            stad_all += t["stadion"]
+            kan_all += t["kanapa"]
+            totals_out[rid] = {
+                "id": rid,
+                "icon": meta["icon"],
+                "label_pl": meta["label_pl"],
+                "label_en": meta["label_en"],
+                "total": t["total"],
+                "stadion": t["stadion"],
+                "kanapa": t["kanapa"],
+                "recent_15s": recent_counts[rid],
+            }
+
+        replay_candidates = [
+            {
+                "id": km["id"],
+                "reaction_type": km.get("reaction_type", ""),
+                "reaction_count": km.get("reaction_count", 0),
+                "clock": km.get("clock", ""),
+                "minute": km.get("minute", ""),
+                "title": km.get("title", ""),
+                "created_ts": km.get("created_ts", 0.0),
+            }
+            for km in self._key_moments
+            if km.get("source") == "reaction_spike"
+        ]
+
+        return {
+            "total_reactions": total_all,
+            "stadion_reactions": stad_all,
+            "kanapa_reactions": kan_all,
+            "spike_threshold": REACTION_SPIKE_THRESHOLD,
+            "spike_window_sec": REACTION_SPIKE_WINDOW_SEC,
+            "totals": totals_out,
+            "recent_events": [dict(ev) for ev in self._reaction_events[-15:]],
+            "replay_candidates": replay_candidates,
+        }
 
     def _apply_tap_rate_limit_locked(self, fan_id: str, requested_taps: int) -> tuple[int, int]:
         req = max(0, int(requested_taps))
@@ -1389,7 +1552,13 @@ class MatchEngine:
                 if ("Kocioł" in sector or "Żyleta" in sector or "Północna" in sector)
                 else (-6.0 if "Rodzinny" in sector else 0.0)
             )
-            choice = "A" if self._rng.random() < p_stad_a else "B"
+            r_choice = self._rng.random()
+            if r_choice < p_stad_a:
+                choice = "A"
+            elif self._has_option_c_locked() and r_choice >= p_stad_a + (1.0 - p_stad_a) * 0.52:
+                choice = "C"
+            else:
+                choice = "B"
             support_boost = 3.5 if supported == "home" else 1.5
             bpm = self._clamp_bpm(self._rng.gauss(mu_stad + sector_boost + support_boost, 10.5))
             self._participants[moment_id][vid] = ParticipantRecord(
@@ -1419,7 +1588,13 @@ class MatchEngine:
             place = self._rng.choices(("dom", "bar", "strefa"), weights=(0.54, 0.28, 0.18), k=1)[0]
             place_boost = 13.0 if place == "bar" else (8.0 if place == "strefa" else -3.0)
             prob_a = min(0.95, p_kan_a + (0.10 if place == "bar" else (0.06 if place == "strefa" else -0.02)))
-            choice = "A" if self._rng.random() < prob_a else "B"
+            r_choice = self._rng.random()
+            if r_choice < prob_a:
+                choice = "A"
+            elif self._has_option_c_locked() and r_choice >= prob_a + (1.0 - prob_a) * 0.45:
+                choice = "C"
+            else:
+                choice = "B"
             support_boost = 2.0 if supported == "home" else 0.5
             bpm = self._clamp_bpm(self._rng.gauss(mu_kan + place_boost + support_boost, 9.0))
             self._participants[moment_id][vid] = ParticipantRecord(
@@ -1469,6 +1644,8 @@ class MatchEngine:
                 self._subscribers.discard(q)
 
     def _has_option_c_locked(self) -> bool:
+        if not self._custom_prompt:
+            return True
         return bool(self._custom_prompt.get("option_c_title"))
 
     def _compute_group_stats(
@@ -1849,7 +2026,8 @@ class MatchEngine:
         kanapa_recs = [r for r in records if r.channel == "kanapa"]
 
         cp = self._custom_prompt
-        has_opt_c = bool(cp.get("option_c_title"))
+        is_default_layout = not bool(cp)
+        has_opt_c = is_default_layout or bool(cp.get("option_c_title"))
         stadion_stats = self._compute_group_stats(stadion_recs, has_option_c=has_opt_c)
         kanapa_stats = self._compute_group_stats(kanapa_recs, has_option_c=has_opt_c)
         tension = self._compute_tension(stadion_stats, kanapa_stats)
@@ -1869,16 +2047,25 @@ class MatchEngine:
         opt_c_obj: dict[str, Any] | None = None
         opt_c_short: str | None = None
         if has_opt_c:
-            opt_c_title = cp["option_c_title"]
-            opt_c_short = cp.get("option_c_short") or opt_c_title.split("—")[0].strip()[:24]
-            opt_c_desc = cp.get("option_c_desc") or ""
+            if is_default_layout:
+                opt_c_title = cfg.option_c_title
+                opt_c_short = cfg.option_c_short
+                opt_c_desc = cfg.option_c_desc
+                opt_c_en = "Bus"
+                opt_c_desc_en = "Park the bus & protect the score"
+            else:
+                opt_c_title = cp["option_c_title"]
+                opt_c_short = cp.get("option_c_short") or opt_c_title.split("—")[0].strip()[:24]
+                opt_c_desc = cp.get("option_c_desc") or ""
+                opt_c_en = cp.get("option_c_en") or ""
+                opt_c_desc_en = cp.get("option_c_desc_en") or ""
             opt_c_obj = {
                 "id": "C",
                 "short": opt_c_short,
                 "title": opt_c_title,
-                "title_en": cp.get("option_c_en") or "",
+                "title_en": opt_c_en,
                 "desc": opt_c_desc,
-                "desc_en": cp.get("option_c_desc_en") or "",
+                "desc_en": opt_c_desc_en,
             }
 
         signal_summary = self._compute_signal_summary(
@@ -1990,19 +2177,20 @@ class MatchEngine:
             "id": "A",
             "short": opt_a_short,
             "title": opt_a_title,
-            "title_en": cp.get("option_a_en") or "",
+            "title_en": "Attack" if is_default_layout else (cp.get("option_a_en") or ""),
             "desc": opt_a_desc,
-            "desc_en": cp.get("option_a_desc_en") or "",
+            "desc_en": "High press & attack" if is_default_layout else (cp.get("option_a_desc_en") or ""),
         }
         opt_b_obj = {
             "id": "B",
             "short": opt_b_short,
             "title": opt_b_title,
-            "title_en": cp.get("option_b_en") or "",
+            "title_en": "Control" if is_default_layout else (cp.get("option_b_en") or ""),
             "desc": opt_b_desc,
-            "desc_en": cp.get("option_b_desc_en") or "",
+            "desc_en": "Steady possession & midfield control" if is_default_layout else (cp.get("option_b_desc_en") or ""),
         }
         options_list = [opt_a_obj, opt_b_obj] + ([opt_c_obj] if opt_c_obj else [])
+        reaction_stats = self._compute_reaction_stats_locked()
 
         return {
             "active_moment_id": mid,
@@ -2068,6 +2256,7 @@ class MatchEngine:
             "total_votes": len(records),
             "unique_votes": len(records),
             "tap_stats": tap_stats,
+            "reaction_stats": reaction_stats,
             "stadion": stadion_stats,
             "kanapa": kanapa_stats,
             "support_stats": support_stats,
@@ -2103,9 +2292,18 @@ class MatchEngine:
                         "icon": VOTE_SCENARIOS[sid]["icon"],
                         "label_pl": VOTE_SCENARIOS[sid]["label_pl"],
                         "label_en": VOTE_SCENARIOS[sid]["label_en"],
-                        "options_count": 3,
+                        "options_count": 3 if VOTE_SCENARIOS[sid].get("option_c_title") else 2,
                     }
                     for sid in SCENARIO_ORDER
+                ],
+                "reactions": [
+                    {
+                        "id": rid,
+                        "icon": EMOTION_REACTIONS[rid]["icon"],
+                        "label_pl": EMOTION_REACTIONS[rid]["label_pl"],
+                        "label_en": EMOTION_REACTIONS[rid]["label_en"],
+                    }
+                    for rid in REACTION_ORDER
                 ],
                 "matchup_presets": [
                     {
@@ -2347,6 +2545,7 @@ class MatchEngine:
                     self._sub_votes[mid].clear()
                     self._timeline[mid].clear()
                 self._clear_taps_locked()
+                self._clear_reactions_locked()
                 self._surge_count = 0
                 self._last_surge_at = 0.0
                 self._peak_emotions.clear()
@@ -2516,6 +2715,7 @@ class MatchEngine:
                     self._sub_votes[mid].clear()
                     self._timeline[mid].clear()
                 self._clear_taps_locked()
+                self._clear_reactions_locked()
                 self._surge_count = 0
                 self._last_surge_at = 0.0
                 self._peak_emotions.clear()
@@ -3281,6 +3481,165 @@ class MatchEngine:
         self._broadcast(snap)
         return snap, vid, tap_meta
 
+    def submit_reaction_batch(
+        self,
+        *,
+        channel: str,
+        reaction: str,
+        taps: int = 1,
+        fan_id: str | None = None,
+        voter_id: str | None = None,
+        supported_team: str | None = None,
+        tv_delay_sec: float | int | None = None,
+        match_seconds: int | None = None,
+    ) -> tuple[dict[str, Any], str, dict[str, Any]]:
+        if channel not in ("stadion", "kanapa"):
+            raise ValueError("Invalid channel; expected 'stadion' or 'kanapa'")
+        rid = str(reaction or "").strip().lower()
+        if rid not in EMOTION_REACTIONS:
+            raise ValueError(f"Invalid reaction; expected one of: {', '.join(REACTION_ORDER)}")
+        try:
+            req_taps = max(1, min(500, int(taps)))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Invalid taps count") from exc
+
+        clean_support = "home"
+        if supported_team is not None and str(supported_team).strip() != "":
+            norm_s = str(supported_team).strip().lower()
+            if norm_s in SUPPORTED_TEAMS:
+                clean_support = norm_s
+
+        delay_val = 0.0
+        if tv_delay_sec is not None:
+            try:
+                delay_val = max(0.0, min(600.0, float(tv_delay_sec)))
+            except (TypeError, ValueError):
+                delay_val = 0.0
+
+        with self._lock:
+            now = float(self._time_fn())
+            vid = (fan_id or voter_id or "").strip() or f"fan-{uuid.uuid4().hex[:12]}"
+            accepted, dropped = self._apply_reaction_rate_limit_locked(vid, req_taps)
+
+            if match_seconds is not None:
+                eff_sec = max(0, min(180 * 60, int(match_seconds)))
+            elif channel == "kanapa" and delay_val > 0.0:
+                eff_sec = max(0, int(round(self._clock_seconds - delay_val)))
+            else:
+                eff_sec = self._clock_seconds
+            mm = eff_sec // 60
+            ss = eff_sec % 60
+            clock_str = f"{mm:02d}:{ss:02d}"
+            minute_str = f"{mm}'"
+
+            spike_triggered = False
+            replay_moment_id: str | None = None
+            window_count = 0
+
+            if accepted > 0:
+                self._reaction_totals[rid]["total"] += accepted
+                self._reaction_totals[rid][channel] += accepted
+                ev = {
+                    "id": f"rx-{uuid.uuid4().hex[:10]}",
+                    "reaction": rid,
+                    "count": accepted,
+                    "channel": channel,
+                    "supported_team": clean_support,
+                    "fan_id": vid,
+                    "ts": now,
+                    "match_seconds": eff_sec,
+                    "match_clock": clock_str,
+                    "match_minute": minute_str,
+                    "tv_delay_sec": round(delay_val, 1),
+                }
+                self._reaction_events.append(ev)
+                if len(self._reaction_events) > 500:
+                    del self._reaction_events[0 : len(self._reaction_events) - 500]
+
+                self._reaction_window.append((now, rid, accepted, channel, eff_sec, clock_str))
+                while self._reaction_window and (now - self._reaction_window[0][0]) > REACTION_SPIKE_WINDOW_SEC:
+                    self._reaction_window.popleft()
+
+                stad_w = 0
+                kan_w = 0
+                for _ts, w_rid, w_cnt, w_ch, _ms, _mc in self._reaction_window:
+                    if w_rid == rid:
+                        window_count += w_cnt
+                        if w_ch == "stadion":
+                            stad_w += w_cnt
+                        else:
+                            kan_w += w_cnt
+
+                if window_count >= REACTION_SPIKE_THRESHOLD:
+                    spike_triggered = True
+                    rmeta = EMOTION_REACTIONS[rid]
+                    prev_spike = self._reaction_spike_moments.get(rid)
+                    boosted_km = None
+                    if prev_spike and (now - prev_spike[0]) <= REACTION_SPIKE_COOLDOWN_SEC:
+                        prev_id = prev_spike[1]
+                        for km in self._key_moments:
+                            if km.get("id") == prev_id:
+                                boosted_km = km
+                                break
+
+                    if boosted_km is not None:
+                        boosted_km["reaction_count"] = max(int(boosted_km.get("reaction_count", 0)), window_count)
+                        boosted_km["stadion_reactions"] = stad_w
+                        boosted_km["kanapa_reactions"] = kan_w
+                        boosted_km["description"] = (
+                            f"Skok reakcji kibiców ({boosted_km['reaction_count']}× w {int(REACTION_SPIKE_WINDOW_SEC)} s • "
+                            f"Trybuny: {stad_w}, Kanapa: {kan_w}) — kandydat do powtórki z {boosted_km['clock']}."
+                        )
+                        boosted_km["description_en"] = (
+                            f"Crowd reaction spike ({boosted_km['reaction_count']}× in {int(REACTION_SPIKE_WINDOW_SEC)}s • "
+                            f"Stands: {stad_w}, Couch: {kan_w}) — replay candidate at {boosted_km['clock']}."
+                        )
+                        replay_moment_id = boosted_km["id"]
+                    else:
+                        team_side = clean_support if rid in ("goal", "gasp") else "both"
+                        km = self._append_key_moment_locked(
+                            event_type=rmeta["moment_type"],
+                            team=team_side,
+                            title=f"{rmeta['spike_title_pl']} ({clock_str})",
+                            description=(
+                                f"Skok reakcji kibiców ({window_count}× w {int(REACTION_SPIKE_WINDOW_SEC)} s • "
+                                f"Trybuny: {stad_w}, Kanapa: {kan_w}) — kandydat do powtórki z {clock_str}."
+                            ),
+                            minute=minute_str,
+                        )
+                        km["icon"] = rmeta["icon"]
+                        km["clock"] = clock_str
+                        km["source"] = "reaction_spike"
+                        km["reaction_type"] = rid
+                        km["reaction_count"] = window_count
+                        km["stadion_reactions"] = stad_w
+                        km["kanapa_reactions"] = kan_w
+                        km["reaction_timestamp"] = now
+                        km["title_en"] = f"{rmeta['spike_title_en']} ({clock_str})"
+                        km["description_en"] = (
+                            f"Crowd reaction spike ({window_count}× in {int(REACTION_SPIKE_WINDOW_SEC)}s • "
+                            f"Stands: {stad_w}, Couch: {kan_w}) — replay candidate at {clock_str}."
+                        )
+                        self._reaction_spike_moments[rid] = (now, km["id"])
+                        replay_moment_id = km["id"]
+
+            reaction_meta = {
+                "reaction": rid,
+                "requested_taps": req_taps,
+                "accepted_taps": accepted,
+                "dropped_taps": dropped,
+                "rate_limited": dropped > 0,
+                "event_ts": now,
+                "match_seconds": eff_sec,
+                "match_clock": clock_str,
+                "window_count": window_count,
+                "spike_triggered": spike_triggered,
+                "replay_moment_id": replay_moment_id,
+            }
+            snap = self._commit_snapshot_locked(reset_history=False)
+        self._broadcast(snap)
+        return snap, vid, reaction_meta
+
     def update_pulse(self, *, voter_id: str, bpm: int | float) -> dict[str, Any] | None:
         with self._lock:
             mid = self._active_moment_id
@@ -3343,7 +3702,14 @@ class MatchEngine:
                     if ("Kocioł" in sector or "Żyleta" in sector or "Północna" in sector)
                     else (-5.0 if "Rodzinny" in sector else 1.0)
                 )
-                choice = "A" if self._rng.random() < min(0.95, p_stad_a + 0.04) else "B"
+                prob_s_a = min(0.95, p_stad_a + 0.04)
+                r_sc = self._rng.random()
+                if r_sc < prob_s_a:
+                    choice = "A"
+                elif self._has_option_c_locked() and r_sc >= prob_s_a + (1.0 - prob_s_a) * 0.52:
+                    choice = "C"
+                else:
+                    choice = "B"
                 support_boost = 3.5 if supported == "home" else 1.5
                 bpm = self._clamp_bpm(self._rng.gauss(mu_stad + surge_bpm_lift + sector_boost + support_boost, 11.0))
                 self._participants[mid][vid] = ParticipantRecord(
@@ -3373,7 +3739,13 @@ class MatchEngine:
                 place = self._rng.choices(("dom", "bar", "strefa"), weights=(0.48, 0.32, 0.20), k=1)[0]
                 place_boost = 14.0 if place == "bar" else (9.0 if place == "strefa" else -2.0)
                 prob_a = min(0.92, p_kan_a + (0.10 if place == "bar" else (0.06 if place == "strefa" else -0.04)))
-                choice = "A" if self._rng.random() < prob_a else "B"
+                r_kc = self._rng.random()
+                if r_kc < prob_a:
+                    choice = "A"
+                elif self._has_option_c_locked() and r_kc >= prob_a + (1.0 - prob_a) * 0.45:
+                    choice = "C"
+                else:
+                    choice = "B"
                 support_boost = 2.0 if supported == "home" else 0.5
                 bpm = self._clamp_bpm(self._rng.gauss(mu_kan + place_boost + support_boost, 9.5))
                 self._participants[mid][vid] = ParticipantRecord(
@@ -3421,6 +3793,7 @@ class MatchEngine:
             self._sub_votes[mid].clear()
             self._timeline[mid].clear()
             self._clear_taps_locked(mid)
+            self._clear_reactions_locked()
             if reseed:
                 self._seed_moment(mid, count=180)
                 self._append_timeline_point(mid, label="Reset")

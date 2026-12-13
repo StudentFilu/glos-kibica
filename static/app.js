@@ -218,6 +218,13 @@
       supportingPrefix: "Kibicujesz:",
       changeBtn: "Zmień",
       stadionDoneBtn: "Gotowe — wróć do dopingu →",
+      reactionsTitle: "Szybkie reakcje emocjonalne",
+      reactionsTag: "Zapisuje czas do powtórek",
+      reactGoal: "Gol! / Gratulacje",
+      reactBoo: "Buczenie / Faul!",
+      reactGasp: "O krok od gola!",
+      reactCheer: "Jedziemy!",
+      reactionSent: (label, clock) => `Zapisano reakcję „${label}” (${clock})!`,
     },
     en: {
       brandStadion: "STANDS VOICE",
@@ -249,6 +256,13 @@
       supportingPrefix: "Supporting:",
       changeBtn: "Change",
       stadionDoneBtn: "Done — back to live action →",
+      reactionsTitle: "Quick emotional reactions",
+      reactionsTag: "Timestamps replays",
+      reactGoal: "Goal! / Congrats",
+      reactBoo: "Boo / Foul!",
+      reactGasp: "So close!",
+      reactCheer: "Let's go!",
+      reactionSent: (label, clock) => `Saved “${label}” reaction (${clock})!`,
     },
   };
 
@@ -274,12 +288,17 @@
       portalCard3Desc: "Ekran dla stadionu i sztabu: decyzje kibiców, emocje trybun, sytuacje boiskowe i statystyki meczu.",
       portalCard3Btn: "Otwórz telebim /live →",
       liveScenariosBadge: "⚡ SZYBKIE SYTUACJE BOISKOWE / SCENARIUSZE DECYZJI",
-      liveScenariosHint: "Kliknięcie natychmiast zmienia pytanie i 3 opcje na telefonach (na /kanapa z zachowaniem opóźnienia TV).",
+      liveScenariosHint: "Kliknięcie natychmiast zmienia pytanie i opcje na telefonach (przy 2 opcjach 3. przycisk znika; /kanapa zachowuje opóźnienie TV).",
       liveScenFoul: "⚠️ Faul (Nic / Żółta / Czerwona)",
       liveScenVar: "📺 Kontrowersja / VAR",
       liveScenChance: "🎯 Sytuacja podbramkowa",
-      liveScenTactics: "🧭 Zmiana taktyki (3 opcje)",
-      liveScenDefault: "↺ Domyślny (2 opcje)",
+      liveScenYesNo: "⚖️ Tak / Nie (2 opcje)",
+      liveScenDefault: "🧭 Domyślny: Atak / Kontrola / Autobus",
+      liveReactionsHead: "🎬 REAKCJE EMOCJONALNE KIBICÓW (TIMESTAMPY DO POWTÓREK)",
+      liveReactGoalLbl: "⚽ Gol! / Gratulacje",
+      liveReactBooLbl: "👎 Buczenie / Faul!",
+      liveReactGaspLbl: "😱 O krok od gola!",
+      liveReactCheerLbl: "🔥 Jedziemy!",
       liveBrand: "POWIEDZ TRENEROWI I ZESPOŁOWI • TĘTNO MECZU",
       liveMatchModeLabel: "Tryb meczu",
       liveBtnModeDemo: "🧪 TRYB DEMO",
@@ -400,12 +419,17 @@
       portalCard3Desc: "Stadium & staff screen: fan decisions, crowd energy, quick pitch scenarios and live match stats.",
       portalCard3Btn: "Open /live screen →",
       liveScenariosBadge: "⚡ QUICK PITCH SITUATIONS / DECISION SCENARIOS",
-      liveScenariosHint: "One click switches the active question & 3 options on fan phones (respecting /kanapa TV delay).",
+      liveScenariosHint: "One click switches the active question & options on phones (3rd button hides on 2 options; /kanapa respects TV delay).",
       liveScenFoul: "⚠️ Foul (Play on / Yellow / Red)",
       liveScenVar: "📺 Box Controversy / VAR",
       liveScenChance: "🎯 Big chance",
-      liveScenTactics: "🧭 Tactical shift (3 options)",
-      liveScenDefault: "↺ Default (2 options)",
+      liveScenYesNo: "⚖️ Yes / No (2 options)",
+      liveScenDefault: "🧭 Default: Attack / Control / Bus",
+      liveReactionsHead: "🎬 FAN EMOTIONAL REACTIONS (TIMESTAMPS FOR REPLAYS)",
+      liveReactGoalLbl: "⚽ Goal! / Congrats",
+      liveReactBooLbl: "👎 Boo / Foul!",
+      liveReactGaspLbl: "😱 So close!",
+      liveReactCheerLbl: "🔥 Let's go!",
       liveBrand: "TELL THE COACH & TEAM • MATCH HEARTBEAT",
       liveMatchModeLabel: "Match mode",
       liveBtnModeDemo: "🧪 DEMO MODE",
@@ -1078,34 +1102,42 @@
     en: {
       "28": {
         title: "Free kick at 22 meters",
-        subtitle: "Foul just outside the box — what signal should we send to the taker and coaching staff?",
-        optATitle: "ALL OUT ATTACK",
-        optADesc: "Impulse for the taker: full risk, go forward for goal!",
-        optBTitle: "PARK THE BUS",
-        optBDesc: "Impulse for the team: zero risk, lock down defense",
+        subtitle: "Foul just outside the box — how should we play right now?",
+        optATitle: "Attack",
+        optADesc: "High press and full attack on goal!",
+        optBTitle: "Control",
+        optBDesc: "Steady possession and midfield control",
+        optCTitle: "Bus",
+        optCDesc: "Park the bus, zero risk",
       },
       "45": {
         title: "Halftime — dressing room talk",
-        subtitle: "At the break: what should the coach and team hear before the second half?",
-        optATitle: "ALL OUT ATTACK",
-        optADesc: "Signal to staff: high press from minute 46 and attack!",
-        optBTitle: "PARK THE BUS",
-        optBDesc: "Signal to team: compact defense and protect the lead",
+        subtitle: "At the break: what's the game plan for the second half?",
+        optATitle: "Attack",
+        optADesc: "High press from minute 46 and attack!",
+        optBTitle: "Control",
+        optBDesc: "Smart buildup and control the tempo",
+        optCTitle: "Bus",
+        optCDesc: "Compact defense and protect the score",
       },
       "84": {
         title: "Final stretch — 6 minutes left!",
-        subtitle: "Closing minutes: tell the team whether to push for the win or protect the score.",
-        optATitle: "ALL OUT ATTACK",
-        optADesc: "Call to the pitch: full attack for all three points!",
-        optBTitle: "PARK THE BUS",
-        optBDesc: "Signal to team: park the bus, zero risk, protect the result",
+        subtitle: "Closing minutes: push for the win, control or park the bus?",
+        optATitle: "Attack",
+        optADesc: "Full attack for the winning goal!",
+        optBTitle: "Control",
+        optBDesc: "Keep the ball far from our box",
+        optCTitle: "Bus",
+        optCDesc: "Park the bus until the final whistle",
       },
       live: {
-        title: "Live match — send your signal to the team",
-        optATitle: "ALL OUT ATTACK",
-        optADesc: "High pressing and full offensive pressure forward",
-        optBTitle: "PARK THE BUS",
-        optBDesc: "Park the bus, lock down spaces and defend tight",
+        title: "Live match — tell the pitch what you see",
+        optATitle: "Attack",
+        optADesc: "High pressing and full offensive pressure",
+        optBTitle: "Control",
+        optBDesc: "Steady possession and control the tempo",
+        optCTitle: "Bus",
+        optCDesc: "Park the bus and lock down spaces",
       },
     },
   };
@@ -1374,6 +1406,9 @@
     let tapBatchTimer = null;
     let tapBumpTimer = null;
     let lastSeenTotalVotes = 0;
+    const pendingReactions = {};
+    let reactionBatchTimer = null;
+    const localReactionBumps = { goal: 0, boo: 0, gasp: 0, cheer: 0 };
 
     const tvCalibrationCard = document.getElementById("tvCalibrationCard");
     const tvDelaySummaryBar = document.getElementById("tvDelaySummaryBar");
@@ -1442,6 +1477,7 @@
     const optCTitle = document.getElementById("optCTitle");
     const optCDesc = document.getElementById("optCDesc");
     const optCPct = document.getElementById("optCPct");
+    const impulseGrid = document.getElementById("impulseGrid");
     const btnA = document.getElementById("btnOptA");
     const btnB = document.getElementById("btnOptB");
     const btnC = document.getElementById("btnOptC");
@@ -1449,6 +1485,13 @@
     const userTapCountEl = document.getElementById("userTapCount");
     const lblUserTapCaption = document.getElementById("lblUserTapCaption");
     const lblUserTapHint = document.getElementById("lblUserTapHint");
+    const reactionStatusEl = document.getElementById("reactionStatus");
+    const reactCountEls = {
+      goal: document.getElementById("reactCountGoal"),
+      boo: document.getElementById("reactCountBoo"),
+      gasp: document.getElementById("reactCountGasp"),
+      cheer: document.getElementById("reactCountCheer"),
+    };
 
     const bpmToggle = document.getElementById("bpmEnabled");
     const bpmSlider = document.getElementById("bpmSlider");
@@ -1815,6 +1858,12 @@
         lblUserTapHint.textContent =
           channel === "stadion" ? extra.userTapHintStadion : extra.userTapHintKanapa;
       }
+      setText("lblReactionsTitle", extra.reactionsTitle);
+      setText("lblReactionsTag", extra.reactionsTag);
+      setText("lblReactGoal", extra.reactGoal);
+      setText("lblReactBoo", extra.reactBoo);
+      setText("lblReactGasp", extra.reactGasp);
+      setText("lblReactCheer", extra.reactCheer);
 
       updateStepHints(snap, lang);
 
@@ -2148,8 +2197,116 @@
     if (btnC) {
       btnC.addEventListener("click", (ev) => handleImpulseTap("C", btnC, ev));
     }
+
+    function spawnReactionSpark(reactionId, btnEl, ev) {
+      const iconMap = {
+        goal: ["⚽", "🎉", "🥅", "🙌"],
+        boo: ["👎", "⚠️", "🟨", "🗣️"],
+        gasp: ["😱", "😮", "⚡", "💥"],
+        cheer: ["🔥", "📣", "❤️", "⚡"],
+      };
+      const icons = iconMap[reactionId] || ["🔥", "⚡"];
+      const rect = btnEl ? btnEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 100, height: 48 };
+      const hasCoords = ev && typeof ev.clientX === "number" && (ev.clientX > 0 || ev.clientY > 0);
+      const baseX = hasCoords ? ev.clientX : rect.left + rect.width * 0.5;
+      const baseY = hasCoords ? ev.clientY : rect.top + rect.height * 0.4;
+      const spark = document.createElement("span");
+      spark.className = "tap-spark";
+      spark.setAttribute("aria-hidden", "true");
+      spark.textContent = icons[Math.floor(Math.random() * icons.length)];
+      spark.style.left = `${Math.round(baseX)}px`;
+      spark.style.top = `${Math.round(baseY - 6)}px`;
+      spark.style.setProperty("--spark-dx", `${Math.round((Math.random() - 0.5) * 40)}px`);
+      spark.style.setProperty("--spark-dx2", `${Math.round((Math.random() - 0.5) * 60)}px`);
+      spark.style.setProperty("--spark-rot", `${Math.round((Math.random() - 0.5) * 24)}deg`);
+      spark.style.setProperty("--spark-rot2", `${Math.round((Math.random() - 0.5) * 36)}deg`);
+      document.body.appendChild(spark);
+      setTimeout(() => spark.remove(), 900);
+    }
+
+    async function flushReactionBatch() {
+      if (reactionBatchTimer) {
+        clearTimeout(reactionBatchTimer);
+        reactionBatchTimer = null;
+      }
+      const entries = Object.entries(pendingReactions).filter(([, cnt]) => cnt > 0);
+      if (!entries.length) return;
+      entries.forEach(([rid]) => {
+        pendingReactions[rid] = 0;
+      });
+
+      for (const [rid, taps] of entries) {
+        const payload = {
+          channel,
+          reaction: rid,
+          taps,
+          fan_id: voterId,
+          voter_id: voterId,
+          supported_team: selectedSupport || "home",
+          tv_delay_sec: channel === "kanapa" ? tvDelaySec : 0,
+        };
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          try {
+            ws.send(JSON.stringify({ type: "reaction_batch", ...payload }));
+            continue;
+          } catch (_) {
+            // fallback to HTTP
+          }
+        }
+        try {
+          const snap = await apiPost("/api/reaction", payload);
+          if (channel !== "kanapa" || tvDelaySec <= 0) {
+            latestState = snap;
+            renderFanState(snap);
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    }
+
+    function handleEmotionReaction(rid, btnEl, ev) {
+      if (btnEl) {
+        btnEl.classList.remove("tap-pop");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("tap-pop");
+      }
+      spawnReactionSpark(rid, btnEl, ev);
+      localReactionBumps[rid] = (localReactionBumps[rid] || 0) + 1;
+      const countEl = reactCountEls[rid];
+      if (countEl) {
+        const cur = Number(String(countEl.textContent || "0").replace(/\D/g, "")) || 0;
+        countEl.textContent = String(cur + 1);
+      }
+      if (reactionStatusEl) {
+        const extra = getFanExtra(currentUiLang);
+        const labelMap = {
+          goal: extra.reactGoal,
+          boo: extra.reactBoo,
+          gasp: extra.reactGasp,
+          cheer: extra.reactCheer,
+        };
+        const clk = latestState?.match_clock?.formatted || "00:00";
+        reactionStatusEl.textContent = extra.reactionSent(labelMap[rid] || rid, clk);
+        reactionStatusEl.classList.add("visible");
+      }
+
+      pendingReactions[rid] = (pendingReactions[rid] || 0) + 1;
+      if (!reactionBatchTimer) {
+        reactionBatchTimer = setTimeout(flushReactionBatch, TAP_BATCH_MS);
+      }
+    }
+
+    document.querySelectorAll("[data-reaction]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        const rid = btn.dataset.reaction;
+        if (rid) handleEmotionReaction(rid, btn, ev);
+      });
+    });
+
     window.addEventListener("pagehide", () => {
       if (pendingTapCount > 0) flushTapBatch();
+      flushReactionBatch();
     });
 
     document.querySelectorAll("[data-support]").forEach((btn) => {
@@ -2657,12 +2814,17 @@
             ordered.forEach((km) => {
               const row = document.createElement("div");
               row.className = `moment-item moment-${km.type || "tactical"}`;
+              const kmTitle = lang !== "pl" && km.title_en ? km.title_en : (km.title || "");
+              const kmDesc = lang !== "pl" && km.description_en ? km.description_en : (km.description || "");
+              const spikeTag = km.source === "reaction_spike"
+                ? `<span class="moment-spike-badge tabular">🔥 ${lang !== "pl" ? "CROWD SPIKE" : "SKOK REAKCJI"} • ${escapeHtml(km.clock || km.minute || "")}</span>`
+                : "";
               row.innerHTML = `
                 <div class="moment-item-left">
                   <span class="moment-item-min tabular">${escapeHtml(km.icon || "⚡")} ${escapeHtml(km.minute || "")}</span>
                   <div>
-                    <div class="moment-item-title">${escapeHtml(km.team_flag || "")} ${escapeHtml(km.title || "")}</div>
-                    <div class="moment-item-desc">${escapeHtml(km.description || "")}</div>
+                    <div class="moment-item-title">${escapeHtml(km.team_flag || "")} ${escapeHtml(kmTitle)}${spikeTag}</div>
+                    <div class="moment-item-desc">${escapeHtml(kmDesc)}</div>
                     <div class="moment-item-meta tabular">${escapeHtml(extra.replayScoreLbl)}: ${escapeHtml(km.score || "—")} • ${escapeHtml(extra.replayPeakLbl)}: ${escapeHtml(km.peak_bpm || 0)} BPM</div>
                   </div>
                 </div>
@@ -2779,22 +2941,53 @@
       const own = channel === "stadion" ? snap.stadion : snap.kanapa;
       optAPct.textContent = `${own.pct_a}%`;
       optBPct.textContent = `${own.pct_b}%`;
+      const hasOptC = Boolean(m.option_c) && (!Array.isArray(m.options) || m.options.length >= 3);
+      if (impulseGrid) {
+        impulseGrid.classList.toggle("cols-3", hasOptC);
+        impulseGrid.classList.toggle("cols-2", !hasOptC);
+      }
       if (btnC) {
-        if (m.option_c) {
+        if (hasOptC) {
           btnC.hidden = false;
+          btnC.style.display = "";
           if (optCTitle) {
-            optCTitle.textContent = isNonPl && m.option_c.title_en ? m.option_c.title_en : m.option_c.title;
+            if (m.customized) {
+              optCTitle.textContent = isNonPl && m.option_c.title_en ? m.option_c.title_en : m.option_c.title;
+            } else if (trMoment && trMoment.optCTitle) {
+              optCTitle.textContent = trMoment.optCTitle;
+            } else {
+              optCTitle.textContent = isNonPl && m.option_c.title_en ? m.option_c.title_en : m.option_c.title;
+            }
           }
           if (optCDesc) {
-            optCDesc.textContent = isNonPl && m.option_c.desc_en ? m.option_c.desc_en : (m.option_c.desc || "");
+            if (m.customized) {
+              optCDesc.textContent = isNonPl && m.option_c.desc_en ? m.option_c.desc_en : (m.option_c.desc || "");
+            } else if (trMoment && trMoment.optCDesc) {
+              optCDesc.textContent = trMoment.optCDesc;
+            } else {
+              optCDesc.textContent = isNonPl && m.option_c.desc_en ? m.option_c.desc_en : (m.option_c.desc || "");
+            }
           }
           if (optCPct) {
             optCPct.textContent = `${own.pct_c ?? 0}%`;
           }
         } else {
           btnC.hidden = true;
+          btnC.style.display = "none";
           btnC.classList.remove("selected");
         }
+      }
+
+      const rxTotals = snap.reaction_stats && snap.reaction_stats.totals;
+      if (rxTotals) {
+        ["goal", "boo", "gasp", "cheer"].forEach((rid) => {
+          const elCnt = reactCountEls[rid];
+          if (elCnt && rxTotals[rid]) {
+            const srvTotal = Number(rxTotals[rid].total || 0);
+            const locPending = Number(pendingReactions[rid] || 0);
+            elCnt.textContent = String(srvTotal + locPending);
+          }
+        });
       }
 
       renderSubstitutionList(snap, currentUiLang);
@@ -3020,6 +3213,15 @@
       statTapSplit: document.getElementById("statTapSplit"),
       statTapChannels: document.getElementById("statTapChannels"),
       statTapTeams: document.getElementById("statTapTeams"),
+      statReactionsMeta: document.getElementById("statReactionsMeta"),
+      statReactGoal: document.getElementById("statReactGoal"),
+      statReactGoalSplit: document.getElementById("statReactGoalSplit"),
+      statReactBoo: document.getElementById("statReactBoo"),
+      statReactBooSplit: document.getElementById("statReactBooSplit"),
+      statReactGasp: document.getElementById("statReactGasp"),
+      statReactGaspSplit: document.getElementById("statReactGaspSplit"),
+      statReactCheer: document.getElementById("statReactCheer"),
+      statReactCheerSplit: document.getElementById("statReactCheerSplit"),
       liveMatchStatsBadge: document.getElementById("liveMatchStatsBadge"),
       liveMatchStatsBars: document.getElementById("liveMatchStatsBars"),
       lblStatHomeTeam: document.getElementById("lblStatHomeTeam"),
@@ -3526,11 +3728,12 @@
       });
       if (el.adminActiveScenarioBadge) {
         const scenNames = {
-          default: isEn ? "Default (2 options)" : "Tryb domyślny (2 opcje)",
+          default: isEn ? "🧭 Attack / Control / Bus (3 options)" : "🧭 Atak / Kontrola / Autobus (3 opcje)",
           foul: isEn ? "⚠️ Foul (3 options)" : "⚠️ Faul (3 opcje)",
           var: isEn ? "📺 VAR / Box (3 options)" : "📺 Kontrowersja / VAR (3 opcje)",
           chance: isEn ? "🎯 Big chance (3 options)" : "🎯 Sytuacja podbramkowa (3 opcje)",
-          tactics: isEn ? "🧭 Tactical shift (3 options)" : "🧭 Zmiana taktyki (3 opcje)",
+          tactics: isEn ? "🧭 Attack / Control / Bus (3 options)" : "🧭 Atak / Kontrola / Autobus (3 opcje)",
+          yesno: isEn ? "⚖️ Yes / No (2 options)" : "⚖️ Tak / Nie (2 opcje)",
           custom: isEn ? "✏️ Custom" : "✏️ Własny",
         };
         el.adminActiveScenarioBadge.textContent = scenNames[activeScenId] || activeScenId;
@@ -3771,6 +3974,29 @@
         const aTaps = tapStats.by_team?.away?.total_taps || 0;
         el.statTapTeams.textContent = `${hFlag} ${hTeamLbl}: ${hTaps.toLocaleString(numLocale)} • ${aFlag} ${aTeamLbl}: ${aTaps.toLocaleString(numLocale)}`;
       }
+      const rx = snap.reaction_stats;
+      if (rx) {
+        if (el.statReactionsMeta) {
+          const totalRx = Number(rx.total_reactions || 0).toLocaleString(numLocale);
+          const candCount = (rx.replay_candidates || []).length;
+          el.statReactionsMeta.textContent = isEn
+            ? `${totalRx} reactions • ${candCount} replay candidates`
+            : `${totalRx} reakcji • ${candCount} kandydatów do powtórek`;
+        }
+        const rxMap = [
+          ["goal", el.statReactGoal, el.statReactGoalSplit],
+          ["boo", el.statReactBoo, el.statReactBooSplit],
+          ["gasp", el.statReactGasp, el.statReactGaspSplit],
+          ["cheer", el.statReactCheer, el.statReactCheerSplit],
+        ];
+        rxMap.forEach(([rid, valEl, splitEl]) => {
+          const item = (rx.totals && rx.totals[rid]) || { total: 0, stadion: 0, kanapa: 0 };
+          if (valEl) valEl.textContent = Number(item.total || 0).toLocaleString(numLocale);
+          if (splitEl) {
+            splitEl.textContent = `🏟️ ${Number(item.stadion || 0).toLocaleString(numLocale)} • 🛋️ ${Number(item.kanapa || 0).toLocaleString(numLocale)}`;
+          }
+        });
+      }
       if (el.statTopLocations) {
         const topS = eng.top_stand ? `${translateStand(eng.top_stand.name, lang)} (${eng.top_stand.votes})` : "—";
         const topC = eng.top_city ? `${eng.top_city.name} (${eng.top_city.votes})` : "—";
@@ -3849,19 +4075,25 @@
           el.liveKeyMomentsList.innerHTML = [...kms]
             .reverse()
             .slice(0, 8)
-            .map(
-              (km) => `
+            .map((km) => {
+              const kmTitle = isEn && km.title_en ? km.title_en : (km.title || "");
+              const kmDesc = isEn && km.description_en ? km.description_en : (km.description || "");
+              const spikeTag =
+                km.source === "reaction_spike"
+                  ? `<span class="moment-spike-badge tabular">🔥 ${isEn ? "CROWD SPIKE" : "SKOK REAKCJI"} • ${escapeHtml(km.clock || km.minute || "")}</span>`
+                  : "";
+              return `
                 <div class="moment-item moment-${km.type || "tactical"}">
                   <div class="moment-item-left">
                     <span class="moment-item-min tabular">${escapeHtml(km.icon || "⚡")} ${escapeHtml(km.minute || "")}</span>
                     <div>
-                      <div class="moment-item-title">${escapeHtml(km.team_flag || "")} ${escapeHtml(km.title || "")}</div>
-                      <div class="moment-item-desc">${escapeHtml(km.description || "")}</div>
+                      <div class="moment-item-title">${escapeHtml(km.team_flag || "")} ${escapeHtml(kmTitle)}${spikeTag}</div>
+                      <div class="moment-item-desc">${escapeHtml(kmDesc)}</div>
                     </div>
                   </div>
                   <span class="breakdown-chip tabular">${escapeHtml(km.peak_bpm || 0)} BPM</span>
-                </div>`
-            )
+                </div>`;
+            })
             .join("");
         }
       }

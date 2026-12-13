@@ -211,12 +211,12 @@
           <span id="lblImpulsesTitle">Podkręć doping</span>
           <span id="lblImpulsesTag">Akcja na żywo</span>
         </div>
-        <div class="impulse-grid" id="impulseGrid">
+        <div class="impulse-grid cols-3" id="impulseGrid">
           <button type="button" class="impulse-btn opt-a" id="btnOptA">
             <span class="impulse-key">1</span>
             <span class="impulse-body">
-              <div class="impulse-name" id="optATitle">PEŁNA NA PRZÓD</div>
-              <div class="impulse-desc" id="optADesc">—</div>
+              <div class="impulse-name" id="optATitle">Atak</div>
+              <div class="impulse-desc" id="optADesc">Wysoki pressing i atak</div>
             </span>
             <span class="impulse-pct tabular" id="optAPct">0%</span>
           </button>
@@ -224,17 +224,17 @@
           <button type="button" class="impulse-btn opt-b" id="btnOptB">
             <span class="impulse-key">2</span>
             <span class="impulse-body">
-              <div class="impulse-name" id="optBTitle">AUTOBUS</div>
-              <div class="impulse-desc" id="optBDesc">—</div>
+              <div class="impulse-name" id="optBTitle">Kontrola</div>
+              <div class="impulse-desc" id="optBDesc">Utrzymanie piłki i tempo</div>
             </span>
             <span class="impulse-pct tabular" id="optBPct">0%</span>
           </button>
 
-          <button type="button" class="impulse-btn opt-c" id="btnOptC" hidden>
+          <button type="button" class="impulse-btn opt-c" id="btnOptC">
             <span class="impulse-key">3</span>
             <span class="impulse-body">
-              <div class="impulse-name" id="optCTitle">—</div>
-              <div class="impulse-desc" id="optCDesc">—</div>
+              <div class="impulse-name" id="optCTitle">Autobus</div>
+              <div class="impulse-desc" id="optCDesc">Szczelna obrona wyniku</div>
             </span>
             <span class="impulse-pct tabular" id="optCPct">0%</span>
           </button>
@@ -248,6 +248,37 @@
           <div class="user-tap-hint" id="lblUserTapHint">Tapuj szybko! Twój wybór = 1 głos, każde kliknięcie podkręca doping.</div>
         </div>
         <div class="status-banner" id="voteConfirm" style="margin-top: 10px;"></div>
+      </section>
+
+      <!-- Permanent Emotional Reactions Bar (timestamped with TV delay for replay detection) -->
+      <section class="card emotion-reactions-card" id="emotionReactionsCard">
+        <div class="section-label">
+          <span id="lblReactionsTitle">Szybkie reakcje emocjonalne</span>
+          <span id="lblReactionsTag">Zapisuje czas do powtórek</span>
+        </div>
+        <div class="emotion-reactions-grid" id="emotionReactionsGrid">
+          <button type="button" class="reaction-btn react-goal" data-reaction="goal" id="btnReactGoal">
+            <span class="reaction-emoji" aria-hidden="true">⚽</span>
+            <span class="reaction-lbl" id="lblReactGoal">Gol! / Gratulacje</span>
+            <span class="reaction-count tabular" id="reactCountGoal">0</span>
+          </button>
+          <button type="button" class="reaction-btn react-boo" data-reaction="boo" id="btnReactBoo">
+            <span class="reaction-emoji" aria-hidden="true">👎</span>
+            <span class="reaction-lbl" id="lblReactBoo">Buczenie / Faul!</span>
+            <span class="reaction-count tabular" id="reactCountBoo">0</span>
+          </button>
+          <button type="button" class="reaction-btn react-gasp" data-reaction="gasp" id="btnReactGasp">
+            <span class="reaction-emoji" aria-hidden="true">😱</span>
+            <span class="reaction-lbl" id="lblReactGasp">O krok od gola!</span>
+            <span class="reaction-count tabular" id="reactCountGasp">0</span>
+          </button>
+          <button type="button" class="reaction-btn react-cheer" data-reaction="cheer" id="btnReactCheer">
+            <span class="reaction-emoji" aria-hidden="true">🔥</span>
+            <span class="reaction-lbl" id="lblReactCheer">Jedziemy!</span>
+            <span class="reaction-count tabular" id="reactCountCheer">0</span>
+          </button>
+        </div>
+        <div class="status-banner" id="reactionStatus" style="margin-top: 8px;"></div>
       </section>
 
       <!-- Independent Player Substitution Picks: Starting XI OUT & Bench IN -->

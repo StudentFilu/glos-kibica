@@ -3287,7 +3287,7 @@
       const plotW = w - pad.left - pad.right;
       const plotH = h - pad.top - pad.bottom;
 
-      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.strokeStyle = "rgba(122,12,30,0.10)";
       ctx.lineWidth = 1;
       ctx.font = "600 11px Inter, system-ui, sans-serif";
       for (let i = 0; i <= 4; i++) {
@@ -3299,13 +3299,13 @@
 
         if (chartMode !== "bpm") {
           const pctLabel = `${100 - i * 25}%`;
-          ctx.fillStyle = "rgba(226,232,240,0.6)";
+          ctx.fillStyle = "#4E4246";
           ctx.textAlign = "right";
           ctx.fillText(pctLabel, pad.left - 7, y + 4);
         }
         if (chartMode !== "votes") {
           const bpmLabel = `${170 - i * 25}`;
-          ctx.fillStyle = "rgba(239,35,60,0.8)";
+          ctx.fillStyle = "#C8102E";
           ctx.textAlign = "left";
           ctx.fillText(bpmLabel, w - pad.right + 7, y + 4);
         }
@@ -3347,13 +3347,13 @@
       }
 
       if (chartMode === "both" || chartMode === "votes") {
-        plotSeries((p) => p.stadion_pct_a, yPct, "#ef233c", false, 2.8);
-        plotSeries((p) => p.kanapa_pct_a, yPct, "#f8fafc", false, 2.4);
+        plotSeries((p) => p.stadion_pct_a, yPct, "#C8102E", false, 2.8);
+        plotSeries((p) => p.kanapa_pct_a, yPct, "#2A1E22", false, 2.4);
       }
 
       if (chartMode === "both" || chartMode === "bpm") {
-        plotSeries((p) => p.stadion_bpm, yBpm, "#fb7185", true, 2.2);
-        plotSeries((p) => p.kanapa_bpm, yBpm, "#94a3b8", true, 2.0);
+        plotSeries((p) => p.stadion_bpm, yBpm, "#B8862D", true, 2.2);
+        plotSeries((p) => p.kanapa_bpm, yBpm, "#6D5F64", true, 2.0);
       }
 
       ctx.fillStyle = "rgba(148,163,184,0.85)";

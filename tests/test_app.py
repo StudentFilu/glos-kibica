@@ -1664,13 +1664,16 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
                 text = path.read_text(encoding="utf-8").lower()
                 for word in forbidden:
                     self.assertNotIn(word, text, f"Forbidden word '{word}' in {path.name}")
+        self.assertFalse((static_dir / "pzpn-logo.svg").exists(), "pzpn-logo.svg should be removed")
         for page in ("stadion.html", "kanapa.html", "live.html", "index.html"):
             content = (static_dir / page).read_text(encoding="utf-8")
             self.assertIn("Powiedz trenerowi i zespołowi", content)
             self.assertIn("matchModeBadge", content)
             self.assertIn("matchClockBadge", content)
-            # Globalny przełącznik PL | EN w nagłówku (topbar) na każdym widoku
+            # Globalny przełącznik PL | EN w nagłówku (topbar) na każdym widoku, bez logo PZPN
             header_html = content.split("</header>", 1)[0]
+            self.assertNotIn("pzpn-logo.svg", header_html, f"Unexpected PZPN logo in header of {page}")
+            self.assertNotIn("pzpnLogoImg", header_html, f"Unexpected pzpnLogoImg in header of {page}")
             self.assertIn('id="langSwitcher"', header_html, f"Missing langSwitcher in header of {page}")
             self.assertIn('id="btnLangPl"', header_html, f"Missing btnLangPl in header of {page}")
             self.assertIn('id="btnLangEn"', header_html, f"Missing btnLangEn in header of {page}")
@@ -1878,8 +1881,11 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         ):
             self.assertIn(admin_stat_id, live_content)
         styles_css = (static_dir / "styles.css").read_text(encoding="utf-8")
+        styles_lower = styles_css.lower()
         self.assertIn(".impulse-btn[hidden]", styles_css)
         self.assertIn("display: none !important;", styles_css)
+        for theme_token in ("#c8102e", "#d5b376", "#7a0c1e"):
+            self.assertIn(theme_token, styles_lower, f"Missing theme color token '{theme_token}' in styles.css")
         app_js = (static_dir / "app.js").read_text(encoding="utf-8")
         for lang_key in ("pl:", "sv:", "de:", "es:", "en:"):
             self.assertIn(lang_key, app_js)

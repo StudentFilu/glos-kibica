@@ -1,24 +1,32 @@
 :root {
-  --bg-deep: #07090e;
-  --bg-surface: #0e131d;
-  --bg-card: #141a26;
-  --bg-card-hover: #1a2232;
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --bg-deep: #f6f3ee;
+  --bg-surface: #faf8f4;
+  --bg-card: #ffffff;
+  --bg-card-hover: #fcf9f4;
+  --border-subtle: rgba(122, 12, 30, 0.14);
+  --border-strong: rgba(213, 179, 118, 0.72);
 
-  --red-500: #ef233c;
-  --red-600: #d90429;
-  --red-soft: rgba(239, 35, 60, 0.16);
-  --red-glow: rgba(239, 35, 60, 0.38);
+  --red-500: #c8102e;
+  --red-600: #a20c24;
+  --burgundy-700: #7a0c1e;
+  --burgundy-900: #540815;
+  --red-soft: rgba(200, 16, 46, 0.1);
+  --red-glow: rgba(200, 16, 46, 0.28);
 
-  --white-100: #f8fafc;
-  --white-80: #e2e8f0;
-  --white-soft: rgba(248, 250, 252, 0.12);
+  --gold-400: #e5cb96;
+  --gold-500: #d5b376;
+  --gold-700: #9a742b;
+  --gold-soft: rgba(213, 179, 118, 0.18);
 
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
-  --amber: #f59e0b;
-  --emerald: #10b981;
+  --white-100: #1a1416;
+  --white-90: #2b2124;
+  --white-80: #423539;
+  --white-soft: rgba(122, 12, 30, 0.06);
+
+  --text-muted: #5f5256;
+  --text-dim: #7b6d72;
+  --amber: #b8862d;
+  --emerald: #0f8a5f;
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -39,10 +47,11 @@ body {
   min-height: 100%;
   background-color: var(--bg-deep);
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(239, 35, 60, 0.18), transparent 70%),
-    radial-gradient(ellipse 60% 35% at 85% 105%, rgba(248, 250, 252, 0.06), transparent 70%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 48px;
+    radial-gradient(ellipse 85% 42% at 50% -8%, rgba(200, 16, 46, 0.09), transparent 68%),
+    radial-gradient(ellipse 65% 35% at 92% 102%, rgba(213, 179, 118, 0.22), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='600' viewBox='0 0 1200 600'%3E%3Cpath d='M-80 490 C 260 350, 620 530, 1280 260' fill='none' stroke='%23D5B376' stroke-width='2.2' opacity='0.26'/%3E%3Cpath d='M-80 520 C 300 395, 650 560, 1280 305' fill='none' stroke='%23C8102E' stroke-width='1.8' opacity='0.14'/%3E%3Cpath d='M-80 120 C 310 20, 740 190, 1280 45' fill='none' stroke='%23D5B376' stroke-width='1.6' opacity='0.20'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  background-size: 100% 100%, 100% 100%, 100% auto;
   color: var(--white-100);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -2901,5 +2910,761 @@ select {
 @media (max-width: 720px) {
   .admin-reactions-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ========================================================
+   PZPN BRAND IDENTITY — WHITE, CRIMSON, BURGUNDY & GOLD
+   ======================================================== */
+.topbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 4px solid var(--red-500);
+  border-bottom: 1.5px solid rgba(213, 179, 118, 0.58);
+  box-shadow: 0 4px 16px rgba(84, 8, 21, 0.07);
+  padding: 10px 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-name {
+  font-weight: 900;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  color: var(--burgundy-700);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-pill {
+  background: rgba(200, 16, 46, 0.09);
+  border: 1px solid rgba(200, 16, 46, 0.32);
+  color: var(--burgundy-700);
+}
+
+.nav-chip {
+  background: #ffffff;
+  border: 1px solid rgba(122, 12, 30, 0.2);
+  color: var(--burgundy-700);
+  font-weight: 700;
+}
+
+.nav-chip:hover,
+.nav-chip.active {
+  background: var(--red-500);
+  border-color: var(--red-500);
+  color: #ffffff;
+}
+
+.lang-switcher {
+  background: #f5f0e8;
+  border: 1.5px solid var(--gold-500);
+  box-shadow: 0 2px 8px rgba(84, 8, 21, 0.08);
+}
+
+.lang-btn {
+  color: var(--burgundy-700);
+}
+
+.lang-btn:hover {
+  color: var(--red-500);
+}
+
+.lang-btn.active {
+  background: var(--red-500);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(200, 16, 46, 0.3);
+}
+
+.lang-sep {
+  color: var(--gold-700);
+}
+
+.role-badge {
+  background: rgba(200, 16, 46, 0.1);
+  border: 1px solid rgba(200, 16, 46, 0.35);
+  color: var(--red-500);
+}
+
+.role-badge-white {
+  background: rgba(213, 179, 118, 0.2);
+  border: 1px solid var(--gold-500);
+  color: var(--burgundy-900);
+}
+
+.mode-pill {
+  background: #f5f0e8;
+  border: 1px solid var(--gold-500);
+  color: var(--burgundy-900);
+}
+
+.mode-pill.mode-live {
+  background: var(--red-500);
+  border-color: var(--red-600);
+  color: #ffffff;
+}
+
+.clock-pill {
+  background: #ffffff;
+  border: 1px solid rgba(122, 12, 30, 0.22);
+  color: var(--burgundy-900);
+}
+
+.clock-pill.clock-running {
+  background: rgba(15, 138, 95, 0.12);
+  border-color: rgba(15, 138, 95, 0.42);
+  color: #0b6646;
+}
+
+.clock-pill.clock-halftime {
+  background: rgba(213, 179, 118, 0.25);
+  border-color: var(--gold-500);
+  color: var(--burgundy-900);
+}
+
+/* Cards & Panels — Crisp White Surfaces with Gold & Crimson Accents */
+.card,
+.portal-card,
+.team-panel,
+.support-summary-card,
+.admin-customize-card,
+.mode-bar,
+.teams-admin-bar,
+.demo-bar,
+.admin-test-bar,
+.live-match-bar,
+.modal-box {
+  background: #ffffff;
+  border: 1px solid rgba(122, 12, 30, 0.14);
+  box-shadow: 0 6px 20px rgba(84, 8, 21, 0.06);
+  color: var(--white-100);
+}
+
+.card-accent-red,
+.team-stadion {
+  border-top: 3px solid var(--red-500);
+}
+
+.card-accent-white,
+.team-kanapa {
+  border-top: 3px solid var(--gold-500);
+}
+
+/* Prestige PZPN Stadium Hero Banners (Deep Burgundy -> Crimson + Gold Trim) */
+.fan-hero-card,
+.broadcast-hero,
+.portal-grid > .card:first-child {
+  background: linear-gradient(132deg, #540815 0%, #830d21 54%, #c8102e 100%);
+  border: 1.5px solid var(--gold-500);
+  box-shadow: 0 10px 28px rgba(84, 8, 21, 0.22);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.fan-hero-card::after,
+.broadcast-hero::after,
+.portal-grid > .card:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 58%, rgba(213, 179, 118, 0.14) 76%, transparent 94%);
+  pointer-events: none;
+}
+
+.fan-hero-card .channel-tag,
+.broadcast-hero .channel-tag,
+.portal-grid > .card:first-child .channel-tag {
+  color: #f3dfb8;
+}
+
+.fan-hero-card .moment-title,
+.broadcast-hero .hero-title,
+.portal-grid > .card:first-child .moment-title {
+  color: #ffffff;
+}
+
+.fan-hero-card .moment-subtitle,
+.broadcast-hero .hero-sub,
+.portal-grid > .card:first-child .moment-subtitle {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.minute-badge,
+.hero-minute {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(213, 179, 118, 0.72);
+  color: #f8e7c5;
+}
+
+.scoreboard-pill {
+  background: #ffffff;
+  border: 1.5px solid var(--gold-500);
+  color: var(--burgundy-900);
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(84, 8, 21, 0.16);
+}
+
+.scoreboard-score {
+  color: var(--red-500);
+}
+
+.broadcast-hero .counter-box {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(213, 179, 118, 0.55);
+  color: #ffffff;
+}
+
+.broadcast-hero .counter-label {
+  color: #f3dfb8;
+}
+
+.broadcast-hero .counter-value {
+  color: #ffffff;
+}
+
+.broadcast-hero .counter-box-taps {
+  background: rgba(213, 179, 118, 0.2);
+  border-color: var(--gold-500);
+}
+
+.broadcast-hero .counter-box-taps .counter-value {
+  color: #fce8be;
+}
+
+/* Signal Banner */
+.signal-banner {
+  background: linear-gradient(95deg, #630a19 0%, #a50e27 100%);
+  border: 1.5px solid var(--gold-500);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(84, 8, 21, 0.16);
+}
+
+.signal-banner-tag {
+  background: var(--gold-500);
+  color: var(--burgundy-900);
+  font-weight: 900;
+}
+
+.signal-banner-text {
+  color: #ffffff;
+}
+
+/* Collapsible Fan Profile Summary Bar */
+.profile-summary-bar {
+  background: #ffffff;
+  border: 1px solid rgba(213, 179, 118, 0.72);
+  border-left: 4px solid var(--gold-500);
+  box-shadow: 0 4px 12px rgba(84, 8, 21, 0.06);
+}
+
+.profile-summary-text {
+  color: var(--burgundy-900);
+  font-weight: 800;
+}
+
+.btn-compact {
+  background: #faf6ef;
+  border: 1.5px solid var(--gold-500);
+  color: var(--burgundy-700);
+}
+
+.btn-compact:hover {
+  background: var(--red-500);
+  border-color: var(--red-500);
+  color: #ffffff;
+}
+
+/* Buttons & Pills — High Contrast PZPN Palette */
+.btn,
+.pill-btn,
+.mode-switch-btn,
+.player-tile {
+  background: #ffffff;
+  border: 1.5px solid rgba(122, 12, 30, 0.22);
+  color: var(--white-100);
+}
+
+.btn:hover,
+.pill-btn:hover,
+.mode-switch-btn:hover,
+.player-tile:hover {
+  background: #fdf6f7;
+  border-color: var(--red-500);
+  color: var(--burgundy-900);
+}
+
+.btn-red,
+.pill-btn.active,
+.support-btn.active-home,
+.player-tile.active,
+.mode-switch-btn.active-live,
+.btn.active-moment {
+  background: linear-gradient(135deg, #c8102e 0%, #9b0c23 100%);
+  border-color: var(--red-600);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(213, 179, 118, 0.55), 0 6px 16px rgba(200, 16, 46, 0.22);
+}
+
+.btn-red:hover,
+.pill-btn.active:hover {
+  color: #ffffff;
+  background: linear-gradient(135deg, #b00d28 0%, #7f0a1d 100%);
+}
+
+.btn-white,
+.pill-btn.active-white,
+.support-btn.active-away,
+.player-tile.active-white,
+.mode-switch-btn.active-demo {
+  background: linear-gradient(135deg, #7a0c1e 0%, #540815 100%);
+  border-color: var(--gold-500);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(213, 179, 118, 0.5), 0 6px 16px rgba(84, 8, 21, 0.18);
+}
+
+.btn-white:hover,
+.pill-btn.active-white:hover {
+  color: #ffffff;
+  background: linear-gradient(135deg, #650918 0%, #42050f 100%);
+}
+
+.btn-emerald {
+  background: #0f8a5f;
+  border-color: #0b6e4b;
+  color: #ffffff;
+}
+
+.btn-emerald:hover {
+  background: #0b6e4b;
+  color: #ffffff;
+}
+
+/* Main Decision Buttons (Atak / Kontrola / Autobus & Scenarios) */
+.impulse-btn {
+  background: #ffffff;
+  border: 2px solid rgba(122, 12, 30, 0.2);
+  color: var(--white-100);
+  box-shadow: 0 4px 12px rgba(84, 8, 21, 0.05);
+}
+
+.impulse-btn.opt-a {
+  border-color: rgba(200, 16, 46, 0.35);
+}
+
+.impulse-btn.opt-b {
+  border-color: rgba(122, 12, 30, 0.28);
+}
+
+.impulse-btn.opt-c {
+  background: #fffdf8;
+  border-color: rgba(184, 134, 45, 0.52);
+}
+
+.impulse-btn .impulse-key {
+  background: rgba(200, 16, 46, 0.1);
+  border: 1.5px solid rgba(200, 16, 46, 0.4);
+  color: var(--red-500);
+}
+
+.impulse-btn.opt-b .impulse-key {
+  background: rgba(122, 12, 30, 0.1);
+  border-color: rgba(122, 12, 30, 0.35);
+  color: var(--burgundy-700);
+}
+
+.impulse-btn.opt-c .impulse-key {
+  background: rgba(213, 179, 118, 0.26);
+  border-color: var(--gold-500);
+  color: var(--burgundy-900);
+}
+
+.impulse-btn .impulse-name {
+  color: var(--white-100);
+  font-weight: 900;
+}
+
+.impulse-btn .impulse-pct {
+  color: var(--burgundy-700);
+  font-weight: 900;
+}
+
+.impulse-btn:hover {
+  border-color: var(--red-500);
+  background: #fff8f8;
+}
+
+.impulse-btn.selected {
+  background: linear-gradient(135deg, #c8102e 0%, #8c0c21 100%);
+  border-color: var(--gold-500);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(213, 179, 118, 0.6), 0 8px 22px rgba(200, 16, 46, 0.26);
+}
+
+.impulse-btn.opt-b.selected {
+  background: linear-gradient(135deg, #7a0c1e 0%, #540815 100%);
+  border-color: var(--gold-500);
+}
+
+.impulse-btn.opt-c.selected {
+  background: linear-gradient(135deg, #9a742b 0%, #75551a 100%);
+  border-color: var(--gold-400);
+}
+
+.impulse-btn.selected .impulse-name,
+.impulse-btn.selected .impulse-desc,
+.impulse-btn.selected .impulse-pct {
+  color: #ffffff;
+}
+
+.impulse-btn.selected .impulse-key {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: var(--gold-400);
+  color: #ffffff;
+}
+
+/* User Tap Energy Bar */
+.user-tap-bar {
+  background: linear-gradient(135deg, #fff9f2, #fdf2f4);
+  border: 1px solid rgba(213, 179, 118, 0.72);
+}
+
+.user-tap-caption {
+  color: var(--burgundy-900);
+}
+
+.user-tap-count {
+  background: var(--burgundy-700);
+  border-color: var(--gold-500);
+  color: #fce8be;
+}
+
+.user-tap-count.tap-bump {
+  color: #ffffff;
+  background: var(--red-500);
+}
+
+/* Permanent Emotional Reactions Card */
+.emotion-reactions-card {
+  background: #ffffff;
+  border: 1.5px solid rgba(213, 179, 118, 0.65);
+}
+
+.reaction-btn {
+  background: #faf8f4;
+  border: 1.5px solid rgba(122, 12, 30, 0.18);
+  color: var(--white-100);
+}
+
+.reaction-btn.react-goal {
+  background: #f1fbf6;
+  border-color: rgba(15, 138, 95, 0.42);
+}
+
+.reaction-btn.react-boo {
+  background: #fef4f5;
+  border-color: rgba(200, 16, 46, 0.4);
+}
+
+.reaction-btn.react-gasp {
+  background: #fdf9ef;
+  border-color: rgba(184, 134, 45, 0.5);
+}
+
+.reaction-btn.react-cheer {
+  background: #faf3f5;
+  border-color: rgba(122, 12, 30, 0.35);
+}
+
+.reaction-btn:hover {
+  border-color: var(--red-500);
+  box-shadow: 0 4px 12px rgba(200, 16, 46, 0.12);
+}
+
+.reaction-count {
+  background: var(--burgundy-700);
+  border-color: var(--gold-500);
+  color: #ffffff;
+}
+
+/* TV Sync Hero Clock (Prestige Stadium Scoreboard Panel) */
+.tv-hero-clock-box {
+  background: linear-gradient(135deg, #540815 0%, #830d21 62%, #b0102a 100%);
+  border: 1.5px solid var(--gold-500);
+  box-shadow: 0 8px 22px rgba(84, 8, 21, 0.2);
+}
+
+.tv-hero-clock-label,
+.tv-hero-clock-sub {
+  color: #f3dfb8;
+}
+
+.tv-hero-clock-pill {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(213, 179, 118, 0.6);
+  color: #ffffff;
+}
+
+.tv-hero-clock-time {
+  color: #ffffff;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.28);
+}
+
+.tv-sync-box {
+  background: #faf8f4;
+  border: 1px solid rgba(213, 179, 118, 0.55);
+}
+
+.tv-buffer-tag {
+  background: rgba(213, 179, 118, 0.22);
+  border: 1px solid var(--gold-500);
+  color: var(--burgundy-900);
+}
+
+.tv-step-btn {
+  background: #ffffff;
+  border: 1.5px solid rgba(122, 12, 30, 0.25);
+  color: var(--burgundy-700);
+}
+
+.tv-step-btn:hover {
+  background: var(--red-500);
+  border-color: var(--red-500);
+  color: #ffffff;
+}
+
+/* Form Inputs & Selects */
+.text-input,
+.select-input,
+.admin-select,
+.admin-score-input,
+.admin-custom-input {
+  background: #ffffff;
+  border: 1.5px solid rgba(122, 12, 30, 0.22);
+  color: var(--white-100);
+}
+
+.text-input:focus,
+.select-input:focus,
+.admin-select:focus,
+.admin-score-input:focus,
+.admin-custom-input:focus {
+  border-color: var(--red-500);
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.14);
+  outline: none;
+}
+
+.status-banner,
+.team-selected-hint {
+  background: #fdf7ec;
+  border: 1px solid var(--gold-500);
+  color: var(--burgundy-900);
+}
+
+/* Mini Stats, Breakdown Chips, Support Bar, Sub Boxes */
+.mini-stat,
+.breakdown-chip,
+.admin-kpi-box,
+.admin-stats-panel,
+.admin-reactions-strip,
+.admin-reaction-chip,
+.moment-item,
+.qr-item,
+.step-subbox,
+.sub-bench-box {
+  background: #faf8f4;
+  border-color: rgba(122, 12, 30, 0.14);
+  color: var(--white-100);
+}
+
+.breakdown-chip strong,
+.admin-reaction-chip strong,
+.admin-kpi-val,
+.bpm-big,
+.bpm-number {
+  color: var(--burgundy-700);
+}
+
+.moment-item-meta {
+  color: var(--red-500);
+}
+
+.split-bar,
+.support-split-bar,
+.fan-stat-track,
+.tension-meter {
+  background: #ebe4db;
+}
+
+.split-fill-a,
+.support-fill-home,
+.fan-stat-fill-home {
+  background: linear-gradient(90deg, #c8102e, #e11d3d);
+}
+
+.split-fill-b,
+.support-fill-away,
+.fan-stat-fill-away {
+  background: linear-gradient(90deg, #540815, #7a0c1e);
+}
+
+.split-fill-c {
+  background: linear-gradient(90deg, #b8862d, #d5b376);
+}
+
+/* Sponsor Card & AI Commentary Card (Warm Gold Prestige Accent) */
+.sponsor-card {
+  background: linear-gradient(148deg, #fffdf8 0%, #f8efe0 100%);
+  border: 1.5px solid var(--gold-500);
+}
+
+.sponsor-eyebrow,
+.tension-score,
+.tension-level {
+  color: var(--burgundy-700);
+}
+
+.sponsor-badge {
+  background: var(--burgundy-700);
+  color: #f8e7c5;
+}
+
+.tension-fill {
+  background: linear-gradient(90deg, #d5b376 0%, #c8102e 65%, #7a0c1e 100%);
+}
+
+.ai-card {
+  background: linear-gradient(155deg, #ffffff 0%, #fdf8f4 100%);
+  border: 1.5px solid rgba(200, 16, 46, 0.25);
+  border-left: 4px solid var(--red-500);
+}
+
+.ai-quote {
+  color: var(--white-100);
+}
+
+/* Admin Badges, Scenarios Bar & Votes-vs-Taps Cards */
+.teams-admin-badge,
+.demo-tool-badge,
+.admin-test-badge,
+.live-match-badge {
+  background: rgba(200, 16, 46, 0.1);
+  border: 1px solid rgba(200, 16, 46, 0.32);
+  color: var(--burgundy-700);
+}
+
+.scenarios-admin-bar {
+  background: linear-gradient(145deg, #fffdf9 0%, #faf3e6 100%);
+  border: 1.5px solid var(--gold-500);
+}
+
+.scenario-active-pill {
+  background: var(--burgundy-700);
+  border: 1px solid var(--gold-500);
+  color: #f8e7c5;
+}
+
+.scenario-btn {
+  background: #ffffff;
+  border: 1.5px solid rgba(122, 12, 30, 0.22);
+  color: var(--white-100);
+}
+
+.scenario-btn.active-scenario {
+  background: linear-gradient(135deg, #c8102e 0%, #830d21 100%);
+  border-color: var(--gold-500);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(213, 179, 118, 0.55);
+}
+
+.metric-dimension-card {
+  background: #ffffff;
+  border: 1.5px solid rgba(122, 12, 30, 0.16);
+}
+
+.metric-card-unique {
+  border-color: rgba(122, 12, 30, 0.35);
+  background: linear-gradient(155deg, #ffffff 0%, #fdf5f6 100%);
+}
+
+.metric-card-taps {
+  border-color: var(--gold-500);
+  background: linear-gradient(155deg, #ffffff 0%, #fdf8ee 100%);
+}
+
+.metric-dim-total {
+  color: var(--burgundy-700);
+}
+
+.metric-total-taps {
+  color: var(--red-500);
+}
+
+.metric-dim-rate {
+  color: var(--gold-700);
+}
+
+.team-taps-chip {
+  background: rgba(213, 179, 118, 0.22);
+  border-color: var(--gold-500);
+  color: var(--burgundy-900);
+}
+
+.moment-spike-badge {
+  background: rgba(200, 16, 46, 0.12);
+  border-color: rgba(200, 16, 46, 0.35);
+  color: var(--red-500);
+}
+
+/* Replay Theatre Stage keeps rich dark contrast for green football pitch SVG */
+.replay-stage {
+  background: linear-gradient(150deg, #3a0710 0%, #1d090e 100%);
+  border: 1.5px solid var(--gold-500);
+  color: #ffffff;
+}
+
+.replay-stage .replay-stage-head strong,
+.replay-stage .replay-stage-foot {
+  color: #f8e7c5;
+}
+
+.replay-stage .replay-step-line {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.replay-stage .replay-step-line.active-step {
+  background: rgba(213, 179, 118, 0.22);
+  border-left-color: var(--gold-500);
+  color: #ffffff;
+}
+
+.replay-stage .btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(213, 179, 118, 0.55);
+  color: #ffffff;
+}
+
+.replay-stage .btn-red {
+  background: var(--red-500);
+  border-color: var(--gold-500);
+}
+
+/* Mobile Header Spacing Safeguard — Never Obscure PL | EN or Zmień */
+@media (max-width: 640px) {
+  .topbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .brand-name {
+    font-size: 0.78rem;
+  }
+  .nav-chips {
+    gap: 6px;
   }
 }

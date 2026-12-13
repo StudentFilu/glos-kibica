@@ -206,6 +206,8 @@ def create_handler(ctx: AppContext):
                 ctype = "text/css; charset=utf-8"
             elif target.suffix == ".js":
                 ctype = "application/javascript; charset=utf-8"
+            elif target.suffix == ".svg":
+                ctype = "image/svg+xml; charset=utf-8"
             body = target.read_bytes()
             self._send_bytes(HTTPStatus.OK, ctype or "application/octet-stream", body)
 

@@ -9,8 +9,8 @@
 <body data-page="live">
   <header class="topbar">
     <div class="brand">
-      <span class="flag-bar"></span>
-      <span data-i18n="liveBrand">POWIEDZ TRENEROWI I ZESPOŁOWI • TĘTNO MECZU</span>
+      <span class="brand-dot"></span>
+      <span class="brand-name" data-i18n="liveBrand">POWIEDZ TRENEROWI I ZESPOŁOWI • TĘTNO MECZU</span>
     </div>
     <div class="nav-chips">
       <div class="match-status-strip">
@@ -232,7 +232,7 @@
         <div class="hero-minute tabular" id="liveMinute">28'</div>
         <div>
           <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
-            <span class="channel-tag" style="color:#ff8596;" data-i18n="mainTitle">Powiedz trenerowi i zespołowi</span>
+            <span class="channel-tag" style="color:#F3DFB8;" data-i18n="mainTitle">Powiedz trenerowi i zespołowi</span>
             <span class="scoreboard-pill tabular" id="liveScoreboard">
               <span id="liveHomeFlag">🇵🇱</span>
               <span id="liveHomeTeam">Polska</span>
@@ -299,7 +299,7 @@
       </div>
       <div class="sub-leaders-grid">
         <div class="sub-leader-col">
-          <span class="sub-col-label" style="color:#ff8596;" data-i18n="liveSubStadionPairs">🏟️ Trybuny — top pary (OUT → IN):</span>
+          <span class="sub-col-label" style="color:var(--red-500);" data-i18n="liveSubStadionPairs">🏟️ Trybuny — top pary (OUT → IN):</span>
           <div class="breakdown-list" id="liveSubStadion"></div>
           <span class="sub-col-label" style="margin-top:4px;" data-i18n="liveSubStadionOut">Najczęściej do zejścia (Trybuny):</span>
           <div class="breakdown-list" id="liveSubOutStadion"></div>
@@ -317,21 +317,21 @@
       </div>
       <div class="sub-leaders-grid" id="liveSubOutTeamsGrid" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
         <div class="sub-leader-col">
-          <span class="sub-col-label" style="color:#ff8596;" id="liveSubOutHomeTitle">🇵🇱 Gospodarze — kto ma zejść z boiska:</span>
+          <span class="sub-col-label" style="color:var(--red-500);" id="liveSubOutHomeTitle">🇵🇱 Gospodarze — kto ma zejść z boiska:</span>
           <div class="breakdown-list" id="liveSubOutHomeList"></div>
         </div>
         <div class="sub-leader-col">
-          <span class="sub-col-label" style="color:#93c5fd;" id="liveSubOutAwayTitle">🇳🇱 Goście — kto ma zejść z boiska:</span>
+          <span class="sub-col-label" style="color:var(--burgundy-700);" id="liveSubOutAwayTitle">🇳🇱 Goście — kto ma zejść z boiska:</span>
           <div class="breakdown-list" id="liveSubOutAwayList"></div>
         </div>
       </div>
       <div class="sub-leaders-grid" id="liveSubInTeamsGrid" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
         <div class="sub-leader-col">
-          <span class="sub-col-label" style="color:#ff8596;" id="liveSubInHomeTitle">🇵🇱 Gospodarze — kto ma wejść z ławki:</span>
+          <span class="sub-col-label" style="color:var(--red-500);" id="liveSubInHomeTitle">🇵🇱 Gospodarze — kto ma wejść z ławki:</span>
           <div class="breakdown-list" id="liveSubInHomeList"></div>
         </div>
         <div class="sub-leader-col">
-          <span class="sub-col-label" style="color:#93c5fd;" id="liveSubInAwayTitle">🇳🇱 Goście — kto ma wejść z ławki:</span>
+          <span class="sub-col-label" style="color:var(--burgundy-700);" id="liveSubInAwayTitle">🇳🇱 Goście — kto ma wejść z ławki:</span>
           <div class="breakdown-list" id="liveSubInAwayList"></div>
         </div>
       </div>
@@ -357,9 +357,9 @@
             </div>
             <div class="split-bar-wrap">
               <div class="split-labels tabular">
-                <span id="stadionOptALabel" style="color:#ff8596;">Atak: 0%</span>
+                <span id="stadionOptALabel" style="color:var(--red-500);">Atak: 0%</span>
                 <span id="stadionOptBLabel">Kontrola: 0%</span>
-                <span id="stadionOptCLabel" style="color:#fbbf24;">Autobus: 0%</span>
+                <span id="stadionOptCLabel" style="color:var(--gold-700);">Autobus: 0%</span>
               </div>
               <div class="split-bar">
                 <div class="split-fill-a" id="stadionBarA" style="width: 0%;"></div>
@@ -386,9 +386,9 @@
             </div>
             <div class="split-bar-wrap">
               <div class="split-labels tabular">
-                <span id="kanapaOptALabel" style="color:#ff8596;">Atak: 0%</span>
+                <span id="kanapaOptALabel" style="color:var(--red-500);">Atak: 0%</span>
                 <span id="kanapaOptBLabel">Kontrola: 0%</span>
-                <span id="kanapaOptCLabel" style="color:#fbbf24;">Autobus: 0%</span>
+                <span id="kanapaOptCLabel" style="color:var(--gold-700);">Autobus: 0%</span>
               </div>
               <div class="split-bar">
                 <div class="split-fill-a" id="kanapaBarA" style="width: 0%;"></div>
@@ -409,10 +409,10 @@
             <div>
               <div class="section-label" style="margin-bottom: 4px;" data-i18n="liveChartTitle">Wykres na żywo: Sygnał „Atak” (%) &amp; średnie BPM</div>
               <div class="chart-legend">
-                <span class="legend-item"><span class="legend-swatch" style="background:#ef233c;"></span> <span data-i18n="liveLegStandsPct">Trybuny %</span></span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#f8fafc;"></span> <span data-i18n="liveLegCouchPct">Kanapa %</span></span>
-                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #fb7185;"></span> <span data-i18n="liveLegStandsBpm">Trybuny BPM</span></span>
-                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #94a3b8;"></span> <span data-i18n="liveLegCouchBpm">Kanapa BPM</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#C8102E;"></span> <span data-i18n="liveLegStandsPct">Trybuny %</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#2A1E22;"></span> <span data-i18n="liveLegCouchPct">Kanapa %</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #B8862D;"></span> <span data-i18n="liveLegStandsBpm">Trybuny BPM</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #6D5F64;"></span> <span data-i18n="liveLegCouchBpm">Kanapa BPM</span></span>
               </div>
             </div>
             <div class="nav-chips">
@@ -475,7 +475,7 @@
           </div>
           <div class="qr-grid">
             <div class="qr-item">
-              <div class="qr-title" style="color:#ff8596;">/stadion</div>
+              <div class="qr-title" style="color:var(--red-500);">/stadion</div>
               <div class="qr-frame">
                 <img id="qrStadionImg" alt="Kod QR do /stadion" />
               </div>

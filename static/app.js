@@ -193,76 +193,76 @@
       brandKanapa: "GŁOS KANAPY",
       tvHeroClockLabel: "TWÓJ ZEGAR TV",
       tvHeroLiveStadium: (t) => `Stadion: ${t}`,
-      tvHeroClockSub: (sec) => `Czas na Twoim TV (opóźnienie ${sec} s • wynik ukryty)`,
-      tvHeroClockTyping: (t) => `Wpisywany czas: ${t} — kliknij „Dopasuj” lub „Dalej”`,
-      tvGateClockLabel: (sec, t) => `Czas gry (opóźnienie ${sec} s): ${t}`,
+      tvHeroClockSub: (sec) => `Twój TV • -${sec} s`,
+      tvHeroClockTyping: (t) => `Czas TV: ${t}`,
+      tvGateClockLabel: (_sec, t) => `Czas gry: ${t}`,
       tvMinCaption: "Minuta",
       tvSecCaption: "Sekunda",
       fanHubTitle: "Statystyki i powtórki",
       fanHubLiveBadge: "🏟️ Na żywo",
-      fanHubTvBadge: (sec) => `📺 Opóźnienie TV: ${sec} s`,
+      fanHubTvBadge: (sec) => `📺 TV: -${sec} s`,
       tabFanStats: "📊 Statystyki",
       tabFanReplays: "🎬 Powtórki",
-      moodStandsLabel: "🏟️ Trybuny • Tętno i nastrój",
-      moodCouchLabel: "🛋️ Kanapa • Tętno i nastrój",
+      moodStandsLabel: "🏟️ Trybuny",
+      moodCouchLabel: "🛋️ Kanapa",
       replayPlayBtn: "▶ Powtórka",
       replayCloseBtn: "✕ Zamknij",
       replayAgainBtn: "↻ Jeszcze raz",
-      replayEmpty: "Brak powtórek w tym momencie meczu.",
+      replayEmpty: "Brak powtórek.",
       replayScoreLbl: "Wynik",
       replayPeakLbl: "Szczyt",
       replayZoneLbl: "Strefa",
-      userTapCaption: "Twoja energia dopingu:",
-      userTapHintStadion: "Tapuj szybko! Twój wybór = 1 głos, każde kliknięcie podkręca doping.",
-      userTapHintKanapa: "Tapuj szybko! Twój wybór = 1 głos, każde kliknięcie podkręca doping.",
+      userTapCaption: "Doping:",
+      userTapHintStadion: "",
+      userTapHintKanapa: "",
       supportingPrefix: "Kibicujesz:",
       changeBtn: "Zmień",
-      stadionDoneBtn: "Gotowe — wróć do dopingu →",
-      reactionsTitle: "Szybkie reakcje emocjonalne",
-      reactionsTag: "Zapisuje czas do powtórek",
-      reactGoal: "Gol! / Gratulacje",
+      stadionDoneBtn: "Gotowe →",
+      reactionsTitle: "Szybkie reakcje",
+      reactionsTag: "Na żywo",
+      reactGoal: "Gol!",
       reactBoo: "Buczenie / Faul!",
       reactGasp: "O krok od gola!",
       reactCheer: "Jedziemy!",
-      reactionSent: (label, clock) => `Zapisano reakcję „${label}” (${clock})!`,
+      reactionSent: (label) => label,
     },
     en: {
       brandStadion: "STANDS VOICE",
       brandKanapa: "COUCH VOICE",
       tvHeroClockLabel: "YOUR TV CLOCK",
       tvHeroLiveStadium: (t) => `Stadium: ${t}`,
-      tvHeroClockSub: (sec) => `Your TV clock (${sec} s delay • score hidden)`,
-      tvHeroClockTyping: (t) => `Typing TV clock: ${t} — click “Sync” or “Next”`,
-      tvGateClockLabel: (sec, t) => `Match clock (${sec} s delay): ${t}`,
+      tvHeroClockSub: (sec) => `Your TV • -${sec} s`,
+      tvHeroClockTyping: (t) => `TV time: ${t}`,
+      tvGateClockLabel: (_sec, t) => `Match clock: ${t}`,
       tvMinCaption: "Minute",
       tvSecCaption: "Second",
       fanHubTitle: "Stats & replays",
       fanHubLiveBadge: "🏟️ Live",
-      fanHubTvBadge: (sec) => `📺 TV delay: ${sec} s`,
+      fanHubTvBadge: (sec) => `📺 TV: -${sec} s`,
       tabFanStats: "📊 Stats",
       tabFanReplays: "🎬 Replays",
-      moodStandsLabel: "🏟️ Stands • Heart rate & mood",
-      moodCouchLabel: "🛋️ Couch • Heart rate & mood",
+      moodStandsLabel: "🏟️ Stands",
+      moodCouchLabel: "🛋️ Couch",
       replayPlayBtn: "▶ Replay",
       replayCloseBtn: "✕ Close",
       replayAgainBtn: "↻ Replay again",
-      replayEmpty: "No replays in this match window yet.",
+      replayEmpty: "No replays yet.",
       replayScoreLbl: "Score",
       replayPeakLbl: "Peak",
       replayZoneLbl: "Zone",
-      userTapCaption: "Your cheering energy:",
-      userTapHintStadion: "Tap fast! Your pick = 1 vote, every tap boosts the roar.",
-      userTapHintKanapa: "Tap fast! Your pick = 1 vote, every tap boosts the roar.",
+      userTapCaption: "Energy:",
+      userTapHintStadion: "",
+      userTapHintKanapa: "",
       supportingPrefix: "Supporting:",
       changeBtn: "Change",
-      stadionDoneBtn: "Done — back to live action →",
-      reactionsTitle: "Quick emotional reactions",
-      reactionsTag: "Timestamps replays",
-      reactGoal: "Goal! / Congrats",
+      stadionDoneBtn: "Done →",
+      reactionsTitle: "Quick reactions",
+      reactionsTag: "Live",
+      reactGoal: "Goal!",
       reactBoo: "Boo / Foul!",
       reactGasp: "So close!",
       reactCheer: "Let's go!",
-      reactionSent: (label, clock) => `Saved “${label}” reaction (${clock})!`,
+      reactionSent: (label) => label,
     },
   };
 
@@ -274,19 +274,19 @@
     pl: {
       portalBrand: "GŁOS TRYBUN vs GŁOS KANAPY",
       mainTitle: "Powiedz trenerowi i zespołowi",
-      portalSubtitle: "Daj znać, co widzisz na boisku — bez instalacji aplikacji. Wybierz, skąd dziś kibicujesz:",
-      portalCard1Tag: "Na stadionie",
-      portalCard1Title: "/stadion — Jesteś na trybunach",
-      portalCard1Desc: "Wybierz trybunę, podkręć doping i wskaż zmiany prosto ze stadionu.",
+      portalSubtitle: "Wybierz, skąd dziś kibicujesz:",
+      portalCard1Tag: "Stadion",
+      portalCard1Title: "Na trybunach",
+      portalCard1Desc: "Wybierz trybunę, podkręć doping i wskaż zmiany.",
       portalCard1Btn: "Wejdź na trybuny →",
-      portalCard2Tag: "Przed ekranem",
-      portalCard2Title: "/kanapa — Oglądasz w TV lub pubie",
-      portalCard2Desc: "Ustaw czas z TV — gramy bez spoilerów. Kibicuj z domu, pubu lub strefy kibica.",
+      portalCard2Tag: "TV / Pub",
+      portalCard2Title: "Przed ekranem",
+      portalCard2Desc: "Z domu, pubu lub strefy kibica — z czasem z Twojego TV.",
       portalCard2Btn: "Kibicuj sprzed ekranu →",
-      portalCard3Tag: "Panel na żywo",
-      portalCard3Title: "/live — Telebim & Sztab",
-      portalCard3Desc: "Ekran dla stadionu i sztabu: decyzje kibiców, emocje trybun, sytuacje boiskowe i statystyki meczu.",
-      portalCard3Btn: "Otwórz telebim /live →",
+      portalCard3Tag: "Na żywo",
+      portalCard3Title: "Telebim i sztab",
+      portalCard3Desc: "Nastroje trybun, reakcje kibiców i statystyki meczu.",
+      portalCard3Btn: "Otwórz telebim →",
       liveScenariosBadge: "⚡ SZYBKIE SYTUACJE BOISKOWE / SCENARIUSZE DECYZJI",
       liveScenariosHint: "Kliknięcie natychmiast zmienia pytanie i opcje na telefonach (przy 2 opcjach 3. przycisk znika; /kanapa zachowuje opóźnienie TV).",
       liveScenFoul: "⚠️ Faul (Nic / Żółta / Czerwona)",
@@ -405,19 +405,19 @@
     en: {
       portalBrand: "STANDS VOICE vs COUCH VOICE",
       mainTitle: "Tell the coach and the team",
-      portalSubtitle: "Tell the pitch what you see — no app install needed. Choose where you're watching from:",
-      portalCard1Tag: "At the stadium",
-      portalCard1Title: "/stadion — You're in the stands",
-      portalCard1Desc: "Pick your stand, boost the roar and call substitutions live from the stadium.",
+      portalSubtitle: "Choose where you're watching from:",
+      portalCard1Tag: "Stadium",
+      portalCard1Title: "In the stands",
+      portalCard1Desc: "Pick your stand, boost the roar and call subs.",
       portalCard1Btn: "Enter the stands →",
-      portalCard2Tag: "At home or pub",
-      portalCard2Title: "/kanapa — Watching on TV",
-      portalCard2Desc: "Sync your TV clock — spoiler-free. Cheer from home, a pub or a fan zone.",
+      portalCard2Tag: "TV / Pub",
+      portalCard2Title: "Watching on TV",
+      portalCard2Desc: "From home, a pub or fan zone — synced to your TV.",
       portalCard2Btn: "Cheer from the couch →",
-      portalCard3Tag: "Live dashboard",
-      portalCard3Title: "/live — Jumbotron & Staff",
-      portalCard3Desc: "Stadium & staff screen: fan decisions, crowd energy, quick pitch scenarios and live match stats.",
-      portalCard3Btn: "Open /live screen →",
+      portalCard3Tag: "Live",
+      portalCard3Title: "Jumbotron & staff",
+      portalCard3Desc: "Stadium mood, fan reactions and match stats.",
+      portalCard3Btn: "Open jumbotron →",
       liveScenariosBadge: "⚡ QUICK PITCH SITUATIONS / DECISION SCENARIOS",
       liveScenariosHint: "One click switches the active question & options on phones (3rd button hides on 2 options; /kanapa respects TV delay).",
       liveScenFoul: "⚠️ Foul (Play on / Yellow / Red)",
@@ -605,26 +605,26 @@
       connReconnecting: "ŁĄCZENIE…",
       modeDemo: "TRYB DEMO",
       modeLive: "MECZ NA ŻYWO",
-      channelStadion: "NA STADIONIE • NA ŻYWO",
-      channelKanapa: "PRZED EKRANEM • BEZ SPOILERÓW",
+      channelStadion: "NA STADIONIE",
+      channelKanapa: "PRZED EKRANEM",
       mainTitle: "Daj znać, co widzisz na boisku",
       step1Stadion: "1. Komu kibicujesz?",
       step1Kanapa: "2. Komu kibicujesz?",
       step1TagStadion: "Drużyna i trybuna",
       step1TagKanapa: "Drużyna i miejsce",
       step1TagDone: "Gotowe",
-      teamPromptStadion: "Wybierz drużynę i swoją trybunę — od razu przejdziesz do dopingu na żywo.",
-      teamPromptKanapa: "Wybierz drużynę, miejsce oglądania i miasto — zaraz przejdziesz do meczu na żywo.",
-      needStandHint: (teamLabel) => `✓ ${teamLabel} — wybierz jeszcze swoją trybunę poniżej.`,
-      needTeamHint: (standLabel) => `✓ ${standLabel} — wybierz jeszcze drużynę powyżej.`,
+      teamPromptStadion: "Wybierz drużynę i trybunę.",
+      teamPromptKanapa: "Wybierz drużynę, miejsce i miasto.",
+      needStandHint: (teamLabel) => `✓ ${teamLabel} — wybierz trybunę poniżej.`,
+      needTeamHint: (standLabel) => `✓ ${standLabel} — wybierz drużynę powyżej.`,
       selectedStadionHint: (teamLabel, standLabel) => `✓ ${teamLabel} • ${standLabel}`,
-      needPlaceHint: (teamLabel) => `✓ ${teamLabel} — wskaż miejsce oglądania poniżej.`,
-      needTeamKanapaHint: (placeLabel) => `✓ ${placeLabel} — wybierz jeszcze drużynę powyżej.`,
+      needPlaceHint: (teamLabel) => `✓ ${teamLabel} — wskaż miejsce poniżej.`,
+      needTeamKanapaHint: (placeLabel) => `✓ ${placeLabel} — wybierz drużynę powyżej.`,
       readyKanapaHint: (teamLabel, placeLabel, cityLabel) => `✓ ${teamLabel} • ${placeLabel} / ${cityLabel}`,
       step2Stadion: "Podkręć doping",
       step2Kanapa: "Podkręć doping",
-      tagStadion: "Akcja na żywo",
-      tagKanapa: "Akcja na żywo",
+      tagStadion: "Na żywo",
+      tagKanapa: "Na żywo",
       subTitle: "Kogo zmieniamy?",
       subTag: "Zmiana",
       subStepA: "Schodzi z boiska:",
@@ -643,31 +643,31 @@
       placeStrefa: "🎉 Strefa kibica",
       cityTitle: "Twoje miasto",
       cityGroupGeneral: "🇵🇱 Pozostałe miasta",
-      cityCustomOption: "Inne / własne miasto…",
-      cityCustomPlaceholder: "Wpisz nazwę swojego miasta…",
-      kanapaConfirmSetupBtn: "Gotowe — przejdź do meczu →",
+      cityCustomOption: "Inne miasto…",
+      cityCustomPlaceholder: "Wpisz miasto…",
+      kanapaConfirmSetupBtn: "Gotowe →",
       kanapaOpenProfileBtn: "Zmień",
       kanapaStep2Title: "Wybierz drużynę i miejsce",
-      kanapaStep2Subtitle: "Zatwierdź swój wybór, aby wejść w akcję na żywo.",
+      kanapaStep2Subtitle: "",
       tvDelay: "Czas z TV",
       tvDelayStep0: "1. Ustaw czas z TV",
       tvGateBadge: "CZAS TV",
       tvGateTitle: "Ustaw czas z TV — gramy bez spoilerów",
-      tvGateSubtitle: "Dopasuj zegar do swojego ekranu, a wynik pokażemy w idealnym momencie.",
-      tvGateHint: "Wpisz czas ze swojego ekranu lub ustaw opóźnienie — gramy bez spoilerów.",
-      tvConfirmBtn: "Dalej — wybierz drużynę →",
+      tvGateSubtitle: "",
+      tvGateHint: "Wpisz czas z ekranu lub przesuń suwak.",
+      tvConfirmBtn: "Dalej →",
       tvOpenCalibration: "Zmień",
-      tvSummaryText: (sec) => `📺 Czas TV: opóźnienie ${sec} s`,
-      tvClockSync: "Wpisz czas ze swojego TV",
-      tvClockHint: "Wpisz minutę i sekundę z transmisji albo dopasuj strzałkami ▲/▼.",
+      tvSummaryText: (sec) => `📺 TV: -${sec} s`,
+      tvClockSync: "Czas na Twoim TV",
+      tvClockHint: "",
       tvSyncBtn: "Dopasuj",
-      tvBufferBadge: (sec) => `Opóźnienie: ${sec} s`,
-      tvSyncedMsg: (tvStr, sec) => `Zsynchronizowano (${tvStr}) → opóźnienie ${sec} s`,
-      bpmTitleStadion: "Twoje tętno (opcjonalnie)",
-      bpmTitleKanapa: "Twoje tętno (opcjonalnie)",
-      bpmToggleStadion: "Pokaż moje tętno na telebimie",
-      bpmToggleKanapa: "Pokaż moje tętno na żywo",
-      autoSim: "Symuluj żywy puls",
+      tvBufferBadge: (sec) => `-${sec} s`,
+      tvSyncedMsg: (tvStr, sec) => `Czas TV: ${tvStr} (-${sec} s)`,
+      bpmTitleStadion: "Twoje tętno",
+      bpmTitleKanapa: "Twoje tętno",
+      bpmToggleStadion: "Udostępnij tętno",
+      bpmToggleKanapa: "Udostępnij tętno",
+      autoSim: "Auto-puls",
       bpmLow: "Spokój",
       bpmMid: "Napięcie",
       bpmHigh: "Ekstaza",
@@ -675,7 +675,7 @@
       previewTag: "Trybuny vs Kanapa",
       trybunySay: "Trybuny",
       kanapaSay: "Kanapa",
-      voteSent: (signalName) => `Twój głos „${signalName}” poszedł na żywo!`,
+      voteSent: (signalName) => `Wybrano: ${signalName}`,
     },
     sv: {
       roleStadion: "ARENA",
@@ -925,26 +925,26 @@
       connReconnecting: "CONNECTING…",
       modeDemo: "DEMO MODE",
       modeLive: "LIVE MATCH",
-      channelStadion: "AT THE STADIUM • LIVE",
-      channelKanapa: "WATCHING ON TV • SPOILER-FREE",
+      channelStadion: "AT THE STADIUM",
+      channelKanapa: "WATCHING ON TV",
       mainTitle: "Tell the pitch what you see",
       step1Stadion: "1. Who are you backing?",
       step1Kanapa: "2. Who are you backing?",
       step1TagStadion: "Team & stand",
       step1TagKanapa: "Team & spot",
       step1TagDone: "Ready",
-      teamPromptStadion: "Pick your team and stand — you'll jump straight into live reactions.",
-      teamPromptKanapa: "Pick your team, viewing spot and city to join the match live.",
-      needStandHint: (teamLabel) => `✓ ${teamLabel} — now pick your stand below.`,
-      needTeamHint: (standLabel) => `✓ ${standLabel} — now pick your team above.`,
+      teamPromptStadion: "Pick your team and stand.",
+      teamPromptKanapa: "Pick your team, spot and city.",
+      needStandHint: (teamLabel) => `✓ ${teamLabel} — pick your stand below.`,
+      needTeamHint: (standLabel) => `✓ ${standLabel} — pick your team above.`,
       selectedStadionHint: (teamLabel, standLabel) => `✓ ${teamLabel} • ${standLabel}`,
-      needPlaceHint: (teamLabel) => `✓ ${teamLabel} — pick where you're watching below.`,
-      needTeamKanapaHint: (placeLabel) => `✓ ${placeLabel} — now pick your team above.`,
+      needPlaceHint: (teamLabel) => `✓ ${teamLabel} — pick your spot below.`,
+      needTeamKanapaHint: (placeLabel) => `✓ ${placeLabel} — pick your team above.`,
       readyKanapaHint: (teamLabel, placeLabel, cityLabel) => `✓ ${teamLabel} • ${placeLabel} / ${cityLabel}`,
       step2Stadion: "Boost the roar",
       step2Kanapa: "Boost the roar",
-      tagStadion: "Live action",
-      tagKanapa: "Live action",
+      tagStadion: "Live",
+      tagKanapa: "Live",
       subTitle: "Who should come off & on?",
       subTag: "Sub",
       subStepA: "Coming off:",
@@ -963,31 +963,31 @@
       placeStrefa: "🎉 Fan zone",
       cityTitle: "Your city",
       cityGroupGeneral: "Other cities",
-      cityCustomOption: "Other / custom city…",
+      cityCustomOption: "Other city…",
       cityCustomPlaceholder: "Enter your city…",
-      kanapaConfirmSetupBtn: "Done — join the match →",
+      kanapaConfirmSetupBtn: "Done →",
       kanapaOpenProfileBtn: "Change",
       kanapaStep2Title: "Pick your team & spot",
-      kanapaStep2Subtitle: "Confirm to unlock live reactions and your TV-synced score.",
+      kanapaStep2Subtitle: "",
       tvDelay: "TV clock",
       tvDelayStep0: "1. Sync your TV clock",
       tvGateBadge: "TV CLOCK",
       tvGateTitle: "Sync your TV clock — spoiler-free",
-      tvGateSubtitle: "Match the clock on your screen so goals never spoil your broadcast.",
-      tvGateHint: "Enter your TV clock or pick a delay — we play spoiler-free.",
-      tvConfirmBtn: "Next — pick your team →",
+      tvGateSubtitle: "",
+      tvGateHint: "Enter your TV time or adjust the slider.",
+      tvConfirmBtn: "Next →",
       tvOpenCalibration: "Change",
-      tvSummaryText: (sec) => `📺 TV clock: ${sec} s delay`,
-      tvClockSync: "Enter your TV clock",
-      tvClockHint: "Type the minute and second on your TV or tap ▲/▼.",
+      tvSummaryText: (sec) => `📺 TV: -${sec} s`,
+      tvClockSync: "Your TV time",
+      tvClockHint: "",
       tvSyncBtn: "Sync",
-      tvBufferBadge: (sec) => `Delay: ${sec} s`,
-      tvSyncedMsg: (tvStr, sec) => `Synced (${tvStr}) → ${sec} s delay`,
-      bpmTitleStadion: "Your heart rate (optional)",
-      bpmTitleKanapa: "Your heart rate (optional)",
-      bpmToggleStadion: "Share my heart rate on the screen",
-      bpmToggleKanapa: "Share my heart rate live",
-      autoSim: "Simulate live pulse",
+      tvBufferBadge: (sec) => `-${sec} s`,
+      tvSyncedMsg: (tvStr, sec) => `TV time: ${tvStr} (-${sec} s)`,
+      bpmTitleStadion: "Heart rate",
+      bpmTitleKanapa: "Heart rate",
+      bpmToggleStadion: "Share heart rate",
+      bpmToggleKanapa: "Share heart rate",
+      autoSim: "Auto pulse",
       bpmLow: "Calm",
       bpmMid: "Tension",
       bpmHigh: "Peak",
@@ -995,7 +995,7 @@
       previewTag: "Stands vs Couch",
       trybunySay: "Stands",
       kanapaSay: "Couch",
-      voteSent: (signalName) => `Your call “${signalName}” is live!`,
+      voteSent: (signalName) => `Selected: ${signalName}`,
     },
   };
 
@@ -1833,7 +1833,11 @@
       setText("btnConfirmTvDelay", dict.tvConfirmBtn);
       setText("btnOpenTvCalibration", dict.tvOpenCalibration);
       setText("lblTvClockSync", dict.tvClockSync);
-      setText("lblTvClockHint", dict.tvClockHint);
+      const tvClockHintEl = document.getElementById("lblTvClockHint");
+      if (tvClockHintEl) {
+        tvClockHintEl.textContent = dict.tvClockHint || "";
+        tvClockHintEl.hidden = !dict.tvClockHint;
+      }
       setText("btnSyncTvClock", dict.tvSyncBtn);
       if (tvBufferBadge) tvBufferBadge.textContent = dict.tvBufferBadge(tvDelaySec);
       if (tvDelaySummaryText) tvDelaySummaryText.textContent = dict.tvSummaryText(tvDelaySec);
@@ -1855,8 +1859,9 @@
       setText("lblKanapaSay", dict.kanapaSay);
       if (lblUserTapCaption) lblUserTapCaption.textContent = extra.userTapCaption;
       if (lblUserTapHint) {
-        lblUserTapHint.textContent =
-          channel === "stadion" ? extra.userTapHintStadion : extra.userTapHintKanapa;
+        const hintTxt = channel === "stadion" ? extra.userTapHintStadion : extra.userTapHintKanapa;
+        lblUserTapHint.textContent = hintTxt || "";
+        lblUserTapHint.hidden = !hintTxt;
       }
       setText("lblReactionsTitle", extra.reactionsTitle);
       setText("lblReactionsTag", extra.reactionsTag);
@@ -2816,14 +2821,11 @@
               row.className = `moment-item moment-${km.type || "tactical"}`;
               const kmTitle = lang !== "pl" && km.title_en ? km.title_en : (km.title || "");
               const kmDesc = lang !== "pl" && km.description_en ? km.description_en : (km.description || "");
-              const spikeTag = km.source === "reaction_spike"
-                ? `<span class="moment-spike-badge tabular">🔥 ${lang !== "pl" ? "CROWD SPIKE" : "SKOK REAKCJI"} • ${escapeHtml(km.clock || km.minute || "")}</span>`
-                : "";
               row.innerHTML = `
                 <div class="moment-item-left">
                   <span class="moment-item-min tabular">${escapeHtml(km.icon || "⚡")} ${escapeHtml(km.minute || "")}</span>
                   <div>
-                    <div class="moment-item-title">${escapeHtml(km.team_flag || "")} ${escapeHtml(kmTitle)}${spikeTag}</div>
+                    <div class="moment-item-title">${escapeHtml(km.team_flag || "")} ${escapeHtml(kmTitle)}</div>
                     <div class="moment-item-desc">${escapeHtml(kmDesc)}</div>
                     <div class="moment-item-meta tabular">${escapeHtml(extra.replayScoreLbl)}: ${escapeHtml(km.score || "—")} • ${escapeHtml(extra.replayPeakLbl)}: ${escapeHtml(km.peak_bpm || 0)} BPM</div>
                   </div>
@@ -2917,25 +2919,27 @@
 
       if (m.customized) {
         titleEl.textContent = isNonPl && m.title_en ? m.title_en : m.title;
-        subEl.textContent = isNonPl && m.subtitle_en ? m.subtitle_en : m.subtitle;
+        subEl.textContent = isNonPl && m.subtitle_en ? m.subtitle_en : (m.subtitle || "");
         optATitle.textContent = isNonPl && m.option_a.title_en ? m.option_a.title_en : m.option_a.title;
-        optADesc.textContent = isNonPl && m.option_a.desc_en ? m.option_a.desc_en : m.option_a.desc;
         optBTitle.textContent = isNonPl && m.option_b.title_en ? m.option_b.title_en : m.option_b.title;
-        optBDesc.textContent = isNonPl && m.option_b.desc_en ? m.option_b.desc_en : m.option_b.desc;
       } else if (trMoment) {
         titleEl.textContent = trMoment.title;
-        subEl.textContent = trMoment.subtitle || `${snap.match_info?.matchup || ""} (${snap.match_info?.score || ""})`;
+        subEl.textContent = "";
         optATitle.textContent = trMoment.optATitle;
-        optADesc.textContent = trMoment.optADesc;
         optBTitle.textContent = trMoment.optBTitle;
-        optBDesc.textContent = trMoment.optBDesc;
       } else {
         titleEl.textContent = m.title;
-        subEl.textContent = m.subtitle;
+        subEl.textContent = "";
         optATitle.textContent = m.option_a.title;
-        optADesc.textContent = m.option_a.desc;
         optBTitle.textContent = m.option_b.title;
-        optBDesc.textContent = m.option_b.desc;
+      }
+      if (optADesc) {
+        optADesc.textContent = "";
+        optADesc.hidden = true;
+      }
+      if (optBDesc) {
+        optBDesc.textContent = "";
+        optBDesc.hidden = true;
       }
 
       const own = channel === "stadion" ? snap.stadion : snap.kanapa;
@@ -2960,13 +2964,8 @@
             }
           }
           if (optCDesc) {
-            if (m.customized) {
-              optCDesc.textContent = isNonPl && m.option_c.desc_en ? m.option_c.desc_en : (m.option_c.desc || "");
-            } else if (trMoment && trMoment.optCDesc) {
-              optCDesc.textContent = trMoment.optCDesc;
-            } else {
-              optCDesc.textContent = isNonPl && m.option_c.desc_en ? m.option_c.desc_en : (m.option_c.desc || "");
-            }
+            optCDesc.textContent = "";
+            optCDesc.hidden = true;
           }
           if (optCPct) {
             optCPct.textContent = `${own.pct_c ?? 0}%`;

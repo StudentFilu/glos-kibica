@@ -589,11 +589,11 @@ EMOTION_REACTIONS: dict[str, dict[str, str]] = {
     "goal": {
         "id": "goal",
         "icon": "⚽",
-        "label_pl": "Gol! / Gratulacje",
-        "label_en": "Goal! / Congrats",
+        "label_pl": "Gol!",
+        "label_en": "Goal!",
         "moment_type": "goal",
-        "spike_title_pl": "Fala radości: Gol! / Gratulacje",
-        "spike_title_en": "Crowd surge: Goal! / Congrats",
+        "spike_title_pl": "Gol! / Gratulacje",
+        "spike_title_en": "Goal! / Congrats",
     },
     "boo": {
         "id": "boo",
@@ -601,8 +601,8 @@ EMOTION_REACTIONS: dict[str, dict[str, str]] = {
         "label_pl": "Buczenie / Faul!",
         "label_en": "Boo / Foul!",
         "moment_type": "card",
-        "spike_title_pl": "Protest kibiców: Buczenie / Faul!",
-        "spike_title_en": "Crowd protest: Boo / Foul!",
+        "spike_title_pl": "Buczenie / Faul!",
+        "spike_title_en": "Boo / Foul!",
     },
     "gasp": {
         "id": "gasp",
@@ -610,8 +610,8 @@ EMOTION_REACTIONS: dict[str, dict[str, str]] = {
         "label_pl": "O krok od gola!",
         "label_en": "So close!",
         "moment_type": "shot",
-        "spike_title_pl": "Gorąco pod bramką: O krok od gola!",
-        "spike_title_en": "Heart-stopping chance: So close!",
+        "spike_title_pl": "O krok od gola!",
+        "spike_title_en": "So close!",
     },
     "cheer": {
         "id": "cheer",
@@ -619,8 +619,8 @@ EMOTION_REACTIONS: dict[str, dict[str, str]] = {
         "label_pl": "Jedziemy!",
         "label_en": "Let's go!",
         "moment_type": "bpm_spike",
-        "spike_title_pl": "Wybuch dopingu: Jedziemy!",
-        "spike_title_en": "Roar of support: Let's go!",
+        "spike_title_pl": "Jedziemy!",
+        "spike_title_en": "Let's go!",
     },
 }
 
@@ -732,20 +732,20 @@ VOTE_SCENARIOS: dict[str, dict[str, Any]] = {
         "icon": "⚖️",
         "label_pl": "Szybka decyzja: Tak / Nie (2 opcje)",
         "label_en": "Quick call: Yes / No (2 options)",
-        "title": "Szybka decyzja kibiców — Tak czy Nie?",
-        "title_en": "Quick fan call — Yes or No?",
-        "subtitle": "Wybierz jedną z 2 opcji — trzeci przycisk znika automatycznie.",
-        "subtitle_en": "Pick one of 2 options — the 3rd button hides automatically.",
+        "title": "Tak czy Nie?",
+        "title_en": "Yes or No?",
+        "subtitle": "Jaka jest Twoja decyzja?",
+        "subtitle_en": "What's your call?",
         "option_a_title": "Tak",
         "option_a_short": "Tak",
-        "option_a_desc": "Zdecydowanie tak — słuszna decyzja",
+        "option_a_desc": "",
         "option_a_en": "Yes",
-        "option_a_desc_en": "Definitely yes — right call",
+        "option_a_desc_en": "",
         "option_b_title": "Nie",
         "option_b_short": "Nie",
-        "option_b_desc": "Nie zgadzam się — inna decyzja",
+        "option_b_desc": "",
         "option_b_en": "No",
-        "option_b_desc_en": "No way — wrong call",
+        "option_b_desc_en": "",
     },
 }
 
@@ -3587,12 +3587,10 @@ class MatchEngine:
                         boosted_km["stadion_reactions"] = stad_w
                         boosted_km["kanapa_reactions"] = kan_w
                         boosted_km["description"] = (
-                            f"Skok reakcji kibiców ({boosted_km['reaction_count']}× w {int(REACTION_SPIKE_WINDOW_SEC)} s • "
-                            f"Trybuny: {stad_w}, Kanapa: {kan_w}) — kandydat do powtórki z {boosted_km['clock']}."
+                            f"Gorący moment w {boosted_km['clock']} — Trybuny: {stad_w}, Kanapa: {kan_w}."
                         )
                         boosted_km["description_en"] = (
-                            f"Crowd reaction spike ({boosted_km['reaction_count']}× in {int(REACTION_SPIKE_WINDOW_SEC)}s • "
-                            f"Stands: {stad_w}, Couch: {kan_w}) — replay candidate at {boosted_km['clock']}."
+                            f"Big moment at {boosted_km['clock']} — Stands: {stad_w}, Couch: {kan_w}."
                         )
                         replay_moment_id = boosted_km["id"]
                     else:
@@ -3602,8 +3600,7 @@ class MatchEngine:
                             team=team_side,
                             title=f"{rmeta['spike_title_pl']} ({clock_str})",
                             description=(
-                                f"Skok reakcji kibiców ({window_count}× w {int(REACTION_SPIKE_WINDOW_SEC)} s • "
-                                f"Trybuny: {stad_w}, Kanapa: {kan_w}) — kandydat do powtórki z {clock_str}."
+                                f"Gorący moment w {clock_str} — Trybuny: {stad_w}, Kanapa: {kan_w}."
                             ),
                             minute=minute_str,
                         )
@@ -3617,8 +3614,7 @@ class MatchEngine:
                         km["reaction_timestamp"] = now
                         km["title_en"] = f"{rmeta['spike_title_en']} ({clock_str})"
                         km["description_en"] = (
-                            f"Crowd reaction spike ({window_count}× in {int(REACTION_SPIKE_WINDOW_SEC)}s • "
-                            f"Stands: {stad_w}, Couch: {kan_w}) — replay candidate at {clock_str}."
+                            f"Big moment at {clock_str} — Stands: {stad_w}, Couch: {kan_w}."
                         )
                         self._reaction_spike_moments[rid] = (now, km["id"])
                         replay_moment_id = km["id"]

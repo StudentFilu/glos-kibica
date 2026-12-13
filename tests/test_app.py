@@ -1703,6 +1703,21 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
             self.assertNotIn('href="/stadion"', fan_content)
             self.assertNotIn('href="/kanapa"', fan_content)
             self.assertNotIn('href="/"', fan_content)
+            # Brak technicznych opisów "od kuchni" na widokach kibica
+            fan_lower = fan_content.lower()
+            for jargon in (
+                "zapisuje czas do powtórek",
+                "timestamps replays",
+                "trzeci przycisk znika",
+                "kandydat do powtórki",
+                "twój wybór = 1 głos",
+                "bufor",
+                "kalibracj",
+            ):
+                self.assertNotIn(jargon, fan_lower, f"Backend/technical jargon '{jargon}' found in {fan_page}")
+        index_lower = (static_dir / "index.html").read_text(encoding="utf-8").lower()
+        for jargon in ("bez instalacji", "zegar meczowy 1s", "+200"):
+            self.assertNotIn(jargon, index_lower, f"Technical jargon '{jargon}' found in index.html")
         # Na /stadion wybór trybuny/sektora znajduje się w kroku wyboru drużyny (przed opcjami sygnału i zmian)
         stadion_content = (static_dir / "stadion.html").read_text(encoding="utf-8")
         self.assertIn("stadionStandBox", stadion_content)

@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Powiedz trenerowi i zespołowi — Głos Trybun vs Głos Kanapy</title>
+  <script>(function(){try{var t=localStorage.getItem("gtvk_ui_theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();</script>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body data-page="portal">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
+      <span class="flag-bar"></span>
       <span class="brand-name" data-i18n="portalBrand">GŁOS TRYBUN vs GŁOS KANAPY</span>
     </div>
     <div class="nav-chips">
@@ -21,6 +22,10 @@
         <span class="live-dot"></span>
         <span id="connStatus">NA ŻYWO</span>
       </div>
+      <button type="button" class="theme-toggle-btn" id="btnThemeToggle" data-theme-toggle="true" aria-pressed="false" aria-label="Przełącz motyw: Jasny / Ciemny">
+        <span class="theme-toggle-icon" id="themeToggleIcon" aria-hidden="true">☀️</span>
+        <span class="theme-toggle-label" id="themeToggleLabel">Jasny</span>
+      </button>
       <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Wybór języka / Language">
         <button type="button" class="lang-btn active" data-lang="pl" id="btnLangPl" aria-pressed="true">PL</button>
         <span class="lang-sep" aria-hidden="true">|</span>

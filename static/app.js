@@ -158,6 +158,74 @@
       btnEn.classList.toggle("active", isEn);
       btnEn.setAttribute("aria-pressed", String(isEn));
     }
+    syncThemeToggleUI(effective);
+  }
+
+  const THEME_STORAGE_KEY = "gtvk_ui_theme";
+  function readSavedTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "dark" || saved === "light") return saved;
+    } catch (_) {}
+    const attr = document.documentElement.getAttribute("data-theme");
+    return attr === "dark" ? "dark" : "light";
+  }
+
+  let currentUiTheme = readSavedTheme();
+  let onThemeChangeCallback = null;
+
+  function syncThemeToggleUI(activeLang) {
+    const btn = document.getElementById("btnThemeToggle");
+    if (!btn) return;
+    const iconEl = document.getElementById("themeToggleIcon");
+    const labelEl = document.getElementById("themeToggleLabel");
+    const isEn = (activeLang || currentUiLang) !== "pl";
+    const isDark = currentUiTheme === "dark";
+    btn.setAttribute("data-current-theme", currentUiTheme);
+    btn.setAttribute("aria-pressed", String(isDark));
+    const nextHint = isDark
+      ? (isEn ? "Switch to light mode" : "Przełącz na tryb jasny")
+      : (isEn ? "Switch to dark mode" : "Przełącz na tryb ciemny");
+    btn.setAttribute("aria-label", nextHint);
+    btn.setAttribute("title", nextHint);
+    if (iconEl) iconEl.textContent = isDark ? "🌙" : "☀️";
+    if (labelEl) {
+      labelEl.textContent = isDark
+        ? (isEn ? "Dark" : "Ciemny")
+        : (isEn ? "Light" : "Jasny");
+    }
+  }
+
+  function applyUiTheme(nextTheme, persist = true) {
+    const clean = nextTheme === "dark" ? "dark" : "light";
+    currentUiTheme = clean;
+    document.documentElement.setAttribute("data-theme", clean);
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, clean);
+      } catch (_) {}
+    }
+    syncThemeToggleUI(currentUiLang);
+    if (typeof onThemeChangeCallback === "function") {
+      onThemeChangeCallback(clean);
+    }
+  }
+
+  function toggleUiTheme() {
+    applyUiTheme(currentUiTheme === "dark" ? "light" : "dark", true);
+  }
+
+  function initThemeSwitcher() {
+    const btn = document.getElementById("btnThemeToggle");
+    if (btn) {
+      btn.addEventListener("click", () => toggleUiTheme());
+    }
+    applyUiTheme(currentUiTheme, false);
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === THEME_STORAGE_KEY && (ev.newValue === "light" || ev.newValue === "dark")) {
+        applyUiTheme(ev.newValue, false);
+      }
+    });
   }
 
   function setManualUiLang(nextLang) {
@@ -3286,8 +3354,9 @@
       const pad = { top: 20, right: 44, bottom: 28, left: 42 };
       const plotW = w - pad.left - pad.right;
       const plotH = h - pad.top - pad.bottom;
+      const isDarkTheme = currentUiTheme === "dark";
 
-      ctx.strokeStyle = "rgba(122,12,30,0.10)";
+      ctx.strokeStyle = isDarkTheme ? "rgba(255,255,255,0.08)" : "rgba(122,12,30,0.10)";
       ctx.lineWidth = 1;
       ctx.font = "600 11px Inter, system-ui, sans-serif";
       for (let i = 0; i <= 4; i++) {
@@ -3299,13 +3368,13 @@
 
         if (chartMode !== "bpm") {
           const pctLabel = `${100 - i * 25}%`;
-          ctx.fillStyle = "#4E4246";
+          ctx.fillStyle = isDarkTheme ? "rgba(226,232,240,0.6)" : "#4E4246";
           ctx.textAlign = "right";
           ctx.fillText(pctLabel, pad.left - 7, y + 4);
         }
         if (chartMode !== "votes") {
           const bpmLabel = `${170 - i * 25}`;
-          ctx.fillStyle = "#C8102E";
+          ctx.fillStyle = isDarkTheme ? "rgba(239,35,60,0.8)" : "#C8102E";
           ctx.textAlign = "left";
           ctx.fillText(bpmLabel, w - pad.right + 7, y + 4);
         }
@@ -3347,16 +3416,16 @@
       }
 
       if (chartMode === "both" || chartMode === "votes") {
-        plotSeries((p) => p.stadion_pct_a, yPct, "#C8102E", false, 2.8);
-        plotSeries((p) => p.kanapa_pct_a, yPct, "#2A1E22", false, 2.4);
+        plotSeries((p) => p.stadion_pct_a, yPct, isDarkTheme ? "#ef233c" : "#C8102E", false, 2.8);
+        plotSeries((p) => p.kanapa_pct_a, yPct, isDarkTheme ? "#f8fafc" : "#2A1E22", false, 2.4);
       }
 
       if (chartMode === "both" || chartMode === "bpm") {
-        plotSeries((p) => p.stadion_bpm, yBpm, "#B8862D", true, 2.2);
-        plotSeries((p) => p.kanapa_bpm, yBpm, "#6D5F64", true, 2.0);
+        plotSeries((p) => p.stadion_bpm, yBpm, isDarkTheme ? "#fb7185" : "#B8862D", true, 2.2);
+        plotSeries((p) => p.kanapa_bpm, yBpm, isDarkTheme ? "#94a3b8" : "#6D5F64", true, 2.0);
       }
 
-      ctx.fillStyle = "rgba(148,163,184,0.85)";
+      ctx.fillStyle = isDarkTheme ? "rgba(148,163,184,0.85)" : "#5F5256";
       ctx.textAlign = "center";
       const labelIndices =
         points.length <= 3
@@ -4698,6 +4767,9 @@
       applyStaticDataI18n(currentUiLang);
       if (latestState) renderLiveState(latestState);
     };
+    onThemeChangeCallback = () => {
+      if (latestState) drawLiveChart(latestState);
+    };
     applyStaticDataI18n(currentUiLang);
     updateQrImages(window.location.origin);
     connectRealtime(renderLiveState);
@@ -4747,6 +4819,7 @@
     connectRealtime(renderPortalState);
   }
 
+  initThemeSwitcher();
   initLangSwitcher();
   if (PAGE === "stadion") initFanPage("stadion");
   else if (PAGE === "kanapa") initFanPage("kanapa");

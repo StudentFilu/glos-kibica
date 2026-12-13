@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Powiedz trenerowi i zespołowi — Telebim /live</title>
+  <script>(function(){try{var t=localStorage.getItem("gtvk_ui_theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();</script>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body data-page="live">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
+      <span class="flag-bar"></span>
       <span class="brand-name" data-i18n="liveBrand">POWIEDZ TRENEROWI I ZESPOŁOWI • TĘTNO MECZU</span>
     </div>
     <div class="nav-chips">
@@ -23,6 +24,10 @@
       </div>
       <a href="/stadion" class="nav-chip" target="_blank">/stadion</a>
       <a href="/kanapa" class="nav-chip" target="_blank">/kanapa</a>
+      <button type="button" class="theme-toggle-btn" id="btnThemeToggle" data-theme-toggle="true" aria-pressed="false" aria-label="Przełącz motyw: Jasny / Ciemny">
+        <span class="theme-toggle-icon" id="themeToggleIcon" aria-hidden="true">☀️</span>
+        <span class="theme-toggle-label" id="themeToggleLabel">Jasny</span>
+      </button>
       <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Wybór języka / Language">
         <button type="button" class="lang-btn active" data-lang="pl" id="btnLangPl" aria-pressed="true">PL</button>
         <span class="lang-sep" aria-hidden="true">|</span>
@@ -232,7 +237,7 @@
         <div class="hero-minute tabular" id="liveMinute">28'</div>
         <div>
           <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
-            <span class="channel-tag" style="color:#F3DFB8;" data-i18n="mainTitle">Powiedz trenerowi i zespołowi</span>
+            <span class="channel-tag" style="color:var(--hero-accent-label);" data-i18n="mainTitle">Powiedz trenerowi i zespołowi</span>
             <span class="scoreboard-pill tabular" id="liveScoreboard">
               <span id="liveHomeFlag">🇵🇱</span>
               <span id="liveHomeTeam">Polska</span>
@@ -409,10 +414,10 @@
             <div>
               <div class="section-label" style="margin-bottom: 4px;" data-i18n="liveChartTitle">Wykres na żywo: Sygnał „Atak” (%) &amp; średnie BPM</div>
               <div class="chart-legend">
-                <span class="legend-item"><span class="legend-swatch" style="background:#C8102E;"></span> <span data-i18n="liveLegStandsPct">Trybuny %</span></span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#2A1E22;"></span> <span data-i18n="liveLegCouchPct">Kanapa %</span></span>
-                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #B8862D;"></span> <span data-i18n="liveLegStandsBpm">Trybuny BPM</span></span>
-                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #6D5F64;"></span> <span data-i18n="liveLegCouchBpm">Kanapa BPM</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--swatch-stadion-pct);"></span> <span data-i18n="liveLegStandsPct">Trybuny %</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--swatch-kanapa-pct);"></span> <span data-i18n="liveLegCouchPct">Kanapa %</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed var(--swatch-stadion-bpm);"></span> <span data-i18n="liveLegStandsBpm">Trybuny BPM</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed var(--swatch-kanapa-bpm);"></span> <span data-i18n="liveLegCouchBpm">Kanapa BPM</span></span>
               </div>
             </div>
             <div class="nav-chips">

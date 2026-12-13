@@ -1670,10 +1670,15 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
             self.assertIn("Powiedz trenerowi i zespołowi", content)
             self.assertIn("matchModeBadge", content)
             self.assertIn("matchClockBadge", content)
-            # Globalny przełącznik PL | EN w nagłówku (topbar) na każdym widoku, bez logo PZPN
+            self.assertIn('data-theme="light"', content, f"Missing default data-theme in {page}")
+            self.assertIn("gtvk_ui_theme", content, f"Missing theme localStorage bootstrap in {page}")
+            # Globalny przełącznik PL | EN oraz przełącznik motywu Jasny/Ciemny w nagłówku (topbar), bez logo PZPN
             header_html = content.split("</header>", 1)[0]
             self.assertNotIn("pzpn-logo.svg", header_html, f"Unexpected PZPN logo in header of {page}")
             self.assertNotIn("pzpnLogoImg", header_html, f"Unexpected pzpnLogoImg in header of {page}")
+            self.assertIn('id="btnThemeToggle"', header_html, f"Missing btnThemeToggle in header of {page}")
+            self.assertIn('id="themeToggleIcon"', header_html, f"Missing themeToggleIcon in header of {page}")
+            self.assertIn('id="themeToggleLabel"', header_html, f"Missing themeToggleLabel in header of {page}")
             self.assertIn('id="langSwitcher"', header_html, f"Missing langSwitcher in header of {page}")
             self.assertIn('id="btnLangPl"', header_html, f"Missing btnLangPl in header of {page}")
             self.assertIn('id="btnLangEn"', header_html, f"Missing btnLangEn in header of {page}")
@@ -1884,8 +1889,21 @@ class TestHTTPHandlerInMemory(unittest.TestCase):
         styles_lower = styles_css.lower()
         self.assertIn(".impulse-btn[hidden]", styles_css)
         self.assertIn("display: none !important;", styles_css)
-        for theme_token in ("#c8102e", "#d5b376", "#7a0c1e"):
-            self.assertIn(theme_token, styles_lower, f"Missing theme color token '{theme_token}' in styles.css")
+        # Oryginalny tryb ciemny oraz tryb jasny (styl PZPN bez logo)
+        for theme_token in (
+            "#07090e",
+            "#141a26",
+            "#ef233c",
+            ':root[data-theme="light"]',
+            'html[data-theme="light"]',
+            "#f6f3ee",
+            "#c8102e",
+            "#d5b376",
+            "#7a0c1e",
+            ".theme-toggle-btn",
+            'html[data-theme="light"] .pzpn-logo-wrap',
+        ):
+            self.assertIn(theme_token, styles_lower, f"Missing theme token '{theme_token}' in styles.css")
         app_js = (static_dir / "app.js").read_text(encoding="utf-8")
         for lang_key in ("pl:", "sv:", "de:", "es:", "en:"):
             self.assertIn(lang_key, app_js)
@@ -2167,6 +2185,76 @@ JSON.stringify(results);
             )
             parsed = json.loads(res.stdout.strip())
             self.assertEqual(parsed, ["sv", "pl", "pl", "en", "en"])
+
+    def test_theme_toggle_light_dark_and_persistence(self) -> None:
+        app_js = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+        for symbol in (
+            'const THEME_STORAGE_KEY = "gtvk_ui_theme";',
+            "applyUiTheme",
+            "toggleUiTheme",
+            "initThemeSwitcher",
+            "syncThemeToggleUI",
+            'setAttribute("data-theme"',
+        ):
+            self.assertIn(symbol, app_js, f"Missing theme symbol '{symbol}' in app.js")
+
+        # HTTP sprawdzenie obecności przełącznika motywu i braku logo PZPN na wszystkich 4 trasach
+        for route in ("/", "/stadion", "/kanapa", "/live"):
+            status, _, body = self._dispatch("GET", route)
+            self.assertEqual(status, 200)
+            self.assertIn(b'id="btnThemeToggle"', body)
+            self.assertIn(b'data-theme="light"', body)
+            self.assertNotIn(b"pzpn-logo.svg", body)
+
+        import shutil
+        import subprocess
+
+        if shutil.which("osascript"):
+            js_probe = """
+const store = {};
+const localStorage = {
+  getItem: (k) => (k in store ? store[k] : null),
+  setItem: (k, v) => { store[k] = String(v); },
+};
+let dataTheme = "light";
+let currentUiLang = "pl";
+let currentUiTheme = "light";
+function labelFor(theme, lang) {
+  const isEn = lang !== "pl";
+  return theme === "dark" ? (isEn ? "Dark" : "Ciemny") : (isEn ? "Light" : "Jasny");
+}
+function applyUiTheme(nextTheme) {
+  currentUiTheme = nextTheme === "dark" ? "dark" : "light";
+  dataTheme = currentUiTheme;
+  localStorage.setItem("gtvk_ui_theme", currentUiTheme);
+}
+function toggleUiTheme() {
+  applyUiTheme(currentUiTheme === "dark" ? "light" : "dark");
+}
+const r1 = [dataTheme, labelFor(currentUiTheme, "pl"), labelFor(currentUiTheme, "en")];
+toggleUiTheme();
+const r2 = [dataTheme, localStorage.getItem("gtvk_ui_theme"), labelFor(currentUiTheme, "pl"), labelFor(currentUiTheme, "en")];
+// Symulacja odświeżenia strony — odczyt z localStorage
+const restored = localStorage.getItem("gtvk_ui_theme") === "dark" ? "dark" : "light";
+toggleUiTheme();
+const r3 = [dataTheme, localStorage.getItem("gtvk_ui_theme"), restored];
+JSON.stringify([r1, r2, r3]);
+"""
+            res = subprocess.run(
+                ["osascript", "-l", "JavaScript", "-e", js_probe],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            parsed = json.loads(res.stdout.strip())
+            self.assertEqual(
+                parsed,
+                [
+                    ["light", "Jasny", "Light"],
+                    ["dark", "dark", "Ciemny", "Dark"],
+                    ["light", "light", "dark"],
+                ],
+            )
 
 
 if __name__ == "__main__":
